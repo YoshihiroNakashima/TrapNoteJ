@@ -53,7 +53,7 @@ Good to know:
 
 | Item | Details |
 |---|---|
-| OS | Windows (installer available). macOS on Apple silicon and Linux: install from the command line. Intel Macs are not supported, because current versions of PyTorch are not distributed for them |
+| OS | Windows (installer available). macOS on Apple silicon (a package with an install script). Linux: install from the command line. Intel Macs are not supported, because current versions of PyTorch are not distributed for them |
 | Browser | Edge or Chrome |
 | Disk | About 10 GB (Python environment and AI models) |
 | Network | Only during installation and the first time the AI is used |
@@ -69,11 +69,24 @@ Good to know:
    - An existing Anaconda or other Python installation on the PC is not affected (TrapNote creates its own Python environment inside the install folder).
 3. When installation finishes, a "TrapNote" icon appears on the desktop.
 
-The first time you use "Auto ID" or "Detect only", TrapNote downloads the AI models (about 300 MB in total). This also needs an internet connection.
+The first time you use "Auto ID" or "Detect only", TrapNote downloads the AI models (about 0.5 GB in total; about 0.8 GB on a computer with an NVIDIA GPU, which uses a larger detection model). This also needs an internet connection.
 
 ### 2.3 Installing on macOS and Linux
 
-On macOS, an Apple silicon Mac (M1 or later) is required. With conda installed ([Miniforge](https://github.com/conda-forge/miniforge) is enough), run the following in a terminal:
+On macOS, an Apple silicon Mac (M1 or later) is required.
+
+**macOS, with the package**
+
+1. Download `TrapNote-…-macOS-apple-silicon.zip` from the [Releases page](https://github.com/YoshihiroNakashima/trapnote/releases/latest) and unzip it. Put the `TrapNote` folder somewhere whose path has no spaces and only ASCII letters and digits (for example, directly in your home folder).
+2. Double-click `install-mac.command` in the folder. A Terminal window opens and creates the Python environment (about 10 minutes). Stay connected to the internet during that time.
+   - conda does not have to be installed. If the Mac has no conda environment named `trapnote` yet, the script puts its own copy of conda (Miniforge) inside the `TrapNote` folder. Your shell configuration files are not changed.
+   - What it did is recorded in `install.log` in the folder. If it stops (for example, because the network was cut), run it again.
+   - If macOS refuses to open the file because it cannot verify the developer, open Terminal (in Applications → Utilities), type `sh ` (with a space after it), drag `install-mac.command` into the window and press Return.
+3. When it finishes, `TrapNote.command` is on the desktop. Double-click it to start TrapNote.
+
+**Linux, or macOS from the command line**
+
+With conda installed ([Miniforge](https://github.com/conda-forge/miniforge) is enough), run the following in a terminal:
 
 ```
 git clone https://github.com/YoshihiroNakashima/trapnote.git
@@ -93,7 +106,7 @@ From the second time on, start TrapNote with `conda activate trapnote` followed 
 
 ### 2.4 Starting and quitting
 
-- **Start**: on Windows, double-click the "TrapNote" icon on the desktop. The screen opens in its own window. On macOS and Linux, start TrapNote from a terminal ([2.3](#23-installing-on-macos-and-linux)).
+- **Start**: on Windows, double-click the "TrapNote" icon on the desktop. The screen opens in its own window. On macOS, double-click `TrapNote.command` on the desktop (or `start-mac.command` in the `TrapNote` folder); a Terminal window stays open while TrapNote is running. On Linux, and on a Mac where TrapNote was installed from the command line, start it from a terminal ([2.3](#23-installing-on-macos-and-linux)).
 - **Quit**: click "Quit" at the top right of the screen. Closing the window alone leaves the program running in the background (clicking the icon again reopens the screen).
 - To switch the interface language, click "日本語" at the top right (it reads "EN" in the Japanese interface), or use "Language" in "Settings".
 
@@ -101,7 +114,8 @@ From the second time on, start TrapNote with `conda activate trapnote` followed 
 
 - **Update**: run the new `TrapNote-Setup-….exe` and choose the same folder. Only the program is replaced; your settings, models and existing judgements are kept.
 - **Uninstall**: delete the desktop icon and the install folder (`C:\TrapNote`). The `TrapNote` folders inside your video folders (the judgement results) remain unless you delete them yourself.
-- **On macOS and Linux**: to update, run `git pull` in the `trapnote` folder. To uninstall, delete the `trapnote` folder and remove the Python environment with `conda env remove -n trapnote`.
+- **On macOS, with the package**: to update, unzip the new package and copy the *contents* of its `TrapNote` folder into your existing `TrapNote` folder, replacing the files there. **Do not replace the `TrapNote` folder itself**: that would delete your settings and models (`data`) and the Python environment (`miniforge3`). To uninstall, delete the `TrapNote` folder and `TrapNote.command` on the desktop.
+- **On Linux, or on a Mac where TrapNote was installed from the command line**: to update, run `git pull` in the `trapnote` folder. To uninstall, delete the `trapnote` folder and remove the Python environment with `conda env remove -n trapnote`.
 - **If installation fails**: see [chapter 16](#16-troubleshooting).
 
 ---

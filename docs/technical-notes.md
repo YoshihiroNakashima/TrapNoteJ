@@ -605,6 +605,15 @@ YOLO の書き出しは `tests/test_yolo_export.py`（OpenCV で作る小さな 
   （微調整は、同じ入力でも、同じ結果になるとは限らない）。この PC には conda、ffmpeg、pip の控えがもうあったので、何も入っていない PC での確認にはなっていない。Windows 10 では確かめていない。
 - 通しの確認の台本の「ふつうの起動」の確認（`--start-check`）は、開いた窓を、命令に `--app=<URL>` が入ったプロセスで探す。Edge や Chrome がもう動いている PC では、窓は、動いているブラウザーの中に開くので、
   窓が開いていても「開いていない」と出て、終わったあとに窓が残る（GitHub の計算機では起きない）。
+- Mac 用の配布ファイル（確認事項 165 回目）: `python installer/build_mac_zip.py` が `dist/TrapNote-<版>-macOS-apple-silicon.zip` を作る（どの OS でも作れる）。中身は、フォルダ `TrapNote` ひとつで、
+  Windows のインストーラと同じプログラムと、`install-mac.command`、`start-mac.command`。Python も torch も含まない（入れる先の Mac で環境を作る）。zip の中では、`*.command` に実行の印（0755）を付け、改行を LF にそろえる
+  （リポジトリでも、`.gitattributes` で LF に決めてある。CRLF だと、Mac では「bad interpreter」で動かない）。
+  `install-mac.command` は、Windows のインストーラと同じ手順で入れる（`env/trapnote-env.yml` を読み、`conda create --override-channels -c conda-forge python=3.11 pip` のあと、yml の pip の部分を `pip install -r` で入れ、`megadetector` を依存なしで入れる。もうある環境には、足りないモジュールだけを足す）。使う conda は、前にこの台本が入れた `<フォルダ>/miniforge3` か、
+  環境 trapnote がもうある conda だけで、どちらもなければ、Miniforge を `<フォルダ>/miniforge3` に入れる（シェルの設定ファイルには書かない）。入れた Python の場所を `<フォルダ>/.trapnote-python` に書き、
+  デスクトップに `TrapNote.command`（`start-mac.command` を呼ぶだけの 2 行）を作る。`--own-conda`、`--no-shortcut`、`--dry-run`（何も入れずに、流す命令を出す）。Apple シリコンでない Mac と、場所に空白や ASCII でない文字が入るフォルダでは、理由を出して止まる。
+  `.github/workflows/mac-package.yml` が、GitHub の Mac（macos-latest と macos-15。どちらも Apple シリコン）で、zip を展開して `install-mac.command --own-conda` で入れ、デスクトップの `TrapNote.command` で起動し、
+  本物のモデルで通しの確認を流す（CPU。微調整は省く）。確かめられないこと: Finder でのダブルクリック、ダウンロードしたファイルに付く「隔離」の印の扱い（台本は、はじめに、フォルダからこの印を外す）、Mac の GPU（MPS）、
+  新しい版にするときの Finder での置き換え（取扱説明書の 2.5 の手順）。
 - 気づいたが直していないこと: macOS では、Finder で作ったフォルダの名前のうち、濁点のある仮名やアクセント付きの文字が、分解された形（NFD）で保存されることがある。
   TrapNote は名前を正規化しないので、地点や調査回の名前が、その形のまま data.sqlite と CSV に入る（見た目は同じだが、ほかの表の名前と一致しない）。Mac の実機では確かめていない。
   直すなら、パターンから取り出す名前を NFC にそろえ、すでにあるプロジェクトの名前（items、catalog、学習の記録、設定）も移行する。

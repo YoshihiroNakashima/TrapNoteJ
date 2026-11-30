@@ -1,14 +1,16 @@
 #!/bin/sh
 # TrapNote を Mac（Apple シリコン）に入れる。Finder でこのファイルをダブルクリックするか、ターミナルで sh install-mac.command。
 #
-# すること（Windows のインストーラと同じ考え方。README の手順を、順に流すだけ）:
+# すること（Windows のインストーラ installer/TrapNoteSetup.cs と同じ手順）:
 #   1. conda を探す。使うのは、前にこの台本が入れた <このフォルダ>/miniforge3 か、環境 trapnote がもうある conda だけ。
 #      どちらもなければ、Miniforge（conda-forge が配っている conda）を取ってきて <このフォルダ>/miniforge3 に入れる
-#      （シェルの設定ファイルには書かない）
-#   2. conda 環境 trapnote を作る（conda env create -f env/trapnote-env.yml）。もうあれば、作らない
-#   3. MegaDetector を依存なしで入れる（README と同じ）
+#      （シェルの設定ファイルには書かない）。環境のない Anaconda などに新しく作らないのは、Mac ごとに conda の版や設定が違うため
+#   2. conda 環境 trapnote を作る。env/trapnote-env.yml を読んで、conda で Python を入れ（配布元は conda-forge だけ）、pip でモジュールを入れる。
+#      もうあるときは、足りないモジュールだけを pip で足す（入っていて条件に合うものの版は変えない）。
+#      conda env create -f を使わないのは、pip の部分の出力が終わるまで出ないので止まって見えること、利用者の .condarc の配布元が混ざることのため
+#   3. MegaDetector を依存なしで入れる
 #   4. デスクトップに、起動用の TrapNote.command を作る
-# 記録は <このフォルダ>/install.log に残る。途中で止まったら、もう一度実行する（環境ができかけなら、足りないモジュールを足す）。
+# 記録は <このフォルダ>/install.log に残る。途中で止まったら、もう一度実行すれば、入ったところの続きから始まる。
 #
 # 引数（試験と、ターミナルから入れるとき用）:
 #   --own-conda    もとからある環境 trapnote を使わず、<このフォルダ>/miniforge3 に作る
@@ -18,6 +20,8 @@
 
 DIR=$(cd "$(dirname "$0")" && pwd)
 LOG="$DIR/install.log"
+YML="$DIR/env/trapnote-env.yml"
+REQ="$DIR/install-requirements.txt"
 ENV_NAME=trapnote
 MINIFORGE_URL="https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-MacOSX-arm64.sh"
 MEGADETECTOR="megadetector==10.0.28"
@@ -71,13 +75,27 @@ main() {
       fail "$(t 'Apple シリコン（M1 以降）の Mac が要ります。Intel の Mac では、いまの PyTorch が配られていないので使えません。' 'A Mac with Apple silicon (M1 or later) is needed. Intel Macs are not supported, because current versions of PyTorch are not distributed for them.')"; return 1
     fi
   fi
-  if [ ! -f "$DIR/app.py" ] || [ ! -f "$DIR/env/trapnote-env.yml" ]; then
+  if [ ! -f "$DIR/app.py" ] || [ ! -f "$YML" ]; then
     fail "$(t 'このファイルは、TrapNote のフォルダ（app.py のある所）の中に置いたまま実行してください。' 'Run this file from inside the TrapNote folder (the one that holds app.py).')"; return 1
   fi
   case "$DIR" in
     *[!A-Za-z0-9_./-]*)
       fail "$(t "フォルダの場所に、空白や日本語などが入っています（$DIR）。conda が動かないことがあるので、TrapNote のフォルダを、半角の英数字だけの場所（例: ホームフォルダの直下）に移してから、もう一度実行してください。" "The path of this folder contains spaces or non-ASCII characters ($DIR). conda can fail there. Move the TrapNote folder to a place whose path has only ASCII letters and digits (for example, directly in your home folder) and run this file again.")"; return 1 ;;
   esac
+  # env/trapnote-env.yml から、conda で入れるもの（python=3.11、pip）と、pip で入れるもの（install-requirements.txt に書く）を読む。
+  # この yml の形（dependencies の並びと、その中の「- pip:」の並び）だけを相手にする、簡単な読み方
+  CONDA_DEPS=$(awk '
+    /^dependencies:/ { dep = 1; next }
+    dep && /^  - pip:/ { exit }
+    dep && /^  - / { line = $0; sub(/^  - /, "", line); sub(/[ \t]*#.*$/, "", line); if (line != "") printf "%s ", line }
+  ' "$YML")
+  PIP_DEPS=$(awk '
+    /^  - pip:/ { pip = 1; next }
+    pip && /^      - / { line = $0; sub(/^      - /, "", line); sub(/[ \t]+#.*$/, "", line); if (line != "") print line }
+  ' "$YML")
+  if [ -z "$CONDA_DEPS" ] || [ -z "$PIP_DEPS" ]; then
+    fail "$(t 'env/trapnote-env.yml から、要るモジュールの一覧を読めませんでした。' 'Could not read the module list from env/trapnote-env.yml.')"; return 1
+  fi
   # ダウンロードしたファイルに付く「隔離」の印を、このフォルダから外す（起動用のファイルを開くたびに止められないように）
   if command -v xattr >/dev/null 2>&1 && [ "$DRY" = 0 ]; then xattr -dr com.apple.quarantine "$DIR" 2>/dev/null; fi
 
@@ -122,11 +140,19 @@ main() {
   printf 'conda: %s\n' "$CONDA"
 
   step '2/4 Python の環境（trapnote）を作る。10 分ほどかかります' '2/4 Creating the Python environment (trapnote). This takes about 10 minutes'
-  if [ "$EXISTS" = 1 ]; then
-    t '環境 trapnote があるので、作りません（入っているものの版は変えません）。' 'The environment trapnote exists and is kept as it is (installed versions are not changed).'
+  if [ "$DRY" = 1 ]; then
+    printf '[dryrun] write %s\n' "$REQ"
+    printf '%s\n' "$PIP_DEPS" | sed 's/^/    /'
   else
-    t 'PyTorch などを取ってくる間は、表示が止まることがあります。そのまま待ってください。' 'While PyTorch and other packages are downloaded, nothing may be printed for a while. Please wait.'
-    run "$CONDA" env create -f "$DIR/env/trapnote-env.yml" || {
+    printf '%s\n' "$PIP_DEPS" > "$REQ"
+  fi
+  if [ "$EXISTS" = 1 ]; then
+    t '環境 trapnote があるので、足りないモジュールだけを足します（入っているものの版は変えません）。' 'The environment trapnote exists. Adding only the missing modules (installed versions are kept).'
+  else
+    t '環境 trapnote を作ります（まず Python。1〜2 分）。' 'Creating the environment trapnote (Python first; 1-2 minutes).'
+    # 配布元は conda-forge だけにする（--override-channels。利用者の .condarc の配布元を混ぜない）。$CONDA_DEPS は、空白で分けて渡す
+    # shellcheck disable=SC2086
+    run "$CONDA" create -y -n "$ENV_NAME" --override-channels -c conda-forge $CONDA_DEPS || {
       fail "$(t '環境を作れませんでした（ネットワークを確かめて、もう一度実行してください）。' 'Could not create the environment (check the network and run this file again).')"; return 1; }
   fi
   if [ "$DRY" = 1 ]; then
@@ -138,16 +164,14 @@ main() {
     fi
   fi
   printf 'python: %s\n' "$ENVPY"
-  # 環境はあるのに、要るモジュールを読み込めないとき（前の実行が途中で止まった、など）は、yml のとおりに足す
-  if [ "$DRY" = 0 ] && ! "$ENVPY" -c 'import aiohttp, torch, speciesnet' >/dev/null 2>&1; then
-    t '要るモジュールがそろっていないので、足します。' 'Some required modules are missing. Adding them.'
-    run "$CONDA" env update -n "$ENV_NAME" -f "$DIR/env/trapnote-env.yml" || {
-      fail "$(t 'モジュールを入れられませんでした（ネットワークを確かめて、もう一度実行してください）。' 'Could not install the modules (check the network and run this file again).')"; return 1; }
-  fi
+  t 'モジュールを入れます。PyTorch などを取ってくるので、数分かかります。' 'Installing the modules. PyTorch and other packages are downloaded; this takes a few minutes.'
+  # --no-cache-dir: 取ってきたファイルの控えを、利用者のフォルダに残さない
+  run "$ENVPY" -m pip install --no-cache-dir --disable-pip-version-check -r "$REQ" || {
+    fail "$(t 'モジュールを入れられませんでした（ネットワークを確かめて、もう一度実行してください。入ったところの続きから始まります）。' 'Could not install the modules (check the network and run this file again; it continues from where it stopped).')"; return 1; }
 
   step '3/4 MegaDetector を入れる' '3/4 Installing MegaDetector'
   # megadetector 本体は、依存の衝突（ultralytics-yolov5 と yolov5）を避けるため、依存なしで入れる（README、インストーラと同じ）
-  run "$ENVPY" -m pip install --no-deps "$MEGADETECTOR" || {
+  run "$ENVPY" -m pip install --no-cache-dir --disable-pip-version-check --no-deps "$MEGADETECTOR" || {
     fail "$(t 'MegaDetector を入れられませんでした（ネットワークを確かめてください）。' 'Could not install MegaDetector (check the network).')"; return 1; }
   if [ "$DRY" = 0 ]; then
     "$ENVPY" -c "import torch; m = getattr(torch.backends, 'mps', None); print('torch', torch.__version__, 'MPS', bool(m and m.is_available()))" || {

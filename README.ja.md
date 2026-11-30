@@ -22,7 +22,7 @@ AI（MegaDetector と SpeciesNet）が付けた種の候補を人が確認し、
 
 | 項目 | 内容 |
 |---|---|
-| OS | Windows（インストーラあり）。macOS（Apple シリコン）と Linux は、コマンドで入れます。Intel の Mac では使えません |
+| OS | Windows（インストーラあり）。macOS（Apple シリコン）は、配布ファイルの中の台本で入れます。Linux は、コマンドで入れます。Intel の Mac では使えません |
 | ブラウザ | Edge または Chrome |
 | ディスク | 約 10 GB（Python の環境と AI のモデル） |
 | ネットワーク | インストールのときと、はじめて AI を使うときだけ |
@@ -37,7 +37,16 @@ AI（MegaDetector と SpeciesNet）が付けた種の候補を人が確認し、
 2. 入れるフォルダ（既定は `C:\TrapNote`）を確かめて、「インストール」を押します。10〜30 分かかります。
 3. デスクトップにできた「TrapNote」のアイコンから起動します。
 
-### macOS（Apple シリコン）と Linux
+### macOS（Apple シリコン）
+
+1. [Releases のページ](https://github.com/YoshihiroNakashima/trapnote/releases/latest) から `TrapNote-…-macOS-apple-silicon.zip` を取ってきて、展開します。
+   できた `TrapNote` のフォルダを、場所の名前に空白が入らない所（たとえば、ホームフォルダの直下）に置きます。
+2. フォルダの中の `install-mac.command` をダブルクリックします。ターミナルの窓が開いて、Python の環境を作ります（10 分ほど。インターネットが要ります）。
+   conda は入っていなくてかまいません（台本が、専用のもの（Miniforge）を `TrapNote` のフォルダの中に入れます）。
+   「開発元を確認できない」と出て開けないときは、ターミナルを開き、`sh ` と打って（後ろに空白を 1 つ）、`install-mac.command` を窓にドラッグしてから、Return を押します。
+3. デスクトップにできた `TrapNote.command` をダブルクリックして起動します。
+
+### Linux と、コマンドで入れる macOS
 
 conda が入っていなければ、先に入れます（[Miniforge](https://github.com/conda-forge/miniforge) で足ります）。そのあと、ターミナルで次を実行します。
 

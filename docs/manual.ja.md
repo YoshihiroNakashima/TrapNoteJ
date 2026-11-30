@@ -53,7 +53,7 @@ AI を使わずに、目視だけで記録することもできます。
 
 | 項目 | 内容 |
 |---|---|
-| OS | Windows（インストーラあり）。macOS（Apple シリコン）と Linux は、コマンドで入れます。Intel の Mac では使えません（いまの PyTorch が、Intel の Mac 用に配られていないため） |
+| OS | Windows（インストーラあり）。macOS（Apple シリコン）は、配布ファイルの中の台本で入れます。Linux は、コマンドで入れます。Intel の Mac では使えません（いまの PyTorch が、Intel の Mac 用に配られていないため） |
 | ブラウザ | Edge または Chrome |
 | ディスク | 約 10 GB（Python の環境と AI のモデル） |
 | ネットワーク | インストールのときと、はじめて AI を使うときだけ |
@@ -69,11 +69,24 @@ AI を使わずに、目視だけで記録することもできます。
    - PC に前からある Anaconda などには影響しません（専用の Python の環境を、入れるフォルダの中に作ります）。
 3. 終わると、デスクトップに「TrapNote」のアイコンができます。
 
-はじめて「自動判定」か「検出のみ」を使うときに、AI のモデル（合わせて 300 MB ほど）を取ってきます。このときもインターネットが要ります。
+はじめて「自動判定」か「検出のみ」を使うときに、AI のモデル（合わせて 0.5 GB ほど。NVIDIA の GPU がある PC では、大きい検出モデルを使うので 0.8 GB ほど）を取ってきます。このときもインターネットが要ります。
 
 ### 2.3 macOS と Linux に入れる
 
-macOS では、Apple シリコンの Mac（M1 以降）が要ります。conda が入っている状態で（[Miniforge](https://github.com/conda-forge/miniforge) で足ります）、ターミナルから次を実行します。
+macOS では、Apple シリコンの Mac（M1 以降）が要ります。
+
+**macOS（配布ファイルで入れる）**
+
+1. [Releases のページ](https://github.com/YoshihiroNakashima/trapnote/releases/latest) から `TrapNote-…-macOS-apple-silicon.zip` を取ってきて、展開します。できた `TrapNote` のフォルダを、場所の名前が半角の英数字だけで、空白が入らない所（たとえば、ホームフォルダの直下）に置きます。
+2. フォルダの中の `install-mac.command` をダブルクリックします。ターミナルの窓が開いて、Python の環境を作ります（10 分ほど）。その間、インターネットにつないだままにします。
+   - conda は入っていなくてかまいません。`trapnote` という名前の conda 環境がまだない Mac では、台本が、専用の conda（Miniforge）を `TrapNote` のフォルダの中に入れます。シェルの設定ファイルは変えません。
+   - したことは、フォルダの中の `install.log` に残ります。途中で止まったとき（ネットワークが切れた、など）は、もう一度実行します。
+   - 「開発元を確認できない」と出て開けないときは、ターミナル（アプリケーション → ユーティリティ）を開き、`sh ` と打って（後ろに空白を 1 つ）、`install-mac.command` を窓にドラッグしてから、Return を押します。
+3. 終わると、デスクトップに `TrapNote.command` ができます。ダブルクリックすると、TrapNote が起動します。
+
+**Linux と、コマンドで入れる macOS**
+
+conda が入っている状態で（[Miniforge](https://github.com/conda-forge/miniforge) で足ります）、ターミナルから次を実行します。
 
 ```
 git clone https://github.com/YoshihiroNakashima/trapnote.git
@@ -93,7 +106,7 @@ python app.py
 
 ### 2.4 起動と終了
 
-- **起動**: Windows では、デスクトップの「TrapNote」のアイコンをダブルクリックします。専用の窓に画面が開きます。macOS と Linux では、ターミナルから起動します（[2.3](#23-macos-と-linux-に入れる)）。
+- **起動**: Windows では、デスクトップの「TrapNote」のアイコンをダブルクリックします。専用の窓に画面が開きます。macOS では、デスクトップの `TrapNote.command`（か、`TrapNote` のフォルダの中の `start-mac.command`）をダブルクリックします。TrapNote が動いている間、ターミナルの窓は開いたままになります。Linux と、コマンドで入れた Mac では、ターミナルから起動します（[2.3](#23-macos-と-linux-に入れる)）。
 - **終了**: 画面の右上の「終了」を押します。窓を閉じるだけでは、プログラムは裏で動いたままです（もう一度アイコンを押せば、画面がまた開きます）。
 - 画面の言語は、右上の「EN」（英語の画面では「日本語」）か、「設定」の「言語」で切り替えます。
 
@@ -101,7 +114,8 @@ python app.py
 
 - **新しい版にする**: 新しい `TrapNote-Setup-….exe` を実行して、同じフォルダを指定します。プログラムだけが入れ替わり、設定、モデル、これまでの判定はそのまま残ります。
 - **消す**: デスクトップのアイコンと、入れたフォルダ（`C:\TrapNote`）を消します。動画のフォルダの中の `TrapNote` フォルダ（判定の結果）は、自分で消さない限り残ります。
-- **macOS と Linux**: 新しい版にするには、`trapnote` のフォルダで `git pull` を実行します。消すには、`trapnote` のフォルダを消し、`conda env remove -n trapnote` で Python の環境を消します。
+- **macOS（配布ファイルで入れた場合）**: 新しい版にするには、新しい配布ファイルを展開して、その `TrapNote` のフォルダの**中身**を、いまの `TrapNote` のフォルダの中に写します（同じ名前のものは置き換えます）。**`TrapNote` のフォルダそのものを置き換えないでください。**設定とモデル（`data`）と、Python の環境（`miniforge3`）が消えます。消すには、`TrapNote` のフォルダと、デスクトップの `TrapNote.command` を消します。
+- **Linux と、コマンドで入れた Mac**: 新しい版にするには、`trapnote` のフォルダで `git pull` を実行します。消すには、`trapnote` のフォルダを消し、`conda env remove -n trapnote` で Python の環境を消します。
 - **うまく入らないとき**: [16 章](#16-困ったとき) を見てください。
 
 ---

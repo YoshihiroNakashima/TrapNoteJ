@@ -22,7 +22,7 @@ The AI (MegaDetector and SpeciesNet) suggests a species for each video, a person
 
 | Item | Details |
 |---|---|
-| OS | Windows (installer available). macOS on Apple silicon and Linux: install from the command line. Intel Macs are not supported |
+| OS | Windows (installer available). macOS on Apple silicon (a package with an install script). Linux: install from the command line. Intel Macs are not supported |
 | Browser | Edge or Chrome |
 | Disk | About 10 GB (Python environment and AI models) |
 | Network | Only during installation and the first time the AI is used |
@@ -37,7 +37,16 @@ The AI (MegaDetector and SpeciesNet) suggests a species for each video, a person
 2. Check the install folder (default `C:\TrapNote`) and click "Install". Installation takes 10–30 minutes.
 3. Start TrapNote from the "TrapNote" icon on the desktop.
 
-### macOS (Apple silicon) and Linux
+### macOS (Apple silicon)
+
+1. Download `TrapNote-…-macOS-apple-silicon.zip` from the [Releases page](https://github.com/YoshihiroNakashima/trapnote/releases/latest) and unzip it.
+   Put the `TrapNote` folder somewhere whose path has no spaces (for example, directly in your home folder).
+2. Double-click `install-mac.command` in the folder. A Terminal window opens and creates the Python environment (about 10 minutes; an internet connection is needed).
+   conda does not have to be installed: the script puts its own copy (Miniforge) inside the `TrapNote` folder.
+   If macOS refuses to open the file because it cannot verify the developer, open Terminal, type `sh ` (with a space after it), drag `install-mac.command` into the window and press Return.
+3. Start TrapNote by double-clicking `TrapNote.command` on the desktop.
+
+### Linux, and macOS from the command line
 
 Install conda first if you do not have it ([Miniforge](https://github.com/conda-forge/miniforge) is enough). Then run the following in a terminal:
 

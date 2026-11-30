@@ -69,10 +69,14 @@ def test_install_dry_run_lists_the_commands(tmp_path):
     out = r.stdout.decode("utf-8", "replace")
     assert r.returncode == 0, out + r.stderr.decode("utf-8", "replace")
     assert "[dryrun] curl " in out and "Miniforge3-MacOSX-arm64.sh" in out
-    assert "/miniforge3/bin/conda env create -f " in out and "env/trapnote-env.yml" in out
-    assert "pip install --no-deps megadetector==10.0.28" in out
+    assert "/miniforge3/bin/conda create -y -n trapnote --override-channels -c conda-forge python=3.11 pip" in out
+    for req in ("    --extra-index-url https://download.pytorch.org/whl/cu128", "    torch>=2.6", "    speciesnet==5.0.6", "    setuptools<81"):
+        assert req + "\n" in out, req                 # env/trapnote-env.yml の pip の部分（行の後ろの説明は落とす）
+    assert "-m pip install --no-cache-dir --disable-pip-version-check -r " in out and "/install-requirements.txt" in out
+    assert "-m pip install --no-cache-dir --disable-pip-version-check --no-deps megadetector==10.0.28" in out
     assert "(no launcher)" in out and "Done." in out
-    assert not os.path.exists(os.path.join(app, "miniforge3")) and not os.path.exists(os.path.join(app, ".trapnote-python"))
+    for made in ("miniforge3", ".trapnote-python", "install-requirements.txt"):         # --dry-run は、記録のほかに何も作らない
+        assert not os.path.exists(os.path.join(app, made)), made
     with open(os.path.join(app, "install.log"), encoding="utf-8") as fh:        # 記録にも同じものが残る
         assert "[dryrun] curl " in fh.read()
 
