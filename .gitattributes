@@ -1,0 +1,2 @@
+# Mac 用の台本は、改行が CRLF だと動かない（bad interpreter）。どの PC で取り出しても LF にする
+*.command text eol=lf
