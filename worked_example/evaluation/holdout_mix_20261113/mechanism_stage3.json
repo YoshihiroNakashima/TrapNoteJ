@@ -64,7 +64,7 @@
   "flip_w_top3_median": 0.877,
   "flips": [
    {
-    "rel": "PRM_N/N200213/BSN0590/IMG_0286.mp4",
+    "rel": "archive_1/survey_14/station_036/IMG_0286.mp4",
     "n": 12,
     "a3": "raccoon",
     "a0": "raccoon_dog",
@@ -80,7 +80,7 @@
     "w_head": 0.998
    },
    {
-    "rel": "Z_PRM_N/N240128/BSN0695/IMG_0384.AVI",
+    "rel": "archive_2/survey_35/station_069/IMG_0384.AVI",
     "n": 8,
     "a3": "raccoon",
     "a0": "raccoon_dog",
@@ -96,7 +96,7 @@
     "w_head": 0.875
    },
    {
-    "rel": "Z_PRM_N/N220227/BSN0584/IMG_0514.MP4",
+    "rel": "archive_2/survey_28/station_030/IMG_0514.MP4",
     "n": 12,
     "a3": "boar",
     "a0": "raccoon_dog",
@@ -112,7 +112,7 @@
     "w_head": 0.999
    },
    {
-    "rel": "Z_PRM_N/N220528/BSN0584/IMG_0330.MP4",
+    "rel": "archive_2/survey_29/station_030/IMG_0330.MP4",
     "n": 12,
     "a3": "civet",
     "a0": "raccoon_dog",
@@ -128,7 +128,7 @@
     "w_head": 0.993
    },
    {
-    "rel": "PRM_N/N200213/BSN0588/IMG_0030.MP4",
+    "rel": "archive_1/survey_14/station_034/IMG_0030.MP4",
     "n": 12,
     "a3": "boar",
     "a0": "raccoon_dog",
@@ -144,7 +144,7 @@
     "w_head": 0.897
    },
    {
-    "rel": "PRM_N/N211115/BSN0588/IMG_0077.MP4",
+    "rel": "archive_1/survey_27/station_034/IMG_0077.MP4",
     "n": 12,
     "a3": "badger",
     "a0": "raccoon_dog",
@@ -160,7 +160,7 @@
     "w_head": 0.892
    },
    {
-    "rel": "Z_PRM_N/N220528/BSN0588/IMG_0263.MP4",
+    "rel": "archive_2/survey_29/station_034/IMG_0263.MP4",
     "n": 6,
     "a3": "badger",
     "a0": "raccoon_dog",
@@ -176,7 +176,7 @@
     "w_head": 0.998
    },
    {
-    "rel": "Z_PRM_N/N220227/BSN0591/IMG_0158.MP4",
+    "rel": "archive_2/survey_28/station_037/IMG_0158.MP4",
     "n": 12,
     "a3": "raccoon",
     "a0": "raccoon_dog",
@@ -192,7 +192,7 @@
     "w_head": 0.999
    },
    {
-    "rel": "PRM_N/N230707/BSN0654/IMG_0263.MP4",
+    "rel": "archive_1/survey_33/station_053/IMG_0263.MP4",
     "n": 12,
     "a3": "badger",
     "a0": "raccoon_dog",
@@ -208,7 +208,7 @@
     "w_head": 0.965
    },
    {
-    "rel": "PRM_N/N210415/BSN0662/IMG_0347.MP4",
+    "rel": "archive_1/survey_21/station_060/IMG_0347.MP4",
     "n": 12,
     "a3": "boar",
     "a0": "raccoon_dog",
@@ -224,7 +224,7 @@
     "w_head": 1.0
    },
    {
-    "rel": "PRM_N/N221218/BSN0800/IMG_0144.MP4",
+    "rel": "archive_1/survey_31/station_105/IMG_0144.MP4",
     "n": 12,
     "a3": "raccoon",
     "a0": "raccoon_dog",
@@ -240,7 +240,7 @@
     "w_head": 1.0
    },
    {
-    "rel": "Z_PRM_N/N220227/BSN0870/IMG_0232.MP4",
+    "rel": "archive_2/survey_28/station_122/IMG_0232.MP4",
     "n": 12,
     "a3": "boar",
     "a0": "raccoon_dog",
@@ -256,7 +256,7 @@
     "w_head": 1.0
    },
    {
-    "rel": "PRM_N/N210905/BSN0909/IMG_0031.MP4",
+    "rel": "archive_1/survey_24/station_130/IMG_0031.MP4",
     "n": 12,
     "a3": "badger",
     "a0": "raccoon_dog",
@@ -272,7 +272,7 @@
     "w_head": 0.994
    },
    {
-    "rel": "Z_PRM_N/N220528/BSN0946/IMG_0085.MP4",
+    "rel": "archive_2/survey_29/station_136/IMG_0085.MP4",
     "n": 12,
     "a3": "raccoon",
     "a0": "raccoon_dog",
@@ -288,7 +288,7 @@
     "w_head": 0.999
    },
    {
-    "rel": "PRM_N/N191129/BSN1092/IMG_0172.MP4",
+    "rel": "archive_1/survey_12/station_175/IMG_0172.MP4",
     "n": 12,
     "a3": "cat",
     "a0": "raccoon_dog",
@@ -304,7 +304,7 @@
     "w_head": 0.983
    },
    {
-    "rel": "PRM_N/N190424/BSN1125/IMG_0401.MP4",
+    "rel": "archive_1/survey_07/station_179/IMG_0401.MP4",
     "n": 12,
     "a3": "raccoon",
     "a0": "raccoon_dog",
@@ -320,7 +320,7 @@
     "w_head": 0.959
    },
    {
-    "rel": "PRM_N/N230707/BSN1269/IMG_0165.MP4",
+    "rel": "archive_1/survey_33/station_202/IMG_0165.MP4",
     "n": 12,
     "a3": "cat",
     "a0": "raccoon_dog",
@@ -336,7 +336,7 @@
     "w_head": 0.992
    },
    {
-    "rel": "PRM_N/N210905/BSN1304/IMG_0029.MP4",
+    "rel": "archive_1/survey_24/station_208/IMG_0029.MP4",
     "n": 12,
     "a3": "badger",
     "a0": "raccoon_dog",
@@ -352,7 +352,7 @@
     "w_head": 0.947
    },
    {
-    "rel": "PRM_N/N220910/BSN1304/IMG_0140.MP4",
+    "rel": "archive_1/survey_30/station_208/IMG_0140.MP4",
     "n": 12,
     "a3": "marten",
     "a0": "raccoon_dog",
@@ -368,7 +368,7 @@
     "w_head": 0.991
    },
    {
-    "rel": "Z_PRM_N/N240128/BSN0476/IMG_0175.MP4",
+    "rel": "archive_2/survey_35/station_001/IMG_0175.MP4",
     "n": 9,
     "a3": "boar",
     "a0": "raccoon_dog",
@@ -384,7 +384,7 @@
     "w_head": 0.961
    },
    {
-    "rel": "PRM_N/N221218/BSN0520/IMG_0004.MP4",
+    "rel": "archive_1/survey_31/station_015/IMG_0004.MP4",
     "n": 12,
     "a3": "cat",
     "a0": "raccoon_dog",
@@ -400,7 +400,7 @@
     "w_head": 0.915
    },
    {
-    "rel": "Z_PRM_N/N240128/BSN0586/IMG_0168.MP4",
+    "rel": "archive_2/survey_35/station_032/IMG_0168.MP4",
     "n": 12,
     "a3": "marten",
     "a0": "raccoon_dog",
@@ -416,7 +416,7 @@
     "w_head": 0.997
    },
    {
-    "rel": "Z_PRM_N/N240531/BSN0623/IMG_0141.MP4",
+    "rel": "archive_2/survey_37/station_046/IMG_0141.MP4",
     "n": 12,
     "a3": "badger",
     "a0": "raccoon_dog",
@@ -432,7 +432,7 @@
     "w_head": 0.999
    },
    {
-    "rel": "PRM_N/N181105/BSN0624/IMG_0282.MP4",
+    "rel": "archive_1/survey_03/station_047/IMG_0282.MP4",
     "n": 12,
     "a3": "badger",
     "a0": "raccoon_dog",
@@ -448,7 +448,7 @@
     "w_head": 0.935
    },
    {
-    "rel": "Z_PRM_N/N220528/BSN0627/IMG_0114.MP4",
+    "rel": "archive_2/survey_29/station_050/IMG_0114.MP4",
     "n": 12,
     "a3": "boar",
     "a0": "raccoon_dog",
@@ -464,7 +464,7 @@
     "w_head": 0.898
    },
    {
-    "rel": "Z_PRM_N/N240128/BSN0653/IMG_0115.MP4",
+    "rel": "archive_2/survey_35/station_052/IMG_0115.MP4",
     "n": 12,
     "a3": "boar",
     "a0": "raccoon_dog",
@@ -480,7 +480,7 @@
     "w_head": 0.983
    },
    {
-    "rel": "PRM_N/N210415/BSN0662/IMG_0345.MP4",
+    "rel": "archive_1/survey_21/station_060/IMG_0345.MP4",
     "n": 10,
     "a3": "boar",
     "a0": "raccoon_dog",
@@ -496,7 +496,7 @@
     "w_head": 0.794
    },
    {
-    "rel": "PRM_N/N200525/BSN0689/IMG_0028.MP4",
+    "rel": "archive_1/survey_15/station_063/IMG_0028.MP4",
     "n": 12,
     "a3": "badger",
     "a0": "raccoon_dog",
@@ -512,7 +512,7 @@
     "w_head": 0.951
    },
    {
-    "rel": "Z_PRM_N/N220227/BSN0689/IMG_0341.MP4",
+    "rel": "archive_2/survey_28/station_063/IMG_0341.MP4",
     "n": 12,
     "a3": "raccoon",
     "a0": "raccoon_dog",
@@ -528,7 +528,7 @@
     "w_head": 0.897
    },
    {
-    "rel": "PRM_N/N190530/BSN0764/IMG_0043.MP4",
+    "rel": "archive_1/survey_08/station_092/IMG_0043.MP4",
     "n": 12,
     "a3": "badger",
     "a0": "raccoon_dog",
@@ -544,7 +544,7 @@
     "w_head": 0.999
    },
    {
-    "rel": "PRM_N/N190530/BSN0796/IMG_0004.MP4",
+    "rel": "archive_1/survey_08/station_101/IMG_0004.MP4",
     "n": 12,
     "a3": "boar",
     "a0": "raccoon_dog",
@@ -560,7 +560,7 @@
     "w_head": 0.996
    },
    {
-    "rel": "PRM_N/N181123/BSN0801/IMG_0093.MP4",
+    "rel": "archive_1/survey_04/station_106/IMG_0093.MP4",
     "n": 12,
     "a3": "boar",
     "a0": "raccoon_dog",
@@ -576,7 +576,7 @@
     "w_head": 0.839
    },
    {
-    "rel": "PRM_N/N200213/BSN0806/IMG_0178.MP4",
+    "rel": "archive_1/survey_14/station_111/IMG_0178.MP4",
     "n": 12,
     "a3": "badger",
     "a0": "raccoon_dog",
@@ -592,7 +592,7 @@
     "w_head": 1.0
    },
    {
-    "rel": "PRM_N/N200525/BSN1087/IMG_0338.MP4",
+    "rel": "archive_1/survey_15/station_170/IMG_0338.MP4",
     "n": 12,
     "a3": "raccoon",
     "a0": "raccoon_dog",
@@ -608,7 +608,7 @@
     "w_head": 0.926
    },
    {
-    "rel": "Z_PRM_N/N240128/BSN1087/IMG_0734.MP4",
+    "rel": "archive_2/survey_35/station_170/IMG_0734.MP4",
     "n": 12,
     "a3": "raccoon",
     "a0": "raccoon_dog",
@@ -624,7 +624,7 @@
     "w_head": 1.0
    },
    {
-    "rel": "PRM_N/N200911/BSN1122/IMG_0161.MP4",
+    "rel": "archive_1/survey_17/station_176/IMG_0161.MP4",
     "n": 12,
     "a3": "badger",
     "a0": "raccoon_dog",
@@ -640,7 +640,7 @@
     "w_head": 0.971
    },
    {
-    "rel": "PRM_N/N221218/BSN1122/IMG_0045.MP4",
+    "rel": "archive_1/survey_31/station_176/IMG_0045.MP4",
     "n": 12,
     "a3": "raccoon",
     "a0": "raccoon_dog",
@@ -656,7 +656,7 @@
     "w_head": 0.955
    },
    {
-    "rel": "PRM_N/N221218/BSN1267/IMG_0116.MP4",
+    "rel": "archive_1/survey_31/station_200/IMG_0116.MP4",
     "n": 12,
     "a3": "raccoon",
     "a0": "raccoon_dog",
@@ -672,7 +672,7 @@
     "w_head": 1.0
    },
    {
-    "rel": "PRM_N/N210222/BSN1303/IMG_0026.MP4",
+    "rel": "archive_1/survey_20/station_207/IMG_0026.MP4",
     "n": 12,
     "a3": "raccoon",
     "a0": "raccoon_dog",
@@ -688,7 +688,7 @@
     "w_head": 1.0
    },
    {
-    "rel": "Z_PRM_N/N240705/BSN1303/IMG_0141.MP4",
+    "rel": "archive_2/survey_38/station_207/IMG_0141.MP4",
     "n": 12,
     "a3": "cat",
     "a0": "raccoon_dog",
@@ -767,7 +767,7 @@
   "flip_w_top3_median": 0.756,
   "flips": [
    {
-    "rel": "PRM_N/N190530/BSN0482/IMG_0202.mp4",
+    "rel": "archive_1/survey_08/station_003/IMG_0202.mp4",
     "n": 5,
     "a3": "marten",
     "a0": "weasel",
@@ -783,7 +783,7 @@
     "w_head": 0.989
    },
    {
-    "rel": "PRM_N/N200525/BSN0689/IMG_0185.mp4",
+    "rel": "archive_1/survey_15/station_063/IMG_0185.mp4",
     "n": 11,
     "a3": "marten",
     "a0": "weasel",
@@ -799,7 +799,7 @@
     "w_head": 0.987
    },
    {
-    "rel": "PRM_N/N210222/BSN1303/IMG_0331.mp4",
+    "rel": "archive_1/survey_20/station_207/IMG_0331.mp4",
     "n": 11,
     "a3": "marten",
     "a0": "weasel",
@@ -815,7 +815,7 @@
     "w_head": 0.983
    },
    {
-    "rel": "PRM_N/N181220/BSN0909/IMG_0262.MP4",
+    "rel": "archive_1/survey_05/station_130/IMG_0262.MP4",
     "n": 3,
     "a3": "(low)",
     "a0": "weasel",
@@ -827,7 +827,7 @@
     "sp_top0": 0.603
    },
    {
-    "rel": "PRM_N/N210222/BSN1125/IMG_0339.MP4",
+    "rel": "archive_1/survey_20/station_179/IMG_0339.MP4",
     "n": 12,
     "a3": "marten",
     "a0": "weasel",
@@ -843,7 +843,7 @@
     "w_head": 0.999
    },
    {
-    "rel": "PRM_N/N210905/BSN1304/IMG_0008.MP4",
+    "rel": "archive_1/survey_24/station_208/IMG_0008.MP4",
     "n": 2,
     "a3": "marten",
     "a0": "weasel",
@@ -859,7 +859,7 @@
     "w_head": 0.877
    },
    {
-    "rel": "PRM_N/N200911/BSN0519/IMG_0011.MP4",
+    "rel": "archive_1/survey_17/station_014/IMG_0011.MP4",
     "n": 12,
     "a3": "squirrel",
     "a0": "weasel",
@@ -875,7 +875,7 @@
     "w_head": 0.999
    },
    {
-    "rel": "Z_PRM_N/N220227/BSN0627/IMG_0223.MP4",
+    "rel": "archive_2/survey_28/station_050/IMG_0223.MP4",
     "n": 3,
     "a3": "marten",
     "a0": "weasel",
@@ -891,7 +891,7 @@
     "w_head": 0.977
    },
    {
-    "rel": "Z_PRM_N/N220528/BSN0689/IMG_0058.MP4",
+    "rel": "archive_2/survey_29/station_063/IMG_0058.MP4",
     "n": 4,
     "a3": "marten",
     "a0": "weasel",
@@ -907,7 +907,7 @@
     "w_head": 0.999
    },
    {
-    "rel": "PRM_N/N210726/BSN0695/IMG_0080.MP4",
+    "rel": "archive_1/survey_23/station_069/IMG_0080.MP4",
     "n": 12,
     "a3": "rodent",
     "a0": "weasel",
@@ -923,7 +923,7 @@
     "w_head": 0.996
    },
    {
-    "rel": "PRM_N/N210705/BSN0768/IMG_0017.MP4",
+    "rel": "archive_1/survey_22/station_096/IMG_0017.MP4",
     "n": 7,
     "a3": "marten",
     "a0": "weasel",
@@ -939,7 +939,7 @@
     "w_head": 0.992
    },
    {
-    "rel": "PRM_N/N190719/BSN0976/IMG_0047.MP4",
+    "rel": "archive_1/survey_09/station_138/IMG_0047.MP4",
     "n": 4,
     "a3": "bird",
     "a0": "weasel",
@@ -955,7 +955,7 @@
     "w_head": 0.989
    },
    {
-    "rel": "Z_PRM_N/N220227/BSN1015/IMG_0032.MP4",
+    "rel": "archive_2/survey_28/station_151/IMG_0032.MP4",
     "n": 12,
     "a3": "squirrel",
     "a0": "weasel",
@@ -1078,7 +1078,7 @@
   "flip_w_top3_median": 0.699,
   "flips": [
    {
-    "rel": "PRM_N/N220910/BSN0693/IMG_0042.MP4",
+    "rel": "archive_1/survey_30/station_067/IMG_0042.MP4",
     "n": 12,
     "a3": "raccoon_dog",
     "a0": "raccoon",

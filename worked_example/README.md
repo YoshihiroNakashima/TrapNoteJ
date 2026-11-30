@@ -2,7 +2,7 @@
 
 This folder holds the material behind the worked example in the manuscript that describes TrapNote: the code that calculated the reported values, the lists of the evaluation videos with the label of each video and the output of each model, and the reproducibility scripts that TrapNote exported for the models.
 
-The files are copies of the working files, unchanged. Comments in the scripts, and the column names and labels in the tables, are in Japanese. The glossary at the end of this page translates them.
+The files are copies of the working files, with one change: the names of the archive folders, the surveys and the stations have been replaced by serial codes (`archive_1`, `survey_01`, `station_001` and so on). The same name has the same code in every file, so the lists, the tables and the scripts remain consistent with one another. Surveys are numbered in chronological order. Comments in the scripts, and the column names and labels in the tables, are in Japanese. The glossary at the end of this page translates them.
 
 ## What is here
 
@@ -71,7 +71,7 @@ Two counting rules appear in the tables. `アプリの規則` (rule of the appli
 
 The evaluation videos of a test set are the rows of `videos_<set>.csv` with `対象` = 1 together with the rows for that set in `論文用の表_20261113_115626_種の判別に進まなかった動画.csv`. For the held-out survey set this gives 3,557 + 1,322 = 4,879 videos, and for the held-out station set 2,211 + 707 = 2,918 videos, as in Appendix S1. Rows with `対象` = 0 are listed but not counted: they are videos in which the species could not be determined (the label contains 不明, unknown), videos with only people or vehicles, and videos without a label.
 
-Columns of `videos_<set>.csv`: `item_id` (number of the video in the project), `rel_path` (path of the video below the root folder of the archive: project, survey, station and file), `調査回` (survey), `地点` (station), `人の判定` (species determined by manual verification), then one column per model with the answer of that model.
+Columns of `videos_<set>.csv`: `item_id` (number of the video in the project), `rel_path` (path of the video: archive folder, survey, station and file, with the names replaced by the serial codes), `調査回` (survey), `地点` (station), `人の判定` (species determined by manual verification), then one column per model with the answer of that model.
 
 ## Drawing the figures again
 
@@ -99,7 +99,7 @@ The script was run on Linux (R 4.5.2, ggplot2 4.0.2) with the files in this fold
 
 ## Reproducibility scripts
 
-Each script in `reproducibility_scripts/` was exported from TrapNote. It records the settings of detection and classification, the settings of retraining, the projects that supplied the training material and the result obtained when the model was trained, and it re-runs these steps without the graphical interface. The verified labels stored in the project are the input, so the scripts need the projects and the videos.
+Each script in `reproducibility_scripts/` was exported from TrapNote. It records the settings of detection and classification, the settings of retraining, the projects that supplied the training material and the result obtained when the model was trained, and it re-runs these steps without the graphical interface. The verified labels stored in the project are the input, so the scripts need the projects and the videos. The lists of validation stations in the scripts use the serial codes described at the top of this page, whereas the projects use the original station names.
 
 The scripts were exported by the build of 23 November 2026, which reports version 0.3.0. That build differs from version 0.4.0 only in the version number. The scripts use the TrapNote that is installed when they are run and do not compare version numbers.
 
