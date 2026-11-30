@@ -81,7 +81,7 @@ On macOS, an Apple silicon Mac (M1 or later) is required.
 2. Double-click `install-mac.command` in the folder. A Terminal window opens and creates the Python environment (about 10 minutes). Stay connected to the internet during that time.
    - conda does not have to be installed. If the Mac has no conda environment named `trapnote` yet, the script puts its own copy of conda (Miniforge) inside the `TrapNote` folder. Your shell configuration files are not changed.
    - What it did is recorded in `install.log` in the folder. If it stops (for example, because the network was cut), run it again.
-   - If macOS refuses to open the file because it cannot verify the developer, open Terminal (in Applications → Utilities), type `sh ` (with a space after it), drag `install-mac.command` into the window and press Return.
+   - If macOS refuses to open the file because it cannot verify the developer, allow it under System Settings → Privacy & Security ("Open Anyway"), or open Terminal (in Applications → Utilities), type `sh ` (with a space after it), drag `install-mac.command` into the window and press Return.
 3. When it finishes, `TrapNote.command` is on the desktop. Double-click it to start TrapNote.
 
 **Linux, or macOS from the command line**

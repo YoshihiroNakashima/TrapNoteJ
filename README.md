@@ -43,7 +43,7 @@ The AI (MegaDetector and SpeciesNet) suggests a species for each video, a person
    Put the `TrapNote` folder somewhere whose path has no spaces (for example, directly in your home folder).
 2. Double-click `install-mac.command` in the folder. A Terminal window opens and creates the Python environment (about 10 minutes; an internet connection is needed).
    conda does not have to be installed: the script puts its own copy (Miniforge) inside the `TrapNote` folder.
-   If macOS refuses to open the file because it cannot verify the developer, open Terminal, type `sh ` (with a space after it), drag `install-mac.command` into the window and press Return.
+   If macOS refuses to open the file because it cannot verify the developer, allow it under System Settings → Privacy & Security ("Open Anyway"), or open Terminal, type `sh ` (with a space after it), drag `install-mac.command` into the window and press Return.
 3. Start TrapNote by double-clicking `TrapNote.command` on the desktop.
 
 ### Linux, and macOS from the command line
