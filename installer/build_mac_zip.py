@@ -14,6 +14,9 @@ zip に書くこと（Windows で作っても、Mac で展開したときに正�
   - *.command には「実行できる」の印（0755）を付ける。ほかは 0644
   - *.command の改行は LF にそろえる（CRLF だと、Mac で「bad interpreter」になって動かない）
   - ファイルの日時は、もとのファイルのもの（入れた先でも、プログラムの日時 = build が同じになる）
+
+作ったあとに、中身の照合用の値（contents-sha256）を出す。VERSION.txt（作った日時が入る）を除く全ファイルの、名前、権限、内容から計算するので、
+作った OS や日時が違っても、中身が同じなら同じ値になる（GitHub の Mac で作って試した zip と、公開する zip を比べるのに使う）。
 """
 from __future__ import annotations
 
@@ -57,6 +60,18 @@ def _info(name: str, mtime: float, mode: int) -> zipfile.ZipInfo:
     return zi
 
 
+def contents_digest(zpath: str) -> str:
+    """zip の中身の照合用の値。VERSION.txt を除く全ファイルの、名前、権限、内容（の SHA-256）を、名前の順に並べて、その SHA-256 を取る。"""
+    h = hashlib.sha256()
+    with zipfile.ZipFile(zpath) as z:
+        for n in sorted(z.namelist()):
+            if n == f"{TOP_FOLDER}/VERSION.txt":
+                continue
+            mode = (z.getinfo(n).external_attr >> 16) & 0o777
+            h.update(f"{n}\0{mode:o}\0{hashlib.sha256(z.read(n)).hexdigest()}\n".encode("utf-8"))
+    return h.hexdigest()
+
+
 def build(src: str, out_dir: str) -> str:
     ver, stamp = version_of(src)
     files = payload_files(src)
@@ -74,6 +89,7 @@ def build(src: str, out_dir: str) -> str:
     data = open(zpath, "rb").read()
     print(f"プログラム {ver}（{stamp}）、{len(files)} ファイル")
     print(f"できた: {zpath}  {len(data)} バイト  SHA-256 {hashlib.sha256(data).hexdigest()}")
+    print(f"中身の照合用の値（VERSION.txt を除く全ファイルの、名前、権限、内容）: contents-sha256 {contents_digest(zpath)}")
     return zpath
 
 

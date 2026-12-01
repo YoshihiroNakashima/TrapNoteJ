@@ -101,7 +101,7 @@ The script was run on Linux (R 4.5.2, ggplot2 4.0.2) with the files in this fold
 
 Each script in `reproducibility_scripts/` was exported from TrapNote. It records the settings of detection and classification, the settings of retraining, the projects that supplied the training material and the result obtained when the model was trained, and it re-runs these steps without the graphical interface. The verified labels stored in the project are the input, so the scripts need the projects and the videos. The lists of validation stations in the scripts use the serial codes described at the top of this page, whereas the projects use the original station names.
 
-The scripts were exported by the build of 23 November 2026, which reports version 0.3.0. Version 0.4.0 differs from that build in the version number and in the corrections made on 24 November 2026, after the program had been run on Windows, macOS and Linux (for example, files are now registered in name order on every operating system); the part of the program that writes the scripts is the same. The scripts use the TrapNote that is installed when they are run and do not compare version numbers.
+The scripts were exported by the build of 23 November 2026, which reports version 0.3.0. Version 0.4.0 differs from that build in the version number and in the corrections made on 24 November 2026, after the program had been run on Windows, macOS and Linux (for example, files are now registered in name order on every operating system); the part of the program that writes the scripts is the same. Version 0.4.1 adds an installation package for macOS and has the same program as version 0.4.0. The scripts use the TrapNote that is installed when they are run and do not compare version numbers.
 
 ## Glossary
 

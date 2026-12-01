@@ -4,6 +4,7 @@ Mac がなくても確かめられること: 台本の形（sh、LF）、構文�
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -26,7 +27,7 @@ def test_scripts_are_posix_sh_with_lf(name):
     data = _read(name)
     assert data.startswith(b"#!/bin/sh\n")
     text = data.decode("utf-8")
-    if "\r" in text:                    # Windows で core.autocrlf が効いた作業用フォルダでは CRLF になる。zip に入れるときに LF にする（下の試験）
+    if "\r" in text:                    # 改行を CRLF に変えて取り出した作業用フォルダでは CRLF になる。zip に入れるときに LF にする（下の試験）
         pytest.skip("この作業用フォルダでは改行が CRLF（リポジトリの中と zip の中は LF）")
     for bad in ("[[", "function ", "declare ", "local ", "${!", "<<<", "&>"):     # bash だけの書き方（macOS の sh は古い bash、Linux の sh は dash）
         assert bad not in text, bad
@@ -106,12 +107,17 @@ def test_start_reports_a_missing_environment(tmp_path):
     assert r.returncode == 1 and b"install-mac.command" in r.stdout
 
 
-def test_build_mac_zip(tmp_path):
+def _builder():
     sys.path.insert(0, os.path.join(ROOT, "installer"))
     try:
         import build_mac_zip
     finally:
         sys.path.pop(0)
+    return build_mac_zip
+
+
+def test_build_mac_zip(tmp_path):
+    build_mac_zip = _builder()
     from trapnote import VERSION
     zpath = build_mac_zip.build(ROOT, str(tmp_path))
     assert os.path.basename(zpath) == f"TrapNote-{VERSION}-macOS-apple-silicon.zip"
@@ -133,3 +139,45 @@ def test_build_mac_zip(tmp_path):
                 assert data.startswith(b"#!/bin/sh\n") and b"\r" not in data
         assert z.read("TrapNote/VERSION.txt").decode().startswith(VERSION + "  ")
         assert z.read("TrapNote/trapnote/__init__.py") == _read("trapnote/__init__.py")
+
+
+def test_contents_digest_depends_only_on_the_contents(tmp_path):
+    """照合用の値は、作った日時や場所によらず、名前、権限、内容のどれかが変わると変わる"""
+    build_mac_zip = _builder()
+    z1 = build_mac_zip.build(ROOT, str(tmp_path / "a"))
+    z2 = build_mac_zip.build(ROOT, str(tmp_path / "b"))
+    d1 = build_mac_zip.contents_digest(z1)
+    assert re.fullmatch(r"[0-9a-f]{64}", d1) and d1 == build_mac_zip.contents_digest(z2)
+
+    def rewritten(name: str, change) -> str:
+        zpath = str(tmp_path / name)
+        with zipfile.ZipFile(z1) as src, zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as dst:
+            for zi in src.infolist():
+                data = src.read(zi.filename)
+                zi, data = change(zi, data)
+                dst.writestr(zi, data)
+        return build_mac_zip.contents_digest(zpath)
+
+    def same(zi, data):
+        return zi, data
+
+    def other_date(zi, data):
+        zi.date_time = (2001, 2, 3, 4, 5, 6)
+        return zi, data
+
+    def other_mode(zi, data):
+        if zi.filename.endswith("/start-mac.command"):
+            zi.external_attr = (0o100000 | 0o644) << 16
+        return zi, data
+
+    def other_data(zi, data):
+        return zi, (data + b"\n" if zi.filename.endswith("/README.md") else data)
+
+    def other_version_file(zi, data):
+        return zi, (b"9.9.9  2001-02-03 04:05\n" if zi.filename.endswith("/VERSION.txt") else data)
+
+    assert rewritten("same.zip", same) == d1
+    assert rewritten("date.zip", other_date) == d1
+    assert rewritten("version.zip", other_version_file) == d1
+    assert rewritten("mode.zip", other_mode) != d1
+    assert rewritten("data.zip", other_data) != d1
