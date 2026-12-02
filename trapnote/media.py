@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 
 from .config import RESOURCES_DIR
 from .paths import DIRECT_CONTAINERS, cache_name, kind_of
+from .lang import T
 
 log = logging.getLogger(__name__)
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -67,7 +68,7 @@ def find_ffmpeg(setting: str = "") -> tuple[str | None, str | None]:
         _found[ck] = ffmpeg
         _found["ffprobe:" + ck] = ffprobe
     if not ffmpeg:
-        log.warning("ffmpeg が見つかりません（設定の ffmpeg の場所、PATH、resources/ffmpeg、imageio_ffmpeg を探しました）")
+        log.warning(T("ffmpeg が見つかりません（設定の ffmpeg の場所、PATH、resources/ffmpeg、imageio_ffmpeg を探しました）", "ffmpeg was not found (looked in the ffmpeg location of Settings, PATH, resources/ffmpeg and imageio_ffmpeg)"))
     return ffmpeg, ffprobe
 
 
@@ -237,7 +238,7 @@ def probe_video(path: str, ffmpeg: str | None, ffprobe: str | None, z_is_utc: bo
                 elif st.get("codec_type") == "audio" and out["acodec"] is None:
                     out["acodec"] = st.get("codec_name")
         else:
-            log.debug("ffprobe の失敗 %s: %s", path, r.stderr.decode("utf-8", "replace")[-300:])
+            log.debug(T("ffprobe の失敗 %s: %s", "ffprobe failed %s: %s"), path, r.stderr.decode("utf-8", "replace")[-300:])
     elif ffmpeg:
         r = _run([ffmpeg, "-hide_banner", "-i", path], timeout=120, background=background)
         info = parse_ffmpeg_info(r.stderr.decode("utf-8", "replace"))
@@ -257,7 +258,7 @@ def probe_video(path: str, ffmpeg: str | None, ffprobe: str | None, z_is_utc: bo
                     out["duration"] = n / fps
             cap.release()
         except Exception as e:
-            log.debug("OpenCV で読めません %s: %s", path, e)
+            log.debug(T("OpenCV で読めません %s: %s", "OpenCV cannot read %s: %s"), path, e)
     if out["n_frames"] is None and out["duration"] and out["fps"]:
         out["n_frames"] = int(round(out["duration"] * out["fps"]))
     if ct:
@@ -289,7 +290,7 @@ def probe_image(path: str, z_is_utc: bool = False) -> dict:
                 if p:
                     out["datetime"], out["datetime_source"] = p, "exif"
     except Exception as e:
-        log.debug("画像を読めません %s: %s", path, e)
+        log.debug(T("画像を読めません %s: %s", "Cannot read the image %s: %s"), path, e)
     if not out["datetime"]:
         out["datetime"], out["datetime_source"] = mtime_dt(path), "mtime"
     return out
@@ -356,7 +357,7 @@ def transcode(ffmpeg: str, src: str, dst: str, max_width: int = 1280, codec: str
                 os.remove(tmp)
             except OSError:
                 pass
-    raise RuntimeError(f"変換に失敗: {err}")
+    raise RuntimeError(T(f"変換に失敗: {err}", f"Conversion failed: {err}"))
 
 
 def make_thumb(ffmpeg: str | None, src: str, dst: str, width: int = 320, at_sec: float = 0.5) -> None:
@@ -376,7 +377,7 @@ def make_thumb(ffmpeg: str | None, src: str, dst: str, width: int = 320, at_sec:
         ok, frame = cap.read()
         cap.release()
         if not ok:
-            raise RuntimeError("フレームを読めません")
+            raise RuntimeError(T("フレームを読めません", "Cannot read the frames"))
         h, w = frame.shape[:2]
         s = width / w
         frame = cv2.resize(frame, (width, max(1, int(h * s))))
@@ -390,7 +391,7 @@ def make_thumb(ffmpeg: str | None, src: str, dst: str, width: int = 320, at_sec:
         if r.returncode == 0 and os.path.isfile(tmp) and os.path.getsize(tmp) > 0:
             os.replace(tmp, dst)
             return
-    raise RuntimeError("サムネイルを作れません")
+    raise RuntimeError(T("サムネイルを作れません", "Could not make the thumbnail"))
 
 
 def extract_frames(ffmpeg: str, src: str, out_dir: str, times: list[float], width: int | None = None) -> list[str]:
@@ -427,7 +428,7 @@ def has_nvenc(ffmpeg: str | None) -> bool:
             r2 = _run([ffmpeg, "-v", "error", "-nostdin", "-f", "lavfi", "-i", "color=c=black:s=256x128:d=0.5", "-c:v", "h264_nvenc", "-f", "null", "-"], timeout=60)
             ok = r2.returncode == 0
     except Exception as e:
-        log.debug("NVENC の確認の失敗: %s", e)
+        log.debug(T("NVENC の確認の失敗: %s", "Checking NVENC failed: %s"), e)
     _nvenc[ffmpeg] = ok
     return ok
 
@@ -467,7 +468,7 @@ def archive_encode(ffmpeg: str, src: str, dst: str, use_nvenc: bool, crf: int = 
                 pass
             if "No such file" in err or "Invalid data found" in err:
                 break
-    raise RuntimeError(f"変換に失敗: {err}")
+    raise RuntimeError(T(f"変換に失敗: {err}", f"Conversion failed: {err}"))
 
 
 # ---------- キャッシュの上限 ----------

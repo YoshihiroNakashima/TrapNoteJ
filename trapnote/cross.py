@@ -26,6 +26,7 @@ from .db import now_iso
 from .judge import _apply_state, item_state
 from .paths import is_under, key, norm, rel_key, safe_name
 from .species import FIXED_CODES
+from .lang import T
 
 log = logging.getLogger(__name__)
 HUMAN_ORIGINS = ("csv", "manual")
@@ -42,7 +43,7 @@ def open_source(path: str, allow_cross: bool = False):
     p = _open(path)
     if p.is_cross and not allow_cross:
         p.close()
-        raise ValueError(f"横断プロジェクトは参照先にできません: {path}")
+        raise ValueError(T(f"横断プロジェクトは参照先にできません: {path}", f"A cross project cannot be a source: {path}"))
     return p
 
 
@@ -78,13 +79,13 @@ def add_source(project, path: str, name: str | None = None, labels_csv: str | No
     名前は相対パスの先頭になる（/ や \\ は _ に）。最初の参照先がプロジェクトなら種リストと追加項目を写す"""
     clear_fs_cache()
     if not project.is_cross:
-        raise ValueError("横断プロジェクトではありません")
+        raise ValueError(T("横断プロジェクトではありません", "This is not a cross project"))
     path = norm(path)
     if _is_project_path(path):
         src = open_source(path)
         try:
             if key(src.dir) == key(project.dir):
-                raise ValueError("自分自身は参照先にできません")
+                raise ValueError(T("自分自身は参照先にできません", "A project cannot be its own source"))
             for s in project.sources():
                 if s.get("dir") and key(s["dir"]) == key(src.dir):
                     return dict(name=s["name"], dir=s["dir"], kind="project", added=False)
@@ -99,12 +100,12 @@ def add_source(project, path: str, name: str | None = None, labels_csv: str | No
         finally:
             src.close()
     if not os.path.isdir(path):
-        raise FileNotFoundError(f"フォルダがありません: {path}")
+        raise FileNotFoundError(T(f"フォルダがありません: {path}", f"The folder does not exist: {path}"))
     if norm(path).lower().rstrip("/") + "/" == norm(project.dir).lower().rstrip("/") + "/" or norm(path).lower().startswith(norm(project.dir).lower().rstrip("/") + "/"):
-        raise ValueError("横断プロジェクトの TrapNote フォルダは参照先にできません（動画の親フォルダを指定してください）")
+        raise ValueError(T("横断プロジェクトの TrapNote フォルダは参照先にできません（動画の親フォルダを指定してください）", "The TrapNote folder of a cross project cannot be a source (give the parent folder of the videos)"))
     fk = classify_folder(path)
     if fk == "station":
-        raise ValueError(f"地点のフォルダのようです（動画が直下にある）: {path}。調査回のフォルダ（下に地点が並ぶ）か親フォルダ（下に調査回が並ぶ）を指定してください")
+        raise ValueError(T(f"地点のフォルダのようです（動画が直下にある）: {path}。調査回のフォルダ（下に地点が並ぶ）か親フォルダ（下に調査回が並ぶ）を指定してください", f"This looks like a station folder (videos directly inside): {path}. Give a season folder (with the stations below it) or a parent folder (with the seasons below it)"))
     if fk == "season":
         # 調査回のフォルダを 1 つだけ: 親フォルダを参照先にして、その調査回だけを見る（親フォルダの種名 CSV も使える。相対パスは <名前>/<調査回>/<地点>/<動画> で親と同じ）
         parent, season = os.path.dirname(path.rstrip("/")), os.path.basename(path.rstrip("/"))
@@ -152,7 +153,7 @@ def add_sources_under(project, parent: str, labels_csv: str | None = None) -> di
     clear_fs_cache()
     parent = norm(parent)
     if not os.path.isdir(parent):
-        raise FileNotFoundError(f"フォルダがありません: {parent}")
+        raise FileNotFoundError(T(f"フォルダがありません: {parent}", f"The folder does not exist: {parent}"))
     if _is_project_path(parent):
         r = add_source(project, parent, None, labels_csv)
         return dict(added=[r["name"]] if r.get("added") else [], skipped=[] if r.get("added") else [r["name"]], errors=[], kind="project", n_sub=0, n_project_seasons=0)
@@ -209,7 +210,7 @@ def _tree_rows_by_season(project, s: dict, seasons: list[str] | None = None, pro
         return
     all_seasons = source_seasons(s)
     want = [se for se in all_seasons if not seasons or se in set(seasons)]
-    lab = _labels(project, s, (lambda a, b, msg: progress(0, len(want), f"種名の CSV: {msg}")) if progress else None, stop)
+    lab = _labels(project, s, (lambda a, b, msg: progress(0, len(want), T(f"種名の CSV: {msg}", f"labels CSV: {msg}"))) if progress else None, stop)
     lm = label_map(project)
     scan_folders = bool(project.setting("catalog_scan_folders"))
     by_season = lab["by_season"]
@@ -224,7 +225,7 @@ def _tree_rows_by_season(project, s: dict, seasons: list[str] | None = None, pro
             try:
                 src = open_source(pdir)
             except Exception as e:
-                log.warning("調査回のプロジェクト %s を開けません: %s", pdir, e)
+                log.warning(T("調査回のプロジェクト %s を開けません: %s", "Cannot open the season project %s: %s"), pdir, e)
         out: list[dict] = []
         if src is not None:
             try:
@@ -268,7 +269,7 @@ def _cat_rows_by_season(project, s: dict, progress=None, stop=None, code_names: 
     if not root or not os.path.isdir(root):
         return
     want = source_seasons(s)
-    lab = _labels(project, s, (lambda a, b, msg: progress(0, len(want), f"種名の CSV: {msg}")) if progress else None, stop)
+    lab = _labels(project, s, (lambda a, b, msg: progress(0, len(want), T(f"種名の CSV: {msg}", f"labels CSV: {msg}"))) if progress else None, stop)
     lm = label_map(project)
     scan_folders = bool(project.setting("catalog_scan_folders"))
     by_season = lab["by_season"]
@@ -283,7 +284,7 @@ def _cat_rows_by_season(project, s: dict, progress=None, stop=None, code_names: 
             try:
                 src = open_source(pdir)
             except Exception as e:
-                log.warning("調査回のプロジェクト %s を開けません: %s", pdir, e)
+                log.warning(T("調査回のプロジェクト %s を開けません: %s", "Cannot open the season project %s: %s"), pdir, e)
         out: list[tuple] = []
         if src is not None:
             try:
@@ -333,7 +334,7 @@ def _unique_name(project, wanted: str, path: str) -> str:
     if wanted:
         nm = safe_name(wanted).replace("/", "_") or "source"
         if nm in taken:
-            raise ValueError(f"同じ名前の参照先があります: {nm}（名前を変えてください）")
+            raise ValueError(T(f"同じ名前の参照先があります: {nm}（名前を変えてください）", f"A source with the same name exists: {nm} (change the name)"))
         return nm
     base = safe_name(os.path.basename(norm(path).rstrip("/"))).replace("/", "_") or "source"
     if base not in taken:
@@ -354,11 +355,11 @@ def set_source_labels(project, name: str, labels_csv: str | None, wait: bool = T
     clear_fs_cache()
     s = source_by_name(project, name)
     if s is None or s.get("kind") != "tree":
-        raise ValueError(f"親フォルダ参照ではありません: {name}")
+        raise ValueError(T(f"親フォルダ参照ではありません: {name}", f"This source is not a parent folder: {name}"))
     if labels_csv:
         labels_csv = norm(labels_csv)
         if not os.path.isfile(labels_csv):
-            raise FileNotFoundError(f"CSV がありません: {labels_csv}")
+            raise FileNotFoundError(T(f"CSV がありません: {labels_csv}", f"The CSV does not exist: {labels_csv}"))
         s["labels_csv"] = labels_csv
     else:
         s.pop("labels_csv", None)
@@ -466,7 +467,7 @@ def set_label_map(project, mapping: dict) -> dict:
             continue
         v = str(v or "").strip().lower()
         if v and v not in by:
-            raise ValueError(f"種リストにない種です: {v}")
+            raise ValueError(T(f"種リストにない種です: {v}", f"The species is not in the species list: {v}"))
         lm[k] = v
     project.data["label_map"] = lm
     project.data["label_map_at"] = now_iso()
@@ -665,7 +666,7 @@ def _parse_label_file(project, path: str, season_default: str, rows: dict, label
     from .export import _sniff, read_text_any
     label_fn = os.path.basename(path)
     if progress:
-        progress(0, 1, f"{label_fn}: 読んでいます")
+        progress(0, 1, T(f"{label_fn}: 読んでいます", f"{label_fn}: reading"))
     try:
         text = read_text_any(path)
     except Exception as e:
@@ -676,10 +677,10 @@ def _parse_label_file(project, path: str, season_default: str, rows: dict, label
     try:
         header = next(rd)
     except StopIteration:
-        return dict(path=path, n=0, cols={}, error="空の CSV")
+        return dict(path=path, n=0, cols={}, error=T("空の CSV", "empty CSV"))
     cols, idx = label_columns(header)
     if "file" not in idx or "species" not in idx:
-        return dict(path=path, n=0, cols=cols, error=f"File と Species の列がありません（見出し: {', '.join(h for h in header if h)[:120]}）")
+        return dict(path=path, n=0, cols=cols, error=T(f"File と Species の列がありません（見出し: {', '.join(h for h in header if h)[:120]}）", f"no File and Species columns (headers: {', '.join(h for h in header if h)[:120]})"))
     z = bool(project.setting("z_is_utc"))
     intern = intern if intern is not None else {}
     i_file, i_sp = idx["file"], idx["species"]
@@ -692,7 +693,7 @@ def _parse_label_file(project, path: str, season_default: str, rows: dict, label
             if stop and stop():
                 break
             if progress:
-                progress(src.pos, total, f"{label_fn}: {k_row:,} 行")
+                progress(src.pos, total, T(f"{label_fn}: {k_row:,} 行", f"{label_fn}: {k_row:,} rows"))
         try:
             fn = (r[i_file] or "").strip()
         except IndexError:
@@ -718,7 +719,7 @@ def _parse_label_file(project, path: str, season_default: str, rows: dict, label
                 tup = d["species"] + (label,)
                 d["species"] = intern.setdefault(tup, tup)
     if progress:
-        progress(total, total, f"{label_fn}: {k_row:,} 行")
+        progress(total, total, T(f"{label_fn}: {k_row:,} 行", f"{label_fn}: {k_row:,} rows"))
     return dict(path=path, n=n, cols=cols, error=None)
 
 
@@ -833,7 +834,7 @@ def _write_side(project, s: dict, sig, raw: dict) -> None:
     try:
         write_json(_labels_side_path(project, s), side)
     except Exception as e:
-        log.warning("種名 CSV の集計を書けません: %s", e)
+        log.warning(T("種名 CSV の集計を書けません: %s", "Cannot write the summary of the labels CSV: %s"), e)
 
 
 def _read_side(project, s: dict, sig) -> dict | None:
@@ -872,7 +873,7 @@ def labels_ready(project, s: dict, load: bool = True) -> bool:
                 _write_side(project, s, sig, raw)
             return True
     except Exception as e:
-        log.warning("種名 CSV のキャッシュを読めません（読み直します）: %s", e)
+        log.warning(T("種名 CSV のキャッシュを読めません（読み直します）: %s", "Cannot read the cache of the labels CSV (it is read again): %s"), e)
     return False
 
 
@@ -931,7 +932,7 @@ def _labels(project, s: dict, progress=None, stop=None) -> dict:
             pickle.dump((sig, raw), fh, protocol=pickle.HIGHEST_PROTOCOL)
         os.replace(cp + ".tmp", cp)
     except Exception as e:
-        log.warning("種名 CSV のキャッシュを書けません: %s", e)
+        log.warning(T("種名 CSV のキャッシュを書けません: %s", "Cannot write the cache of the labels CSV: %s"), e)
     out = _apply_map(project, raw)
     _write_side(project, s, sig, raw)
     _LABELS[s["name"]] = (sig, map_sig(project), out)
@@ -1036,7 +1037,7 @@ def remove_source(project, name: str) -> dict:
     clear_fs_cache()
     n = int(project.db.scalar("SELECT COUNT(*) FROM items WHERE rel_path LIKE ?", (name + "/%",)) or 0)
     if n:
-        raise ValueError(f"{name} から取り込んだ対象が {n} 件あるので外せません（先に対象を消してください）")
+        raise ValueError(T(f"{name} から取り込んだ対象が {n} 件あるので外せません（先に対象を消してください）", f"{n} items were imported from {name}, so it cannot be removed (delete the items first)"))
     project.data["sources"] = [s for s in project.sources() if s.get("name") != name]
     project.forget_source_roots()
     project.save()
@@ -1080,7 +1081,7 @@ def _seen_write(project, name: str, v: dict) -> None:
         d[name] = v
         write_json(_seen_path(project), d)
     except OSError as e:
-        log.warning("参照先の様子を残せません: %s", e)
+        log.warning(T("参照先の様子を残せません: %s", "Cannot record the state of the sources: %s"), e)
 
 
 def _tree_scan_now(s: dict) -> dict:
@@ -1139,9 +1140,9 @@ def tree_scan(project, s: dict, fresh: bool = False) -> dict:
                         v = _tree_scan_now(s)
                         _FS[k] = (time.time(), v)
                         _seen_write(project, s["name"], v)
-                        log.info("参照先 %s を裏で見直しました（%.1f 秒）", s["name"], v["elapsed"])
+                        log.info(T("参照先 %s を裏で見直しました（%.1f 秒）", "The source %s was re-checked in the background (%.1f s)"), s["name"], v["elapsed"])
                     except Exception as e:
-                        log.warning("参照先 %s の見直しに失敗: %s", s["name"], e)
+                        log.warning(T("参照先 %s の見直しに失敗: %s", "Re-checking the source %s failed: %s"), s["name"], e)
                     finally:
                         with _SCAN_LOCK:
                             _SCANNING.discard(k)
@@ -1214,7 +1215,7 @@ def sources_info(project, wait: bool = False) -> list[dict]:
             d = tree_summary(project, s, wait)
             d["_elapsed"] = round(time.time() - t0, 1)
             if d["_elapsed"] > 2:
-                log.info("参照先 %s の様子を見るのに %.1f 秒（NAS %s）", s["name"], d["_elapsed"], s.get("root"))
+                log.info(T("参照先 %s の様子を見るのに %.1f 秒（NAS %s）", "Looking at the source %s took %.1f s (NAS %s)"), s["name"], d["_elapsed"], s.get("root"))
             out.append(d)
             continue
         try:
@@ -1386,7 +1387,7 @@ def _select_tree(project, s: dict, mode: str, params: dict, exclude_st: set, csv
     行は dict(id=src_id or None, rel=<調査回>/<地点>/<動画>, name, station, season, dt, species(set), status, src_kind="tree", src_dir, src_rel, prefix=調査回)"""
     name, root = s["name"], norm(s.get("root") or "")
     if not root or not os.path.isdir(root):
-        raise FileNotFoundError(f"{name} のフォルダが見えません: {root}")
+        raise FileNotFoundError(T(f"{name} のフォルダが見えません: {root}", f"The folder of {name} cannot be seen: {root}"))
     trows, _ = _tree_rows(project, s)
 
     def row_of(r):
@@ -1394,7 +1395,7 @@ def _select_tree(project, s: dict, mode: str, params: dict, exclude_st: set, csv
                     src_name=name, src_dir=r["src_dir"] or "", src_kind="tree", src_root=root, src_rel=r["src_rel"], prefix=r["season"])
     if mode == "species":
         if not any(r["species"] for r in trows):
-            raise ValueError(f"{name}: 種ごとに選ぶには既存の判定が要ります（調査回のプロジェクトの判定か、親フォルダ・調査回フォルダに置いた種名の CSV）")
+            raise ValueError(T(f"{name}: 種ごとに選ぶには既存の判定が要ります（調査回のプロジェクトの判定か、親フォルダ・調査回フォルダに置いた種名の CSV）", f"{name}: selecting per species needs existing judgements (those of a season project, or a labels CSV placed in the parent folder or the season folder)"))
         only_verified = bool(params.get("only_verified"))
         cands = [row_of(r) for r in trows if r["species"] and r["station"] not in exclude_st and (r["status"] == "verified" or not only_verified)]
         if params.get("single_only", True):
@@ -1466,7 +1467,7 @@ def plan(project, params: dict) -> dict:
 # ---------- 取り込み ----------
 def import_items(project, params: dict, batch: str, progress=None, stop=None) -> dict:
     """select_items() で選んだ対象を参照先から写す。返り値 dict(n, n_already, counts, by_source)"""
-    sel = select_items(project, params, lambda name: progress and progress(0, 0, f"{name} を調べています"))
+    sel = select_items(project, params, lambda name: progress and progress(0, 0, T(f"{name} を調べています", f"Checking {name}")))
     n_done = import_rows(project, sel["picked"], batch, progress, stop)
     rec = dict(at=now_iso(), batch=batch, params={k: v for k, v in params.items() if k != "csv_text"}, n=n_done, counts=sel["counts"], by_source=sel["by_source"],
                n_csv=sel.get("n_csv"), n_unmatched=sel.get("n_unmatched"))
@@ -1535,13 +1536,13 @@ def import_rows(project, picked: list, batch: str, progress=None, stop=None) -> 
                             try:
                                 shutil.copyfile(fa, fb)
                             except OSError as e:
-                                log.warning("特徴量を写せません %s: %s", fa, e)
+                                log.warning(T("特徴量を写せません %s: %s", "Cannot copy the features %s: %s"), fa, e)
                         ca, cb = os.path.dirname(crop_path(src, src_rel, 0)), os.path.dirname(crop_path(project, rel, 0))
                         if os.path.isdir(ca) and not os.path.isdir(cb):
                             try:
                                 shutil.copytree(ca, cb)
                             except OSError as e:
-                                log.warning("枠の画像を写せません %s: %s", ca, e)
+                                log.warning(T("枠の画像を写せません %s: %s", "Cannot copy the box images %s: %s"), ca, e)
                         n_done += 1
                         if progress and n_done % 20 == 0:
                             progress(n_done, len(picked), rel)
@@ -1636,12 +1637,12 @@ def build_catalog(project, progress=None, stop=None) -> dict:
                     n_src += len(rows)
                     flush()
                     if progress:
-                        progress(n_all + len(buf), 0, f"{name}/{se}: {n_all + len(buf):,} 本")
+                        progress(n_all + len(buf), 0, T(f"{name}/{se}: {n_all + len(buf):,} 本", f"{name}/{se}: {n_all + len(buf):,} videos"))
             else:
                 try:
                     src = open_source(s["dir"])
                 except Exception as e:
-                    log.warning("参照先 %s を開けません: %s", name, e)
+                    log.warning(T("参照先 %s を開けません: %s", "Cannot open the source %s: %s"), name, e)
                     continue
                 try:
                     hum, hum_raw = _human_codes(project, src, lm, code_names, name)
@@ -1659,7 +1660,7 @@ def build_catalog(project, progress=None, stop=None) -> dict:
                         if len(buf) >= 50000:
                             flush()
                             if progress:
-                                progress(n_all, 0, f"{name}: {n_all:,} 本")
+                                progress(n_all, 0, T(f"{name}: {n_all:,} 本", f"{name}: {n_all:,} videos"))
                 finally:
                     src.close()
             flush(True)
@@ -1667,7 +1668,7 @@ def build_catalog(project, progress=None, stop=None) -> dict:
     finally:
         flush(True)
         if progress:
-            progress(n_all, n_all, "索引を作っています")
+            progress(n_all, n_all, T("索引を作っています", "Building the index"))
         with db.tx() as c:
             for ix, cols in CAT_INDEXES.items():
                 c.execute(f"CREATE INDEX IF NOT EXISTS {ix} ON catalog({cols})")
@@ -1733,13 +1734,13 @@ def import_label_map(project, other_path: str, overwrite: bool = False) -> dict:
     other_path = norm(other_path)
     pdir, _ = _project_at(other_path)
     if not pdir:
-        raise ValueError(f"プロジェクトがありません: {other_path}")
+        raise ValueError(T(f"プロジェクトがありません: {other_path}", f"The project does not exist: {other_path}"))
     if key(pdir) == key(project.dir):
-        raise ValueError("自分自身からは持ってこられません")
+        raise ValueError(T("自分自身からは持ってこられません", "A project cannot bring this from itself"))
     odata = read_json(os.path.join(pdir, PROJECT_JSON), None) or {}
     omap = {str(k).strip().lower(): str(v or "").strip().lower() for k, v in (odata.get("label_map") or {}).items() if str(k).strip()}
     if not omap:
-        raise ValueError("そのプロジェクトには対応表がありません")
+        raise ValueError(T("そのプロジェクトには対応表がありません", "That project has no label map"))
     osp = SpeciesList(os.path.join(pdir, "species.csv")) if os.path.isfile(os.path.join(pdir, "species.csv")) else None
     mine = dict(label_map(project))
     by = project.species.by_code()
@@ -1779,12 +1780,12 @@ def _other_cross(project, other_path: str):
     other_path = norm(other_path)
     pdir, pkind = _project_at(other_path)
     if not pdir or pkind != "cross":
-        raise ValueError(f"横断プロジェクトではありません: {other_path}")
+        raise ValueError(T(f"横断プロジェクトではありません: {other_path}", f"This is not a cross project: {other_path}"))
     if key(pdir) == key(project.dir):
-        raise ValueError("自分自身からは持ってこられません")
+        raise ValueError(T("自分自身からは持ってこられません", "A project cannot bring this from itself"))
     odata = read_json(os.path.join(pdir, PROJECT_JSON), None) or {}
     if not odata.get("catalog"):
-        raise ValueError("そのプロジェクトにはまだ目録がありません")
+        raise ValueError(T("そのプロジェクトにはまだ目録がありません", "That project has no catalog yet"))
     return pdir, odata
 
 
@@ -1802,7 +1803,7 @@ def prepare_catalog_import(project, other_path: str) -> dict:
         else:
             same = (m.get("kind") or "project") == (s.get("kind") or "project") and key(m.get("root") or m.get("dir") or "") == key(s.get("root") or s.get("dir") or "")
             if not same:
-                raise ValueError(f"参照先の名前が重なっていて場所が違います: {s['name']}（こちら {m.get('root') or m.get('dir')} / 相手 {s.get('root') or s.get('dir')}）")
+                raise ValueError(T(f"参照先の名前が重なっていて場所が違います: {s['name']}（こちら {m.get('root') or m.get('dir')} / 相手 {s.get('root') or s.get('dir')}）", f"A source has the same name but a different location: {s['name']} (here {m.get('root') or m.get('dir')} / there {s.get('root') or s.get('dir')})"))
     fresh = not project.data.get("catalog") and not (project.data.get("label_map") or {})
     lm = dict(project.data.get("label_map") or {})
     for k, v in (odata.get("label_map") or {}).items():
@@ -1831,7 +1832,7 @@ def import_catalog_from(project, other_path: str, progress=None, stop=None) -> d
     conn = db.conn()
     odb = os.path.join(pdir, "data.sqlite")
     if progress:
-        progress(0, 0, "目録の行を写しています")
+        progress(0, 0, T("目録の行を写しています", "Copying the rows of the catalog"))
     with db.tx() as c:
         c.execute("DELETE FROM catalog")
         for ix in CAT_INDEXES:
@@ -1845,7 +1846,7 @@ def import_catalog_from(project, other_path: str, progress=None, stop=None) -> d
     finally:
         conn.execute("DETACH DATABASE o")
     if progress:
-        progress(0, 0, "索引を作っています")
+        progress(0, 0, T("索引を作っています", "Building the index"))
     with db.tx() as c:
         for ix, cols_ in CAT_INDEXES.items():
             c.execute(f"CREATE INDEX IF NOT EXISTS {ix} ON catalog({cols_})")
@@ -1862,7 +1863,7 @@ def import_catalog_from(project, other_path: str, progress=None, stop=None) -> d
                     shutil.copy2(os.path.join(src_cache, fn), os.path.join(dst_cache, fn))
                     n_cache += 1
                 except OSError as e:
-                    log.warning("種名 CSV のキャッシュを写せません %s: %s", fn, e)
+                    log.warning(T("種名 CSV のキャッシュを写せません %s: %s", "Cannot copy the cache of the labels CSV %s: %s"), fn, e)
     cat = dict(ocat)
     cat.update(n=n, sources=[s["name"] for s in project.sources()], map_sig=map_sig(project), imported_from=dict(dir=pdir, name=odata.get("name") or os.path.basename(pdir), at=now_iso()))
     project.update_data(catalog=cat)
@@ -2062,7 +2063,7 @@ def catalog_sample(project, f: dict, params: dict, exclude_imported: bool = True
         w1, p1 = catalog_where(dict(f, imported="1"), project)
         n_already = int(db.scalar(f"SELECT COUNT(*) FROM catalog WHERE {w1}", p1) or 0)
     if unit not in SAMPLE_UNITS:
-        raise ValueError(f"選び方が分かりません: {unit}")
+        raise ValueError(T(f"選び方が分かりません: {unit}", f"Unknown way of selecting: {unit}"))
     n_want = int(params.get("n") or params.get("n_per_species") or 0)
     if unit == "all" or (n_want <= 0 and unit != "species"):
         ids = [r[0] for r in db.q(f"SELECT id FROM catalog WHERE {where}", p)]
@@ -2290,9 +2291,9 @@ def import_project_batch(project, other_path: str, batch: str = "", unit: str = 
     from .paths import key as _key
     pdir, kind = _project_at(other_path)
     if not pdir:
-        raise ValueError(f"プロジェクトが見つかりません: {other_path}")
+        raise ValueError(T(f"プロジェクトが見つかりません: {other_path}", f"The project was not found: {other_path}"))
     if _key(pdir) == _key(project.dir):
-        raise ValueError("いまのプロジェクト自身は取り込めません")
+        raise ValueError(T("いまのプロジェクト自身は取り込めません", "The current project cannot import itself"))
     # kind が cross（gold_season のように横断プロジェクトとして作った組）でもよい: その items の相対パスは 参照先/rel なので、参照先の名前が同じならそのまま当たる
     other_name = os.path.basename(os.path.dirname(pdir)) if os.path.basename(pdir).lower() == "trapnote" else os.path.basename(pdir)
     batch = (batch or "").strip() or other_name
@@ -2302,7 +2303,7 @@ def import_project_batch(project, other_path: str, batch: str = "", unit: str = 
     if make_eval is None:
         make_eval = any(k in low for k in ("gold", "eval", "評価", "検証"))
     if progress:
-        progress(0, 0, "目録で探しています")
+        progress(0, 0, T("目録で探しています", "Searching the catalog"))
     m = match_project_items(project, pdir)
     picked = []
     for hit, it in m["rows"]:
@@ -2336,7 +2337,7 @@ def import_project_batches(project, entries: list[dict], progress=None, stop=Non
         try:
             r = import_project_batch(project, path, str(e.get("batch") or ""), str(e.get("unit") or ""), e.get("eval"), progress, stop)
         except Exception as ex:                                       # 1 つの失敗で残りを止めない（見つからない・横断を指定した など）
-            log.warning("組としての取り込みの失敗 %s: %s", path, ex)
+            log.warning(T("組としての取り込みの失敗 %s: %s", "Importing as a batch failed %s: %s"), path, ex)
             results.append(dict(path=path, error=str(ex), n=0))
             continue
         results.append(r)
@@ -2353,10 +2354,10 @@ def project_batch_message(r: dict) -> str:
         if x.get("error"):
             parts.append(f"{x.get('path') or ''}: {x['error']}")
             continue
-        alr = "、".join(f"{k or '（組なし）'} {v}" for k, v in (x.get("already") or {}).items())
-        parts.append(f"{x['project']} → 組 {x['batch']}: {x['n_items']} 本のうち {x['n']} 件を取り込みました" + ("・評価用にしました" if x.get("eval") else "")
-                     + (f"（別の組に取り込み済み: {alr}）" if alr else "") + (f"（目録で見つからなかった {x['n_unmatched']}: {', '.join(x.get('unmatched') or [])[:300]}）" if x.get("n_unmatched") else ""))
-    return " / ".join(parts) if parts else "取り込むプロジェクトがありません"
+        alr = T("、", ", ").join(T(f"{k or '（組なし）'} {v}", f"{k or '(no batch)'} {v}") for k, v in (x.get("already") or {}).items())
+        parts.append(T(f"{x['project']} → 組 {x['batch']}: {x['n_items']} 本のうち {x['n']} 件を取り込みました", f"{x['project']} → batch {x['batch']}: imported {x['n']} of {x['n_items']} videos") + (T("・評価用にしました", ", marked for evaluation") if x.get("eval") else "")
+                     + (T(f"（別の組に取り込み済み: {alr}）", f" (already imported in another batch: {alr})") if alr else "") + (T(f"（目録で見つからなかった {x['n_unmatched']}: {', '.join(x.get('unmatched') or [])[:300]}）", f" (not found in the catalog: {x['n_unmatched']}: {', '.join(x.get('unmatched') or [])[:300]})") if x.get("n_unmatched") else ""))
+    return " / ".join(parts) if parts else T("取り込むプロジェクトがありません", "There is no project to import")
 
 
 def export_catalog(project, path: str, f: dict | None = None, long: bool = False) -> dict:
@@ -2780,13 +2781,13 @@ def export_target(project, out_dir: str, name: str = "") -> dict:
     out_dir = norm(out_dir)
     name = (name or "").strip()
     if name and (name != safe_name(name) or name in (".", "..")):
-        raise ValueError(f"フォルダの名前に使えない文字があります: {name}")
+        raise ValueError(T(f"フォルダの名前に使えない文字があります: {name}", f"The folder name contains characters that cannot be used: {name}"))
     dataset_dir = norm(os.path.join(out_dir, name)) if name else out_dir
     if os.path.dirname(dataset_dir.rstrip("/")) in ("", dataset_dir.rstrip("/")):
-        raise ValueError("ドライブの直下には写せません（<写す先>/TrapNote がアプリのフォルダと重なりかねない）。フォルダを 1 つ作るか名前を付けてください（例: 写す先 F:/Copy、名前 gold_station）")
+        raise ValueError(T("ドライブの直下には写せません（<写す先>/TrapNote がアプリのフォルダと重なりかねない）。フォルダを 1 つ作るか名前を付けてください（例: 写す先 F:/Copy、名前 gold_station）", "Cannot copy directly under a drive (<destination>/TrapNote could overlap the application folder). Create a folder or give a name (for example: destination F:/Copy, name gold_station)"))
     for base in (project.root, project.dir):
         if base and (key(dataset_dir) == key(base) or is_under(dataset_dir, base)):
-            raise ValueError("写す先に、いまのプロジェクトのフォルダ（動画のフォルダとその中）は指定できません")
+            raise ValueError(T("写す先に、いまのプロジェクトのフォルダ（動画のフォルダとその中）は指定できません", "The folder of the current project (the video folder and anything inside it) cannot be the destination"))
     rename_cross = None
     legacy = False
     pdir = os.path.join(dataset_dir, PROJECT_DIRNAME)
@@ -2807,10 +2808,10 @@ def export_target(project, out_dir: str, name: str = "") -> dict:
                 except Exception:
                     n_items = -1
             if n_items != 0:
-                raise ValueError(f"{dataset_dir} は横断プロジェクトのフォルダです（取り込んだ動画 {n_items if n_items > 0 else '?'} 件）。別の名前にするか、そのフォルダを片付けてください")
+                raise ValueError(T(f"{dataset_dir} は横断プロジェクトのフォルダです（取り込んだ動画 {n_items if n_items > 0 else '?'} 件）。別の名前にするか、そのフォルダを片付けてください", f"{dataset_dir} is the folder of a cross project ({n_items if n_items > 0 else '?'} imported videos). Use another name, or clear that folder"))
             k = 1
             while True:
-                cand = f"{dataset_dir}_旧横断" + (f"{k}" if k > 1 else "")
+                cand = T(f"{dataset_dir}_旧横断", f"{dataset_dir}_old_cross") + (f"{k}" if k > 1 else "")
                 if not os.path.exists(cand):
                     break
                 k += 1
@@ -2842,12 +2843,12 @@ def export_subset(project, ids: list[int], out_dir: str, copy_videos_too: bool =
         if not ffmpeg:
             ffmpeg, ffprobe = media.find_ffmpeg("")
         if not ffmpeg:
-            raise RuntimeError("ffmpeg がありません（設定で場所を指定するか、「MP4 に変換して写す」を外してください）")
+            raise RuntimeError(T("ffmpeg がありません（設定で場所を指定するか、「MP4 に変換して写す」を外してください）", "ffmpeg was not found (set its location in Settings, or untick 'Convert to MP4 while copying')"))
     use_nvenc = bool(convert and copy_videos_too and media.has_nvenc(ffmpeg))
     tg = export_target(project, out_dir, name)
     if tg["rename_cross"]:
         os.rename(tg["dataset_dir"], tg["rename_cross"])
-        log.info("空の横断プロジェクト %s を %s に名前を変えました", tg["dataset_dir"], tg["rename_cross"])
+        log.info(T("空の横断プロジェクト %s を %s に名前を変えました", "The empty cross project %s was renamed to %s"), tg["dataset_dir"], tg["rename_cross"])
     out_dir, pdir = tg["root"], tg["pdir"]                             # out_dir = 動画のルート（自己完結のフォルダ。旧形式なら親）
     os.makedirs(out_dir, exist_ok=True)
     fresh = not is_project_dir(pdir)
@@ -2932,12 +2933,12 @@ def export_subset(project, ids: list[int], out_dir: str, copy_videos_too: bool =
                             os.remove(dst_f)
                         except OSError:
                             pass
-                        raise RuntimeError(f"検算に通りません（長さ {od} → {nd}）")
+                        raise RuntimeError(T(f"検算に通りません（長さ {od} → {nd}）", f"The converted file did not pass the check (duration {od} → {nd})"))
                     return ("conv", new_rel, m, size, os.stat(dst_f))
                 except CopyCancelled:
                     raise
                 except Exception as e:                               # 変換できないもの（壊れた動画など）はそのまま写す
-                    log.warning("MP4 に変換できないのでそのまま写します %s: %s", rel, e)
+                    log.warning(T("MP4 に変換できないのでそのまま写します %s: %s", "Cannot convert to MP4, so it is copied as it is %s: %s"), rel, e)
                     counts["conv_fail"] += 1
             dst_f = os.path.join(out_dir, *rel.split("/"))
             if os.path.isfile(dst_f) and os.path.getsize(dst_f) == size:
@@ -2989,13 +2990,13 @@ def export_subset(project, ids: list[int], out_dir: str, copy_videos_too: bool =
                     try:
                         shutil.copyfile(fa, fb)
                     except OSError as e:
-                        log.warning("特徴量を写せません %s: %s", fa, e)
+                        log.warning(T("特徴量を写せません %s: %s", "Cannot copy the features %s: %s"), fa, e)
                 ca, cb = os.path.dirname(crop_path(project, rel, 0)), os.path.dirname(crop_path(dst, rel, 0))
                 if os.path.isdir(ca) and not os.path.isdir(cb):
                     try:
                         shutil.copytree(ca, cb)
                     except OSError as e:
-                        log.warning("枠の画像を写せません %s: %s", ca, e)
+                        log.warning(T("枠の画像を写せません %s: %s", "Cannot copy the box images %s: %s"), ca, e)
                 counts["n"] += 1
                 pairs.append((sid, dict(rel_path=rel), vals.get("rel_path") or rel))
             report(rel)
@@ -3009,7 +3010,7 @@ def export_subset(project, ids: list[int], out_dir: str, copy_videos_too: bool =
                 from .files_out import write_list_csv
                 list_csv = write_list_csv(project, out_dir, pairs)["path"]
             except Exception as e:
-                log.warning("一覧の CSV を書けません %s: %s", out_dir, e)
+                log.warning(T("一覧の CSV を書けません %s: %s", "Cannot write the list CSV %s: %s"), out_dir, e)
         return dict(n=n, n_missing=n_miss, n_skipped=n_skip, n_converted=counts["conv"], n_convert_failed=counts["conv_fail"], encoder=("nvenc" if use_nvenc else "libx264") if convert else "", out_dir=out_dir, list_csv=list_csv, dataset_dir=tg["dataset_dir"],
                     project_dir=dst.dir, fresh=fresh, stopped=stopped, n_left=len(ids) - n - n_miss - n_skip,
                     renamed_cross=tg["rename_cross"], bytes=tp.bytes, seconds=round(tp.seconds, 1), mb_s=round(tp.mb_s, 1), speed=tp.text() if tp.bytes else "")

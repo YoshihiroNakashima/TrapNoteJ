@@ -15,6 +15,7 @@ import random
 
 from .db import Database, now_iso
 from .judge import build_where
+from .lang import T
 
 DEFAULT_N = 100
 TARGET = "items.status='auto' AND EXISTS (SELECT 1 FROM judgements j WHERE j.item_id=items.id)"       # 一括確定の対象（judge.bulk_verify と同じ）
@@ -114,10 +115,10 @@ def status(project) -> dict:
 def start(project, f: dict, n: int | None, by: str, seed: int | None = None) -> dict:
     """抜き取りを始める: 母数から無作為に n 本を選んで、project.json の spot_active に書く。途中のものがあれば、始めない"""
     if project.data.get("spot_active"):
-        raise ValueError("抜き取りの確認が途中です。結果を出して終えるか、やめてから始めてください")
+        raise ValueError(T("抜き取りの確認が途中です。結果を出して終えるか、やめてから始めてください", "A spot check is in progress. Finish it with its result, or cancel it, before starting another"))
     ids = pool_ids(project.db, f)
     if not ids:
-        raise ValueError("抜き取る対象（一括確定の対象のうち、枠が付かなかった動画）がありません")
+        raise ValueError(T("抜き取る対象（一括確定の対象のうち、枠が付かなかった動画）がありません", "There are no videos to sample (videos without boxes among the targets of Bulk confirm)"))
     n = max(1, int(n or DEFAULT_N))
     if seed is None:
         seed = random.SystemRandom().randrange(1, 2 ** 31)
@@ -132,7 +133,7 @@ def finish(project, by: str) -> dict:
     """抜き取りを終えて、結果を記録する（確認した数が 0 でも、記録して終える）。返り値: dict(result=記録した結果, filters=始めたときの絞り込み)"""
     a = project.data.get("spot_active")
     if not a:
-        raise ValueError("途中の抜き取りの確認がありません")
+        raise ValueError(T("途中の抜き取りの確認がありません", "No spot check is in progress"))
     v = _view(project.db, a)
     rec = dict(id=v["id"], started_at=v["started_at"], finished_at=now_iso(), by=by or v.get("by") or "", filters=v["filters"], seed=a.get("seed"),
                n_pool=v["n_pool"], n_asked=v["n_asked"], n_sample=v["n_sample"], n_done=v["n_done"], n_animal=v["n_animal"], n_other=v["n_other"],

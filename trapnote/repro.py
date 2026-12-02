@@ -27,6 +27,7 @@ from collections import Counter
 
 from . import APP_NAME, BUILD_TIME, VERSION
 from .project import PROJECT_DEFAULTS
+from .lang import T, set_language
 
 log = logging.getLogger(__name__)
 
@@ -59,6 +60,7 @@ class Runner:
         from .project import Project, find_project_for_root, is_project_dir
         self.out = out or _print
         self.settings = Settings()
+        set_language("en")              # スクリプトの出力は英語（進み具合とエラーの文も。設定の言語によらない）
         if device in ("auto", "cuda", "mps", "cpu"):          # 保存はしない（この実行だけ）
             self.settings.data["device"] = device
         if batch_size:
@@ -264,7 +266,6 @@ class Runner:
         state = dict(phase="", last=0.0)
 
         def prog(phase, a, b, msg):
-            msg = {"準備中": "preparing"}.get(msg, msg)          # スクリプトの出力は英語
             now = time.time()
             if phase != state["phase"] or now - state["last"] > 10:
                 state.update(phase=phase, last=now)
@@ -545,8 +546,8 @@ def export_script(project, app_settings=None, model: str | None = None, path: st
         folder = os.path.join(train.models_root(project), name)
         if not os.path.isfile(os.path.join(folder, "model.json")):
             if train.model_folder(project, name):
-                raise ValueError(f"共有のモデル（{name}）は、学習したプロジェクトを開いてから書き出してください")
-            raise FileNotFoundError(f"追加学習のモデルがありません: {name}")
+                raise ValueError(T(f"共有のモデル（{name}）は、学習したプロジェクトを開いてから書き出してください", f"For the shared model ({name}), open the project that trained it and export the script there"))
+            raise FileNotFoundError(T(f"追加学習のモデルがありません: {name}", f"The retrained model does not exist: {name}"))
         with open(os.path.join(folder, "model.json"), encoding="utf-8") as fh:
             info = json.load(fh)
         model = name

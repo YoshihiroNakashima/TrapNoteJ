@@ -94,7 +94,7 @@ Install TrapNote from the source code, as described in [2.6](#26-installing-from
 
 - **Start**: on Windows, double-click the "TrapNote" icon on the desktop. The screen opens in its own window. On macOS, double-click `TrapNote.command` on the desktop (or `start-mac.command` in the `TrapNote` folder); a Terminal window stays open while TrapNote is running. If TrapNote was installed from the source code, start it from a terminal ([2.6](#26-installing-from-the-source-code-windows-macos-and-linux)).
 - **Quit**: click "Quit" at the top right of the screen. Closing the window alone leaves the program running in the background (clicking the icon again reopens the screen).
-- **Language**: the first time, the screen is in Japanese. To switch to English, click "EN" at the top right (in the English interface the button reads "日本語"), or use "Language" in "Settings". If a window is open on the screen, the first click only closes it, so click "EN" once more. The choice is kept for the next start.
+- **Language**: the first time, TrapNote opens in the display language of the computer: in Japanese on a Japanese-language system, and in English on any other. To change the language, click the button at the top right (it reads "EN" on the Japanese screen and "日本語" on the English screen), or use "Language" in "Settings". If a window is open on the screen, the first click only closes it, so click the button once more. The choice is kept for the next start.
 
 ### 2.5 Updating and uninstalling
 
@@ -126,7 +126,7 @@ Follow these steps if you have the source code instead of the installer or the m
    python app.py
    ```
 
-From the second time on, open a terminal in the same folder and run `conda activate trapnote` and then `python app.py`. Leave the terminal open while TrapNote is running; it shows a log, partly in Japanese.
+From the second time on, open a terminal in the same folder and run `conda activate trapnote` and then `python app.py`. Leave the terminal open while TrapNote is running; it shows a log.
 
 - **Windows PC with an NVIDIA GPU**: the commands above install the CPU build of PyTorch. To use the GPU, quit TrapNote if it is running, and run the following once after `conda activate trapnote` (the installer does this by itself):
 

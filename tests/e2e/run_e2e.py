@@ -4,6 +4,8 @@
   1. 小さな調査回のフォルダ（地点のフォルダと、動画・静止画）を作る。フォルダの名前には、空白と、ASCII でない文字を入れる
   2. サーバーを起動する（python app.py --no-browser）
   3. 英語の画面の設定でプロジェクトを作り、地点のフォルダを選び、種を登録する
+     （サーバーは、表示の言語が日本語でない計算機として起動する = TRAPNOTE_LANG=en。はじめの画面が英語で出るか、
+       そのあとの処理の名前・進み具合の文・サーバーの記録・スクリプトの出力に、日本語が出ないかも見る。確認事項 171 回目）
   4. 自動判定（MegaDetector と SpeciesNet）
   5. サムネイルと、再生用の動画（ffmpeg を使う）
   6. 目視の確認（判定の保存）
@@ -13,7 +15,7 @@
  10. 画面なしで、スクリプトを実行する: 判定のスクリプトを 2 つ目のプロジェクトにかけて、画面での自動判定（手順 4）と同じ結果になるかを見る。
      モデルのスクリプトで、追加学習をやり直して、記録と同じになるかを見る（方式 A。方式 B は、最後まで動くかだけを見る）
  11. （--start-check を付けたとき）利用者と同じ起動のしかた（ブラウザを開く。Windows では、デスクトップのアイコンと同じ pythonw.exe）で起動して、
-     サーバーが答えるか、ブラウザの窓が開いたかを見る
+     サーバーが答えるか、はじめの画面が、その計算機の表示の言語（日本語の計算機では日本語、それ以外では英語）で出るか、ブラウザの窓が開いたかを見る
 
 使い方（TrapNote の Python の環境で実行する）:
   python tests/e2e/run_e2e.py --work DIR --fake
@@ -36,6 +38,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -51,6 +54,7 @@ T = dict(model=1800, classify=1500, train=900, finetune=2400)       # 待つ秒�
 FIXED = ("empty", "human", "vehicle")              # 種リストの固定項目（どのプロジェクトにもある）
 SURVEY = "Survey 2026 調査 été"        # 空白、日本語、アクセント付きの文字を入れた名前（調査 été）
 COMPARE = ("Kind", "DetAnimal", "DetPerson", "DetVehicle", "DetModel", "AutoJudgement")     # 画面とスクリプトで同じになるはずの列
+JA_RE = re.compile("[\u3040-\u30ff\u3400-\u9fff\uff01-\uff5e\u3001-\u301f]")     # かな、漢字、全角の記号と英数、句読点とかっこ
 problems: list[str] = []
 n_checks = 0
 
@@ -139,6 +143,39 @@ class Api:
         return check(ok, what, detail if ok else f"state {job.get('state')}" + (": " + err[-700:] if err else ""))
 
 
+def japanese_in(text: str, limit: int = 3) -> list[str]:
+    """text の中で、日本語の文字のある所（前後つき。limit 個まで）。調査回のフォルダの名前（SURVEY）は、わざと入れた日本語なので除く"""
+    text = text.replace("調査", "")
+    out, last = [], -100
+    for m in JA_RE.finditer(text):
+        if m.start() - last > 60:
+            out.append(text[max(0, m.start() - 40):m.start() + 40].replace("\n", " "))
+            if len(out) >= limit:
+                break
+        last = m.start()
+    return out
+
+
+def check_english(text: str, what: str) -> bool:
+    ja = japanese_in(text)
+    return check(not ja, what, " | ".join(ja)[:400] if ja else "")
+
+
+def own_language() -> str:
+    """この計算機の表示の言語を、アプリがどう見分けるか（言語を選んでいないときの、はじめの画面の言語。ja / en）。
+    決め打ちの環境変数（TRAPNOTE_LANG）は、外して見る"""
+    try:
+        from trapnote import config
+        keep = os.environ.pop(config.LANG_ENV, None)
+        try:
+            return config.system_language()
+        finally:
+            if keep is not None:
+                os.environ[config.LANG_ENV] = keep
+    except Exception as e:                      # 言語を見分ける前の版の TrapNote を --app で確かめるとき
+        return f"unknown ({type(e).__name__})"
+
+
 def ffmpeg_exe() -> str:
     from trapnote import media
     exe, _probe = media.find_ffmpeg("")
@@ -194,6 +231,7 @@ def make_media(root: str, images: list[tuple[str, str, str]], fake: bool) -> dic
 
 def start_server(port: int, data_dir: str, fake: bool, log_path: str) -> subprocess.Popen:
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONFAULTHANDLER="1")     # 止まったときに、どこで止まっているかを記録に出せるようにする（dump_stacks）
+    env["TRAPNOTE_LANG"] = "en"          # 表示の言語が日本語でない計算機として起動する（言語を選んでいないときに、英語で出るかを見る）
     if fake:
         env["TRAPNOTE_FAKE_ML"] = "1"
     else:
@@ -315,12 +353,16 @@ def start_check(work: str, port: int) -> None:
     say("  browser for the application window: " + (have[0] if have else "none of Edge / Chrome / Chromium at the usual place (the default browser is used)"))
     url = f"http://127.0.0.1:{port}/"
     data_dir = os.path.join(work, "appdata start")
-    env = {k: v for k, v in os.environ.items() if k not in ("TRAPNOTE_FAKE_ML", "TRAPNOTE_DATA_DIR")}
+    env = {k: v for k, v in os.environ.items() if k not in ("TRAPNOTE_FAKE_ML", "TRAPNOTE_DATA_DIR", "TRAPNOTE_LANG")}     # 言語も、決め打ちにしない
     proc = subprocess.Popen([exe, os.path.join(APP_DIR, "app.py"), "--port", str(port), "--data-dir", data_dir], cwd=APP_DIR, env=env)
     api = Api(port)
     try:
         ping = wait_ping(api, proc)
         check(ping.get("app") == "trapnote", "the application starts in the way a user starts it", f"version {ping.get('version')}")
+        lang = own_language()                   # 新しい置き場（言語を選んでいない）なので、はじめの画面は、この計算機の表示の言語で出るはず
+        st, ct, body = api.raw("GET", "/")
+        check(st == 200 and f'<html lang="{lang}">'.encode() in body and f'window.TN_LANG = "{lang}"'.encode() in body,
+              "started in this way, the first screen is in the display language of the computer", f"detected: {lang}")
         names: list[str] = []
         t0 = time.time()
         while have and not names and time.time() - t0 < 30:
@@ -401,6 +443,7 @@ def main() -> int:
     say(f"TrapNote end-to-end check ({'stand-in models' if a.fake else 'real models'}, device {a.device})")
     say(f"System: {platform.platform()} {platform.machine()}, Python {platform.python_version()} ({sys.executable})")
     say(f"TrapNote {VERSION} in {APP_DIR}")
+    say(f"Display language of this computer, as TrapNote reads it: {own_language()} (the first screen is Japanese for ja and English otherwise)")
     t_start = time.time()
 
     say("Step 1. Create a small survey folder")
@@ -426,6 +469,7 @@ def main() -> int:
         check(ping.get("app") == "trapnote" and ping.get("version") == VERSION, "the server answers", f"version {ping.get('version')}, edition {ping.get('edition')}")
         st, ct, body = api.raw("GET", "/")
         check(st == 200 and b"<html" in body.lower(), "the interface page is served")
+        check(b'<html lang="en">' in body and b'window.TN_LANG = "en"' in body, "the first screen opens in English when the display language of the computer is not Japanese")
         st, ct, body = api.raw("GET", "/static/app.js")
         check(st == 200 and len(body) > 1000, "the interface scripts are served")
 
@@ -601,6 +645,7 @@ def main() -> int:
         register_species(api, a.fake, species)
         n2 = api.get("/api/project/station").get("n_items")
         check(n2 == len(expected), "the second project is ready (not classified yet)", f"{n2} files")
+        check_english(json.dumps(api.get("/api/jobs"), ensure_ascii=False), "the names and messages of the jobs are in English")
     except Exception as e:
         check(False, "the run was interrupted", f"{type(e).__name__}: {e}"[:600])
         if "not finished after" in str(e):
@@ -619,6 +664,11 @@ def main() -> int:
         except Exception:
             proc.kill()
         check(proc.poll() is not None, "the server quits when asked")
+    try:
+        with open(os.path.join(work, "server.log"), encoding="utf-8", errors="replace") as fh:
+            check_english(fh.read(), "the log of the server is in English")
+    except OSError as e:
+        check(False, "the log of the server is in English", f"{type(e).__name__}: {e}"[:300])
 
     say("Step 10. Run the scripts without the interface")
     for kind, path, extra in scripts:
@@ -631,6 +681,7 @@ def main() -> int:
         for ln in [ln for ln in out.splitlines() if ln.strip()][-16:]:
             say("    | " + ln)
         check(code == 0, f"{os.path.basename(path)} runs without the interface", f"exit code {code}, {time.time() - t0:.0f} s")
+        check_english(out, f"the output of {os.path.basename(path)} is in English")
         if kind == "model":
             check("identical to the record" in out, "the retrained classifier is reproduced exactly")
         elif kind == "finetune":

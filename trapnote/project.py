@@ -13,6 +13,7 @@ from .db import Database
 from .fields import Fields
 from .paths import is_under, key, norm
 from .species import SpeciesList
+from .lang import T
 
 log = logging.getLogger(__name__)
 PROJECT_DIRNAME = "TrapNote"
@@ -135,7 +136,7 @@ class Project:
         self.data = read_json(jp, None)
         if not isinstance(self.data, dict):
             if not create:
-                raise FileNotFoundError(f"プロジェクトがありません: {jp}")
+                raise FileNotFoundError(T(f"プロジェクトがありません: {jp}", f"The project does not exist: {jp}"))
             own = kind == "cross" and os.path.basename(self.dir) != PROJECT_DIRNAME          # 横断: 置き場のフォルダ自体がプロジェクト → 名前はそのフォルダ名
             self.data = dict(app=APP_ID, version=VERSION, name=(os.path.basename(self.dir) if own else os.path.basename(os.path.dirname(self.dir))) or "project",
                              roots={}, root="", settings=dict(PROJECT_DEFAULTS), created_at=self._now())
@@ -182,7 +183,7 @@ class Project:
         parent = os.path.dirname(self.dir)
         r = roots.get(hostname())
         if (os.path.basename(self.dir) == PROJECT_DIRNAME or self.data.get("root_is_parent")) and os.path.isdir(parent) and r and os.path.isdir(r) and key(r) != key(parent):
-            log.info("プロジェクト %s は %s から %s に移されたようなので、ルートを親フォルダにします", self.dir, r, parent)
+            log.info(T("プロジェクト %s は %s から %s に移されたようなので、ルートを親フォルダにします", "The project %s seems to have been moved from %s to %s, so its root is set to the parent folder"), self.dir, r, parent)
         return resolve_root_of(self.dir, self.data)
 
     # ---------- 横断プロジェクト（ほかのプロジェクトの動画を参照する） ----------
@@ -283,7 +284,7 @@ class Project:
             if os.path.isfile(op):
                 os.remove(op)
         except OSError as e:
-            log.debug("目印のファイルを書けません: %s", e)
+            log.debug(T("目印のファイルを書けません: %s", "Cannot write the marker file: %s"), e)
 
     def update_data(self, **kv) -> None:
         """project.json の一部の項目だけを書く（いまのファイルを読み直して項目を入れ替える）。
@@ -359,14 +360,14 @@ def tidy_named_project(pdir: str, progress=None) -> dict:
     pdir = norm(pdir)
     data = read_json(os.path.join(pdir, PROJECT_JSON), None) or {}
     if not isinstance(data, dict) or not data.get("root_is_parent") or data.get("kind") == "cross":
-        raise ValueError("旧形式（名前を付けたプロジェクト）ではありません")
+        raise ValueError(T("旧形式（名前を付けたプロジェクト）ではありません", "This is not a project of the old form (a named project)"))
     if os.path.basename(pdir) == PROJECT_DIRNAME:
-        raise ValueError("プロジェクトのフォルダ名が TrapNote のものは整える対象ではありません")
+        raise ValueError(T("プロジェクトのフォルダ名が TrapNote のものは整える対象ではありません", "A project whose folder is named TrapNote cannot be tidied"))
     parent = os.path.dirname(pdir)
     new_root = pdir
     new_pdir = os.path.join(pdir, PROJECT_DIRNAME)
     if os.path.exists(new_pdir):
-        raise ValueError(f"{new_pdir} が既にあります")
+        raise ValueError(T(f"{new_pdir} が既にあります", f"{new_pdir} already exists"))
     db = Database(os.path.join(pdir, "data.sqlite"))
     try:
         rels = [r[0] for r in db.q("SELECT rel_path FROM items ORDER BY rel_path")]
@@ -412,7 +413,7 @@ def tidy_named_project(pdir: str, progress=None) -> dict:
         p = Project(new_pdir)
         p.close()
     except Exception as e:
-        log.warning("整えたプロジェクトを開けません: %s", e)
+        log.warning(T("整えたプロジェクトを開けません: %s", "Cannot open the tidied project: %s"), e)
     return dict(project_dir=norm(new_pdir), root=norm(new_root), n_moved=n_moved, n_missing=n_missing, moved=moved_names, n_pruned=n_pruned)
 
 
@@ -430,5 +431,5 @@ def prune_empty_dirs(top: str) -> int:
                 os.rmdir(dirpath)
                 n += 1
         except OSError as e:
-            log.debug("空のフォルダを消せません %s: %s", dirpath, e)
+            log.debug(T("空のフォルダを消せません %s: %s", "Cannot remove the empty folder %s: %s"), dirpath, e)
     return n

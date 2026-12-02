@@ -10,6 +10,7 @@ import time
 from datetime import datetime
 
 from . import SCHEMA_VERSION
+from .lang import T
 
 log = logging.getLogger(__name__)
 
@@ -231,7 +232,7 @@ class Database:
 
     def migrate(self, from_ver: int) -> None:
         """版が上がったときの移行"""
-        log.info("data.sqlite を版 %d から %d へ移行します", from_ver, SCHEMA_VERSION)
+        log.info(T("data.sqlite を版 %d から %d へ移行します", "Migrating data.sqlite from version %d to %d"), from_ver, SCHEMA_VERSION)
         c = self.conn()
         cols = {r["name"] for r in c.execute("PRAGMA table_info(items)")}
         if from_ver < 2:
@@ -261,7 +262,7 @@ class Database:
                 from .judge import update_agree
                 update_agree(self)
             except Exception as e:
-                log.warning("agree の計算に失敗: %s", e)
+                log.warning(T("agree の計算に失敗: %s", "Computing agree failed: %s"), e)
         if from_ver < 7 and "recheck" not in cols:
             c.execute("ALTER TABLE items ADD COLUMN recheck INTEGER NOT NULL DEFAULT 0")
         if from_ver < 8 and "train_exclude" not in cols:

@@ -7,6 +7,7 @@ import logging
 import os
 import subprocess
 import sys
+from .lang import T
 
 log = logging.getLogger(__name__)
 
@@ -81,9 +82,9 @@ async def pick(kind: str, initial: str | None = None, name: str | None = None) -
         if proc.returncode == 0:
             p = out.decode("utf-8", "replace").strip()
             return p or None
-        log.warning("ダイアログの失敗: %s", err.decode("utf-8", "replace")[-300:])
+        log.warning(T("ダイアログの失敗: %s", "The dialog failed: %s"), err.decode("utf-8", "replace")[-300:])
     except Exception as e:
-        log.warning("ダイアログを開けません: %s", e)
+        log.warning(T("ダイアログを開けません: %s", "Cannot open the dialog: %s"), e)
     if sys.platform == "darwin" and kind in OSASCRIPT:
         proc = await asyncio.create_subprocess_exec("osascript", "-e", OSASCRIPT[kind],
                                                     stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
@@ -92,4 +93,4 @@ async def pick(kind: str, initial: str | None = None, name: str | None = None) -
             p = out.decode("utf-8", "replace").strip().rstrip("/")
             return p or None
         return None
-    raise RuntimeError("ファイル選択の窓を開けませんでした。パスを入力欄に貼り付けてください")
+    raise RuntimeError(T("ファイル選択の窓を開けませんでした。パスを入力欄に貼り付けてください", "Could not open the file dialog. Paste the path into the input box"))

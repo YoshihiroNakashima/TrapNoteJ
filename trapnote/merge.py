@@ -14,6 +14,7 @@ from . import VERSION
 from .db import Database, now_iso
 from .judge import _apply_state, item_state, update_agree
 from .paths import rel_key, safe_name
+from .lang import T
 
 log = logging.getLogger(__name__)
 RANK = {"new": 0, "auto": 1, "verified": 2}
@@ -54,7 +55,7 @@ def import_judgements(project, path: str, by: str) -> dict:
     with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
     if not isinstance(data, dict) or data.get("kind") != "judgements":
-        raise ValueError("TrapNote の判定ファイルではありません")
+        raise ValueError(T("TrapNote の判定ファイルではありません", "This is not a TrapNote judgement file"))
     keymap: dict = {}
     stemmap: dict = {}
     for r in db.q("SELECT id, rel_key, rel_path, orig_rel_path, size, duration FROM items"):
@@ -74,12 +75,12 @@ def import_judgements(project, path: str, by: str) -> dict:
                 continue
             iid, size, dur = hit
             if e.get("size") is not None and size is not None and int(e["size"]) != int(size):
-                log.info("サイズが違うので飛ばします: %s", e.get("rel_path"))
+                log.info(T("サイズが違うので飛ばします: %s", "Skipped because the size differs: %s"), e.get("rel_path"))
                 n_missing += 1
                 continue
             for j in e.get("judgements", []):
                 if j["species"] not in known:
-                    log.info("種リストにない種 %s（%s）", j["species"], e.get("rel_path"))
+                    log.info(T("種リストにない種 %s（%s）", "Species not in the species list: %s (%s)"), j["species"], e.get("rel_path"))
             if e.get("favorite"):
                 c.execute("UPDATE items SET favorite=1 WHERE id=?", (iid,))
             if e.get("time_offset_sec") is not None:

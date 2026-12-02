@@ -15,6 +15,7 @@ from collections import Counter
 from . import scan
 from .paths import norm
 from .pattern import compile_pattern, names_in
+from .lang import T
 
 DEFAULT_PATTERN = "{station}/{file}"
 MAX_NAMES = 6
@@ -70,7 +71,7 @@ def make_pattern(station_level: int | None, season_level: int | None) -> str:
     if not lv:
         return ""
     if station_level is not None and station_level == season_level:
-        raise ValueError("地点と調査回に、同じ階層は選べません")
+        raise ValueError(T("地点と調査回に、同じ階層は選べません", "The same folder level cannot be chosen for both the station and the season"))
     segs = []
     for i in range(max(lv) + 1):
         segs.append("{station}" if i == station_level else ("{season}" if i == season_level else "*"))
@@ -114,7 +115,7 @@ def preview(project, station_level: int | None, season_level: int | None, n: int
 def pick(project, station_level: int | None, season_level: int | None) -> dict:
     """選んだ階層を保存して、全部の動画の地点と調査回を付け直す。地点を選ばなければ、地点は空にする"""
     if project.is_cross:
-        raise ValueError("このプロジェクトでは、地点のフォルダは選べません（調査回のプロジェクトで選びます）")
+        raise ValueError(T("このプロジェクトでは、地点のフォルダは選べません（調査回のプロジェクトで選びます）", "Station folders cannot be chosen in this project (choose them in a season project)"))
     pattern = make_pattern(station_level, season_level)
     project.update_settings({"pattern": pattern})
     n = scan.apply_pattern(project)

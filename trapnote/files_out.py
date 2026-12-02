@@ -13,6 +13,7 @@ import os
 
 from . import media
 from .fcopy import CopyCancelled, Throughput, copy_many, copy_to
+from .lang import T
 
 log = logging.getLogger(__name__)
 
@@ -81,7 +82,7 @@ def write_list_csv(project, out_dir: str, pairs: list[tuple]) -> dict:
                         if r:
                             rows[r[0]] = (r + [""] * len(LIST_COLS))[:len(LIST_COLS)]
         except Exception as e:
-            log.warning("前の一覧を読めません %s: %s", path, e)
+            log.warning(T("前の一覧を読めません %s: %s", "Cannot read the previous list %s: %s"), path, e)
     db = project.db
     sp = project.species.by_code()
     ids = [int(p[0]) for p in pairs if p[0] is not None]
@@ -129,7 +130,7 @@ def export_files(project, ids: list[int], out_dir: str, keep_tree: bool = True, 
         if not ffmpeg:
             ffmpeg, ffprobe = media.find_ffmpeg("")
         if not ffmpeg:
-            raise RuntimeError("ffmpeg がありません（設定で場所を指定するか、「MP4 に変換して書き出す」を外してください）")
+            raise RuntimeError(T("ffmpeg がありません（設定で場所を指定するか、「MP4 に変換して書き出す」を外してください）", "ffmpeg was not found (set its location in Settings, or untick 'Convert to MP4')"))
     use_nvenc = bool(convert and media.has_nvenc(ffmpeg))
     db = project.db
     if rows is not None:
@@ -169,7 +170,7 @@ def export_files(project, ids: list[int], out_dir: str, keep_tree: bool = True, 
                 m0 = media.probe(src_f, ffmpeg, ffprobe, bool(project.setting("z_is_utc")), background=True)
                 r.update(vcodec=m0.get("vcodec"), acodec=m0.get("acodec"), container=m0.get("container"), duration=r.get("duration") or m0.get("duration"))
             except Exception as e:
-                log.warning("codec を調べられません %s: %s", rel, e)
+                log.warning(T("codec を調べられません %s: %s", "Cannot find out the codec %s: %s"), rel, e)
         if want_convert(r):
             new_rel = _mp4_name(dst_rel)
             dst_f = os.path.join(out_dir, *new_rel.split("/"))
@@ -193,12 +194,12 @@ def export_files(project, ids: list[int], out_dir: str, keep_tree: bool = True, 
                         os.remove(dst_f)
                     except OSError:
                         pass
-                    raise RuntimeError(f"検算に通りません（長さ {od} → {nd}）")
+                    raise RuntimeError(T(f"検算に通りません（長さ {od} → {nd}）", f"The converted file did not pass the check (duration {od} → {nd})"))
                 return ("conv", new_rel)
             except CopyCancelled:
                 raise
             except Exception as e:
-                log.warning("MP4 に変換できないのでそのまま写します %s: %s", rel, e)
+                log.warning(T("MP4 に変換できないのでそのまま写します %s: %s", "Cannot convert to MP4, so it is copied as it is %s: %s"), rel, e)
                 counts["conv_fail"] += 1
         dst_f = os.path.join(out_dir, *dst_rel.split("/"))
         if os.path.isfile(dst_f) and os.path.getsize(dst_f) == size:
@@ -210,7 +211,7 @@ def export_files(project, ids: list[int], out_dir: str, keep_tree: bool = True, 
         if isinstance(res, CopyCancelled):
             return
         if isinstance(res, BaseException):
-            log.warning("書き出せません %s: %s", r["rel_path"], res)
+            log.warning(T("書き出せません %s: %s", "Cannot export %s: %s"), r["rel_path"], res)
             counts["miss"] += 1
         elif res == "missing":
             counts["miss"] += 1
@@ -234,7 +235,7 @@ def export_files(project, ids: list[int], out_dir: str, keep_tree: bool = True, 
         try:
             list_csv = write_list_csv(project, out_dir, pairs)["path"]
         except Exception as e:
-            log.warning("一覧の CSV を書けません %s: %s", out_dir, e)
+            log.warning(T("一覧の CSV を書けません %s: %s", "Cannot write the list CSV %s: %s"), out_dir, e)
     return dict(n=counts["n"], n_same=counts["same"], n_missing=counts["miss"], n_converted=counts["conv"], n_convert_failed=counts["conv_fail"],
                 stopped=stopped, n_left=max(0, total - done), out_dir=out_dir, speed=tp.text() if tp.bytes else "", seconds=tp.seconds,
                 encoder=("nvenc" if use_nvenc else "libx264") if convert else "", files=sorted(files), keep_tree=keep_tree, list_csv=list_csv)
@@ -278,7 +279,7 @@ def _front_explorer(folder: str) -> None:
         subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", _FRONT_PS], env=env, timeout=15,
                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except Exception as e:
-        log.debug("エクスプローラーの窓を前に出せません %s: %s", folder, e)
+        log.debug(T("エクスプローラーの窓を前に出せません %s: %s", "Cannot bring the Explorer window to the front %s: %s"), folder, e)
 
 
 def reveal(path: str) -> bool:
@@ -313,5 +314,5 @@ def reveal(path: str) -> bool:
             subprocess.Popen(["xdg-open", folder])
         return True
     except Exception as e:
-        log.warning("フォルダを開けません %s: %s", path, e)
+        log.warning(T("フォルダを開けません %s: %s", "Cannot open the folder %s: %s"), path, e)
         return False

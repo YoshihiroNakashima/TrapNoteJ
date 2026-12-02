@@ -32,6 +32,7 @@ import numpy as np
 from .db import now_iso
 from .paths import cache_name
 from .project import PROJECT_DEFAULTS
+from .lang import T
 
 log = logging.getLogger(__name__)
 SKIP_CODES = {"human", "vehicle", "unknown", "area"}
@@ -84,7 +85,7 @@ def share_model(project, name: str) -> str:
     """プロジェクトのモデルを共有の置き場にコピーする（ほかのプロジェクトでも使えるように）"""
     src = os.path.join(models_root(project), safe_model_name(name))
     if not os.path.isfile(os.path.join(src, "model.json")):
-        raise FileNotFoundError(f"追加学習のモデルがありません: {name}")
+        raise FileNotFoundError(T(f"追加学習のモデルがありません: {name}", f"The retrained model does not exist: {name}"))
     dst = os.path.join(shared_root(), safe_model_name(name))
     if os.path.isdir(dst):
         shutil.rmtree(dst, ignore_errors=True)
@@ -115,7 +116,7 @@ def list_models(project) -> list[dict]:
                 out.append(d)
                 seen.add(n)
             except Exception as e:
-                log.warning("models/%s を読めません: %s", n, e)
+                log.warning(T("models/%s を読めません: %s", "Cannot read models/%s: %s"), n, e)
     out.sort(key=lambda d: d.get("trained_at") or "", reverse=True)
     return out
 
@@ -123,7 +124,7 @@ def list_models(project) -> list[dict]:
 def model_info(project, name: str) -> dict:
     d = model_folder(project, name)
     if d is None:
-        raise FileNotFoundError(f"追加学習のモデルがありません: {name}")
+        raise FileNotFoundError(T(f"追加学習のモデルがありません: {name}", f"The retrained model does not exist: {name}"))
     with open(os.path.join(d, "model.json"), encoding="utf-8") as fh:
         return json.load(fh)
 
@@ -170,11 +171,11 @@ def open_source(path: str):
     else:
         pdir = find_project_for_root(path) if os.path.isdir(path) else None
         if not pdir:
-            raise FileNotFoundError(f"プロジェクトがありません: {path}")
+            raise FileNotFoundError(T(f"プロジェクトがありません: {path}", f"The project does not exist: {path}"))
     p = Project(pdir)
     if not p.root:
         p.close()
-        raise FileNotFoundError(f"プロジェクトのルート（動画のフォルダ）がこの PC にありません: {pdir}")
+        raise FileNotFoundError(T(f"プロジェクトのルート（動画のフォルダ）がこの PC にありません: {pdir}", f"The root of the project (the video folder) is not on this computer: {pdir}"))
     return p
 
 
@@ -232,7 +233,7 @@ def collect_all(project, sources: list[str] | None, opts: dict, progress=None, s
         base_main, base_src = project.setting("speciesnet_model") or "", src.setting("speciesnet_model") or ""
         if base_main != base_src:
             src.close()
-            raise RuntimeError(f"{source_label(src)} は別の SpeciesNet（{base_src}）の設定なので一緒に学習できません（いまのプロジェクトは {base_main}）")
+            raise RuntimeError(T(f"{source_label(src)} は別の SpeciesNet（{base_src}）の設定なので一緒に学習できません（いまのプロジェクトは {base_main}）", f"{source_label(src)} is set to a different SpeciesNet ({base_src}), so they cannot be trained together (the current project uses {base_main})"))
         projs.append(src)
         seen.add(key(src.dir))
     items: dict = {}
@@ -263,7 +264,7 @@ def collect_all(project, sources: list[str] | None, opts: dict, progress=None, s
             if stop and stop():
                 break
         if len(dims) > 1:
-            raise RuntimeError(f"特徴量の次元がプロジェクトで違います（{sorted(dims)}）。同じ SpeciesNet で自動判定をやり直してください")
+            raise RuntimeError(T(f"特徴量の次元がプロジェクトで違います（{sorted(dims)}）。同じ SpeciesNet で自動判定をやり直してください", f"The feature dimensions differ between the projects ({sorted(dims)}). Run Auto ID again with the same SpeciesNet"))
     except Exception:
         close_sources(projs[1:])
         raise
@@ -361,7 +362,7 @@ def collect(project, opts: dict, progress=None, stop=None) -> dict:
             z = load_features(fp)
             feats, codes, pc, t, bbox, conf = z["feats"], z["codes"], z["pc"], z["t"], z["bbox"], z["conf"]
         except Exception as e:
-            log.warning("特徴量を読めません %s: %s", fp, e)
+            log.warning(T("特徴量を読めません %s: %s", "Cannot read the features %s: %s"), fp, e)
             n_nofeat += 1
             continue
         n = len(conf)
@@ -575,7 +576,7 @@ def set_anchor(project, item_id: int, k: int | None, species: str | None = None)
     from .judge import human_codes
     r = project.db.q1("SELECT rel_path, status, crop_anchor FROM items WHERE id=?", (item_id,))
     if r is None:
-        raise ValueError("対象がありません")
+        raise ValueError(T("対象がありません", "The item does not exist"))
     cur = crop_anchor_dict(r["crop_anchor"])
     if k is None:
         project.db.x("UPDATE items SET crop_anchor=NULL, updated_at=? WHERE id=?", (now_iso(), item_id))
@@ -625,7 +626,7 @@ def item_crops(project, item_id: int) -> dict:
     from .judge import human_codes
     r = project.db.q1("SELECT id, rel_path, det_state, cls_state, crop_excl, crop_anchor, status FROM items WHERE id=?", (item_id,))
     if r is None:
-        raise ValueError("対象がありません")
+        raise ValueError(T("対象がありません", "The item does not exist"))
     fp = features_path(project, r["rel_path"])
     out = dict(id=item_id, crops=[], excluded=crop_excl_list(r["crop_excl"]), has_features=os.path.isfile(fp), anchors={}, anchor_auto=True)
     if not out["has_features"]:
@@ -635,7 +636,7 @@ def item_crops(project, item_id: int) -> dict:
         codes, pc, t, bbox, conf = z["codes"], z["pc"], z["t"], z["bbox"], z["conf"]
         out["model"] = z["model"]
     except Exception as e:
-        out["error"] = f"特徴量を読めません: {e}"
+        out["error"] = T(f"特徴量を読めません: {e}", f"Cannot read the features: {e}")
         return out
     ex = set(out["excluded"])
     static = item_static_crops(project.db, item_id, bbox)
@@ -666,7 +667,7 @@ def set_crop_excluded(project, item_id: int, ks: list[int], excluded: bool) -> l
     """枠 ks を学習から外す / 戻す。返り値 = 外している枠の番号"""
     r = project.db.q1("SELECT crop_excl FROM items WHERE id=?", (item_id,))
     if r is None:
-        raise ValueError("対象がありません")
+        raise ValueError(T("対象がありません", "The item does not exist"))
     cur = set(crop_excl_list(r["crop_excl"]))
     cur = (cur | {int(k) for k in ks}) if excluded else (cur - {int(k) for k in ks})
     project.db.x("UPDATE items SET crop_excl=?, updated_at=? WHERE id=?", (json.dumps(sorted(cur)) if cur else None, now_iso(), item_id))
@@ -913,12 +914,12 @@ def run_train_a(project, opts: dict, name: str, progress=None, stop=None, source
 def _run_train_a(project, opts, name, progress, stop, s, t0, col) -> dict:
     items = col["items"]
     if not items:
-        raise RuntimeError("学習に使える対象がありません（確認済みで、検出・種判別が済んでいて、特徴量が保存されているもの）")
+        raise RuntimeError(T("学習に使える対象がありません（確認済みで、検出・種判別が済んでいて、特徴量が保存されているもの）", "There are no items to train on (they must be verified, detected and classified, and have saved features)"))
     holdout, hb = pick_holdout(items, opts)
     ev_ids = mark_holdout(items, holdout, hb)                 # 検証用 = 検証用の地点の対象 + 検証用の組（gold など）の対象
     ds = build_dataset(items, holdout, opts)
     if len(ds["classes"]) < 2:
-        raise RuntimeError(f"学習に入れられる種が {len(ds['classes'])} つしかありません（種ごとに {opts.get('train_min_per_class', 5)} 枚以上の枠が要ります）")
+        raise RuntimeError(T(f"学習に入れられる種が {len(ds['classes'])} つしかありません（種ごとに {opts.get('train_min_per_class', 5)} 枚以上の枠が要ります）", f"Only {len(ds['classes'])} species can be included in the training (each species needs at least {opts.get('train_min_per_class', 5)} boxes)"))
     base_mix = float(opts.get("train_base_mix", TRAIN_DEFAULTS["train_base_mix"]))
 
     def fit(samples, classes, tag):
@@ -938,7 +939,7 @@ def _run_train_a(project, opts, name, progress, stop, s, t0, col) -> dict:
             else:
                 X.append(f[k]); y.append(c); w.append(wt)
         if not X:
-            raise RuntimeError("特徴量のある枠がありません（検出のときに「特徴量を保存」が切れていたか、分類器の最終層が見つからなかった）")
+            raise RuntimeError(T("特徴量のある枠がありません（検出のときに「特徴量を保存」が切れていたか、分類器の最終層が見つからなかった）", "There are no boxes with features ('save features' was off at detection, or the last layer of the classifier was not found)"))
         X = np.stack(X); y = np.asarray(y, dtype=np.int64); w = np.asarray(w, dtype=np.float32)
         Xv = np.stack(Xv) if Xv else None; yv = np.asarray(yv, dtype=np.int64) if yv else None
         prm, rec = train_head(X, y, w, len(classes), opts, Xv, yv, lambda e, n, h: progress and progress(tag, e, n, f"loss {h['train_loss']:.3f} / val {h['val_loss']:.3f} ({h['val_acc'] * 100:.0f}%)"), stop)
@@ -963,7 +964,7 @@ def _run_train_a(project, opts, name, progress, stop, s, t0, col) -> dict:
         result.update(eval=None)
     # 2) 全部で学習し直して保存（「検証用は入れない」か、検証用の組（gold）があるなら、1) で学習したものをそのまま保存 = gold を含まないモデル）
     if stop and stop():
-        raise RuntimeError("止めました")
+        raise RuntimeError(T("止めました", "Stopped"))
     keep_out = (bool(opts.get("train_final_without_holdout")) or bool(hb)) and bool(ev_ids)
     if keep_out:
         ds_all, head_all, rec_all = ds, head, rec
@@ -982,7 +983,7 @@ def _run_train_a(project, opts, name, progress, stop, s, t0, col) -> dict:
     try:
         result["items_csv"] = write_manifest(folder, project, items, ds_all, ev_ids, keep_out)
     except Exception as e:
-        log.warning("学習に使った動画の一覧を書けません: %s", e)
+        log.warning(T("学習に使った動画の一覧を書けません: %s", "Cannot write the list of videos used for training: %s"), e)
     with open(os.path.join(folder, "model.json"), "w", encoding="utf-8") as fh:
         json.dump(result, fh, ensure_ascii=False, indent=1)
     return result
@@ -1038,8 +1039,8 @@ def ensure_crops(project, items: dict, ids: list[int], progress=None, stop=None)
         free = shutil.disk_usage(d).free
         want = n_need * CROP_BYTES_EST + 256 * 1024 * 1024
         if free < want:
-            raise RuntimeError(f"{source_label(pr)} のドライブの空きが足りません（枠の画像 {n_need} 枚に約 {want / 1e9:.1f} GB、空き {free / 1e9:.1f} GB）。"
-                               "不要なファイルやキャッシュ（設定 → キャッシュ）を消してからやり直してください")
+            raise RuntimeError(T(f"{source_label(pr)} のドライブの空きが足りません（枠の画像 {n_need} 枚に約 {want / 1e9:.1f} GB、空き {free / 1e9:.1f} GB）。"
+                               "不要なファイルやキャッシュ（設定 → キャッシュ）を消してからやり直してください", f"Not enough free space on the drive of {source_label(pr)} (about {want / 1e9:.1f} GB for {n_need} box images, {free / 1e9:.1f} GB free). Delete unneeded files or caches (Settings → Cache) and try again"))
     made = 0
     for n, iid in enumerate(ids):
         if stop and stop():
@@ -1058,7 +1059,7 @@ def ensure_crops(project, items: dict, ids: list[int], progress=None, stop=None)
             else:
                 frames = read_frames(src, sorted({float(it["t"][k]) for k in need}))
         except Exception as e:
-            log.warning("枠の切り出しに失敗 %s: %s", it["rel_path"], e)
+            log.warning(T("枠の切り出しに失敗 %s: %s", "Cropping the boxes failed %s: %s"), it["rel_path"], e)
             continue
         if not frames:
             continue
@@ -1067,7 +1068,7 @@ def ensure_crops(project, items: dict, ids: list[int], progress=None, stop=None)
             os.makedirs(os.path.dirname(crop_path(pr, it["rel_path"], 0)), exist_ok=True)
         except OSError as e:
             if _is_enospc(e):
-                raise RuntimeError("ドライブの空きがなくなりました（枠の画像を書けません）。不要なファイルやキャッシュ（設定 → キャッシュ）を消してからやり直してください") from e
+                raise RuntimeError(T("ドライブの空きがなくなりました（枠の画像を書けません）。不要なファイルやキャッシュ（設定 → キャッシュ）を消してからやり直してください", "The drive ran out of free space (the box images cannot be written). Delete unneeded files or caches (Settings → Cache) and try again")) from e
             raise
         for k in need:
             j = int(np.argmin(np.abs(ts - float(it["t"][k]))))
@@ -1081,8 +1082,8 @@ def ensure_crops(project, items: dict, ids: list[int], progress=None, stop=None)
                 except OSError:
                     pass
                 if _is_enospc(e):
-                    raise RuntimeError("ドライブの空きがなくなりました（枠の画像を書けません）。不要なファイルやキャッシュ（設定 → キャッシュ）を消してからやり直してください") from e
-                log.warning("枠の保存に失敗 %s #%d: %s", it["rel_path"], k, e)
+                    raise RuntimeError(T("ドライブの空きがなくなりました（枠の画像を書けません）。不要なファイルやキャッシュ（設定 → キャッシュ）を消してからやり直してください", "The drive ran out of free space (the box images cannot be written). Delete unneeded files or caches (Settings → Cache) and try again")) from e
+                log.warning(T("枠の保存に失敗 %s #%d: %s", "Saving the box failed %s #%d: %s"), it["rel_path"], k, e)
     return made
 
 
@@ -1147,7 +1148,7 @@ def replace_head(model, n_classes: int, info: dict | None = None):
                 if isinstance(m, _t.nn.Linear):
                     target = name
         if target is None:
-            raise RuntimeError("分類器の最終層（Linear）が見つからないので方式 B は使えません")
+            raise RuntimeError(T("分類器の最終層（Linear）が見つからないので方式 B は使えません", "The last layer of the classifier (Linear) was not found, so method B is not available"))
         parent, attr = _parent_of(model, target)
         old = getattr(parent, attr)
         new = torch.nn.Linear(old.in_features, n_classes).to(old.weight.device, old.weight.dtype)
@@ -1155,7 +1156,7 @@ def replace_head(model, n_classes: int, info: dict | None = None):
         undo.append((parent, attr, old))
         return new, lambda: [setattr(p_, a_, o_) for p_, a_, o_ in reversed(undo)]
     if info["kind"] != "proj":
-        raise RuntimeError("分類器の最終層が Linear でも MatMul でもないので方式 B は使えません（方式 A は使えます）")
+        raise RuntimeError(T("分類器の最終層が Linear でも MatMul でもないので方式 B は使えません（方式 A は使えます）", "The last layer of the classifier is neither Linear nor MatMul, so method B is not available (method A is)"))
     ProjHeadCls, PassThrough = _proj_head_class()
     dev = next(model.parameters()).device
     dt = next(model.parameters()).dtype
@@ -1177,7 +1178,7 @@ def replace_head(model, n_classes: int, info: dict | None = None):
                 undo.append((p2, a2, old2))
                 break
     else:
-        raise RuntimeError("最終層のあとのバイアスを外せないので方式 B は使えません（方式 A は使えます）")
+        raise RuntimeError(T("最終層のあとのバイアスを外せないので方式 B は使えません（方式 A は使えます）", "The bias after the last layer cannot be removed, so method B is not available (method A is)"))
     return new.lin, lambda: [setattr(p_, a_, o_) for p_, a_, o_ in reversed(undo)]
 
 
@@ -1244,7 +1245,7 @@ def finetune(model, device: str, samples: list, paths: dict, n_classes: int, opt
             except Exception as e:
                 if pth not in bad_files:
                     bad_files.add(pth)
-                    log.warning("枠の画像を読めません %s: %s", pth, e)
+                    log.warning(T("枠の画像を読めません %s: %s", "Cannot read the box image %s: %s"), pth, e)
         if not arrs:
             return None, []
         return torch.from_numpy(np.stack(arrs)).to(device), kept
@@ -1268,7 +1269,7 @@ def finetune(model, device: str, samples: list, paths: dict, n_classes: int, opt
 
     steps = 0
     if progress:
-        progress(0, epochs, "準備中")
+        progress(0, epochs, T("準備中", "preparing"))
     for ep in range(epochs):
         if stop and stop():
             break
@@ -1332,7 +1333,7 @@ def classify_crops(model, device: str, paths: list[str], bs: int = 16) -> np.nda
                     arrs.append(_load_crop_tensor(p, False, random.Random(0)))
                     ok.append(j)
                 except Exception as e:
-                    log.warning("枠の画像を読めません %s: %s", p, e)
+                    log.warning(T("枠の画像を読めません %s: %s", "Cannot read the box image %s: %s"), p, e)
             if not arrs:
                 out.append(None)
                 continue
@@ -1368,11 +1369,11 @@ def run_train_b(project, hub, opts: dict, name: str, progress=None, stop=None, i
     if init_from:
         init_info = model_info(project, init_from)
         if init_info.get("kind") != "B":
-            raise RuntimeError(f"出発点にできるのは方式 B のモデルだけです: {init_from}")
+            raise RuntimeError(T(f"出発点にできるのは方式 B のモデルだけです: {init_from}", f"Only a method B model can be the starting model: {init_from}"))
         if (init_info.get("base_classifier") or "") != (s.get("speciesnet_model") or "") and init_info.get("base_classifier") and s.get("speciesnet_model"):
-            raise RuntimeError(f"出発点のモデル {init_from} は別の SpeciesNet（{init_info.get('base_classifier')}）で学習したものです")
+            raise RuntimeError(T(f"出発点のモデル {init_from} は別の SpeciesNet（{init_info.get('base_classifier')}）で学習したものです", f"The starting model {init_from} was trained with a different SpeciesNet ({init_info.get('base_classifier')})"))
         if not (hub.local and hub.local.get("name") == init_from and hub.local.get("kind") == "B"):
-            raise RuntimeError(f"出発点のモデル {init_from} が読み込まれていません")
+            raise RuntimeError(T(f"出発点のモデル {init_from} が読み込まれていません", f"The starting model {init_from} is not loaded"))
         init_state = torch.load(os.path.join(model_folder(project, init_from), "finetune.pt"), map_location="cpu", weights_only=False)["state"]
     col = collect_all(project, sources, opts, lambda a, b, lab: progress and progress("collect", a, b, lab), stop)
     try:
@@ -1385,23 +1386,23 @@ def _run_train_b(project, hub, opts, name, progress, stop, init_from, s, t0, ini
     import torch
     items = col["items"]
     if not items:
-        raise RuntimeError("学習に使える対象がありません（確認済みで、検出・種判別が済んでいるもの）")
+        raise RuntimeError(T("学習に使える対象がありません（確認済みで、検出・種判別が済んでいるもの）", "There are no items to train on (they must be verified, detected and classified)"))
     holdout, hb = pick_holdout(items, opts)
     ev_ids = mark_holdout(items, holdout, hb)
     ds = build_dataset(items, holdout, opts)
     ds_all = build_dataset(items, set(), opts, use_marks=False)
     if len(ds_all["classes"]) < 2:
-        raise RuntimeError(f"学習に入れられる種が {len(ds_all['classes'])} つしかありません")
+        raise RuntimeError(T(f"学習に入れられる種が {len(ds_all['classes'])} つしかありません", f"Only {len(ds_all['classes'])} species can be included in the training"))
     # 枠の切り出し（学習に使う対象と、検証用の対象）
     need_ids = sorted({smp[0] for smp in ds_all["samples"]} | set(ev_ids))
     ensure_crops(project, items, need_ids, lambda a, b, c: progress and progress("crops", a, b, c), stop)
     if stop and stop():
-        raise RuntimeError("止めました")
+        raise RuntimeError(T("止めました", "Stopped"))
     device = hub.ensure_device()
     base_model = hub.classifier.model
     base_state = {n: p.detach().cpu().clone() for n, p in base_model.named_parameters()}
     if hub._feat_info is None:
-        raise RuntimeError("分類器の最終層が見つからないので方式 B は使えません")
+        raise RuntimeError(T("分類器の最終層が見つからないので方式 B は使えません", "The last layer of the classifier was not found, so method B is not available"))
     undos: list = []
 
     def restore():
@@ -1428,7 +1429,7 @@ def _run_train_b(project, hub, opts, name, progress, stop, init_from, s, t0, ini
         paths = paths_of(dsx["samples"])
         samples = [smp for smp in dsx["samples"] if (smp[0], smp[1]) in paths]
         if not samples:
-            raise RuntimeError("枠の画像がありません（動画を読めなかった可能性）")
+            raise RuntimeError(T("枠の画像がありません（動画を読めなかった可能性）", "There are no box images (the videos may not have been readable)"))
         item_ids = sorted({smp[0] for smp in samples})
         rng = random.Random(int(opts.get("train_seed", 1)) + 7)
         rng.shuffle(item_ids)
@@ -1464,7 +1465,7 @@ def _run_train_b(project, hub, opts, name, progress, stop, init_from, s, t0, ini
         else:
             result.update(eval=None)
         if stop and stop():
-            raise RuntimeError("止めました")
+            raise RuntimeError(T("止めました", "Stopped"))
         keep_out = (bool(opts.get("train_final_without_holdout")) or bool(hb)) and bool(ev_ids) and len(ds["classes"]) >= 2
         if keep_out:                                   # 検証用を除いて学習したもの（いま本体に入っている重み）をそのまま保存する（gold を含まないモデル）
             rec_all = rec
@@ -1494,7 +1495,7 @@ def _run_train_b(project, hub, opts, name, progress, stop, init_from, s, t0, ini
         try:
             result["items_csv"] = write_manifest(folder, project, items, ds_all, ev_ids, keep_out)
         except Exception as e:
-            log.warning("学習に使った動画の一覧を書けません: %s", e)
+            log.warning(T("学習に使った動画の一覧を書けません: %s", "Cannot write the list of videos used for training: %s"), e)
         with open(os.path.join(folder, "model.json"), "w", encoding="utf-8") as fh:
             json.dump(result, fh, ensure_ascii=False, indent=1)
     finally:
@@ -1507,7 +1508,7 @@ def load_local(project, hub, name: str) -> dict:
     """models/<name> を hub に付ける。方式 A は hub.head、方式 B は本体の重みを差し替える（hub.local に記録）"""
     folder = model_folder(project, name)
     if folder is None:
-        raise FileNotFoundError(f"追加学習のモデルがありません: {name}")
+        raise FileNotFoundError(T(f"追加学習のモデルがありません: {name}", f"The retrained model does not exist: {name}"))
     info = model_info(project, name)
     if info.get("kind") == "A":
         hub.head = Head.load(folder, info)

@@ -405,8 +405,8 @@ const I18N = {
     dt_eval: 'Accuracy', dt_eval_tip: 'Compare the auto ID with human judgements (verified, or imported from CSV / Timelapse)', dt_eval_help: 'Among detected items that have a human judgement (verified, or imported from CSV / Timelapse), the model is correct when its first species is among the human species. One row per human (first) species; the last column breaks down the model output.',
     dt_eval_n: 'Items compared', dt_eval_correct: 'Correct', dt_eval_human: 'Human', dt_eval_model: 'Model output (breakdown)', dt_eval_none: 'No detected items with a human judgement yet (import Timelapse / CSV, or verify some first)',
     dt_country: 'Country (geofence)', dt_country_help: 'ISO 3-letter code (Japan = JPN). Labels of species absent from the country are removed (SpeciesNet geofence) before aggregating. Empty = no restriction',
-    dt_no_cuda: 'CUDA is not available: torch is the CPU build or the NVIDIA driver is too old (570+ needed). Re-run インストール.bat to reinstall the CUDA build. CPU still works (MDv1000-spruce is fast)',
-    dt_no_dill: 'dill is missing (needed to load MDv1000-redwood etc.). Re-run インストール.bat',
+    dt_no_cuda: 'CUDA is not available: torch is the CPU build or the NVIDIA driver is too old (570+ needed). Installing TrapNote again reinstalls the CUDA build of torch. The CPU still works (MDv1000-spruce is fast)',
+    dt_no_dill: 'dill is missing (needed to load MDv1000-redwood etc.). Install TrapNote again',
     dt_labels: 'Label map', dt_labels_tip: 'See which species each SpeciesNet label maps to', dt_labels_help: 'How each SpeciesNet label (~2,000) maps onto your species list via the speciesnet column (scientific name). Labels mapped to "unknown" can be caught by adding a genus / family row',
 
     jb_title: 'Background jobs', jb_bg: 'Scan / metadata', jb_tc: 'Playback conversion', jb_none: 'none', jb_queued: 'queued', jb_stop: 'Stop', jb_recent: 'Recent jobs', jb_meta_run: 'Read metadata (pending items)',
@@ -475,6 +475,8 @@ const I18N = {
 };
 let LANG = (typeof window !== 'undefined' && (window.TN_LANG === 'ja' || window.TN_LANG === 'en')) ? window.TN_LANG : 'en';      // サーバーがページに埋めた言語（index.html の TN_LANG）。なければ英語
 function t(key) { const d = I18N[LANG] || I18N.ja; return d[key] !== undefined ? d[key] : (I18N.ja[key] !== undefined ? I18N.ja[key] : key); }
+// かっこ書き（日本語の画面では全角、英語の画面では半角。表の外で文をつなぐ所で使う。確認事項 171 回目）
+function paren(s) { return LANG === 'ja' ? `（${s}）` : ` (${s})`; }
 function applyLang() {
   document.documentElement.lang = LANG;
   document.querySelectorAll('[data-t]').forEach(el => {

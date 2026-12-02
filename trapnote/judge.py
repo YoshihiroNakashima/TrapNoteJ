@@ -9,6 +9,7 @@ import os
 
 from .db import Database, now_iso, now_stamp
 from .species import FIXED_CODES
+from .lang import N, T
 
 log = logging.getLogger(__name__)
 
@@ -414,7 +415,7 @@ def save(db: Database, item_id: int, payload: dict, by: str) -> dict:
     if status == "new":
         codes = []
     if status == "verified" and not codes:
-        raise ValueError("種を 1 つ以上選ぶか、「動物なし」などを選んでください")
+        raise ValueError(T("種を 1 つ以上選ぶか、「動物なし」などを選んでください", "Select at least one species, or \"Empty\" etc."))
     # 「動物なし」はほかの種と一緒には付けない
     if "empty" in codes and len(codes) > 1:
         codes = [c for c in codes if c != "empty"]
@@ -589,7 +590,7 @@ def bulk_judge(db: Database, item_ids: list[int], payload: dict, by: str) -> dic
             n += 1
         except Exception as e:
             failed += 1
-            log.warning("まとめて判定: %s に失敗: %s", iid, e)
+            log.warning(T("まとめて判定: %s に失敗: %s", "Bulk judgement: %s failed: %s"), iid, e)
     return dict(n=n, failed=failed, history_ids=hids)
 
 
@@ -756,7 +757,7 @@ def export_prior_evaluation(project, path: str, f: dict | None = None, by: str |
     import csv as _csv
     ev = evaluate_prior(project, f, by)
     sp = project.species
-    name = lambda c: "なし" if c == "(none)" else (sp.label(c, lang) if hasattr(sp, "label") else c)
+    name = lambda c: N("なし", "none")[lang == "en"] if c == "(none)" else (sp.label(c, lang) if hasattr(sp, "label") else c)
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8-sig") as fh:
         w = _csv.writer(fh)

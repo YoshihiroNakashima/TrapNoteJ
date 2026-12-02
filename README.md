@@ -70,7 +70,7 @@ If you have the source code instead (a clone of this repository, or a copy downl
    python app.py
    ```
 
-TrapNote opens in a browser window. Leave the terminal open while TrapNote is running; it shows a log, partly in Japanese. From the second time on, open a terminal in the same folder and run `conda activate trapnote` and then `python app.py`.
+TrapNote opens in a browser window. Leave the terminal open while TrapNote is running; it shows a log. From the second time on, open a terminal in the same folder and run `conda activate trapnote` and then `python app.py`.
 
 - **Windows PC with an NVIDIA GPU**: the commands above install the CPU build of PyTorch. To use the GPU, quit TrapNote if it is running, and run the following once after `conda activate trapnote` (the installer does this by itself):
 
@@ -84,7 +84,7 @@ Updating to a new version, uninstalling and fixing installation problems are cov
 
 ## Getting started
 
-The first time, the screen is in Japanese. To switch to English, click "EN" at the top right. If a window is open on the screen, the first click only closes it, so click "EN" once more. The choice is kept for the next start.
+The first time, TrapNote opens in the display language of the computer: in Japanese on a Japanese-language system, and in English on any other. To change the language, click the button at the top right (it reads "EN" on the Japanese screen and "日本語" on the English screen). If a window is open on the screen, the first click only closes it, so click the button once more. The choice is kept for the next start.
 
 1. Click "Open project" and choose your video folder (the parent folder that contains one folder per station).
 2. In the "Choose the station folder" window, select the folders that correspond to your camera stations.

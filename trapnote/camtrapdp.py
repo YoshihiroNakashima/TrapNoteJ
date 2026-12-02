@@ -45,6 +45,7 @@ from . import VERSION, media
 from .export import _iter_items, _sniff
 from .judge import build_where
 from .species import read_text_any
+from .lang import T
 
 log = logging.getLogger(__name__)
 
@@ -262,7 +263,7 @@ def load_stations(project) -> list[dict]:
         with open(p, encoding="utf-8-sig", newline="") as fh:
             return [dict(r) for r in csv.DictReader(fh)]
     except (OSError, csv.Error) as e:
-        log.warning("地点の表を読めません %s: %s", p, e)
+        log.warning(T("地点の表を読めません %s: %s", "Cannot read the station table %s: %s"), p, e)
         return []
 
 
@@ -318,7 +319,7 @@ def import_stations(project, path: str) -> dict:
                     d[c] = p[:10] + " 23:59:59" if c == "End" and re.match(r"^\d{4}\D\d{1,2}\D\d{1,2}$", d[c]) else p     # 日付だけの回収日は、その日の終わりまで
         out.append(d)
     if not out:
-        raise ValueError("地点の列（Station / 地点）のある行がありません")
+        raise ValueError(T("地点の列（Station / 地点）のある行がありません", "There are no rows with a station column (Station)"))
     tmp = stations_path(project) + ".tmp"
     with open(tmp, "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=STATION_COLS + PASS_COLS)
@@ -429,7 +430,7 @@ def _clean_meta(meta: dict | None, project, user_name: str = "") -> tuple[dict, 
         out["sampling"] = ""
     for k in ("license_data", "license_media"):
         if out[k] and out[k] not in LICENSES:
-            raise ValueError("ライセンスは、一覧から選んでください")
+            raise ValueError(T("ライセンスは、一覧から選んでください", "Choose the licence from the list"))
     return out, miss
 
 
@@ -809,7 +810,7 @@ def export_camtrapdp(project, out_dir: str, f: dict | None = None, meta: dict | 
                no_sci=[dict(name=k, n=v) for k, v in sorted(no_sci.items(), key=lambda x: -x[1])][:10], taxa=len(taxa), warnings=warnings,
                problems=problems, valid=not problems, blocked=bool(problems), missing=[])
     if problems:
-        log.warning("Camtrap DP: 書いたものが定義に合わないので、置きませんでした: %s", problems[:5])
+        log.warning(T("Camtrap DP: 書いたものが定義に合わないので、置きませんでした: %s", "Camtrap DP: the output did not conform to the definition, so it was not put in place: %s"), problems[:5])
     return res
 
 

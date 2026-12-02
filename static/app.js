@@ -377,7 +377,7 @@ function rowHtml(it, i) {
   const tc = S.transcoding.has(it.id) ? ' <span class="tc">⟳</span>' : '';
   return `<li class="item st-${it.status}${S.cur && S.cur.id === it.id ? ' current' : ''}${S.picked.has(it.id) ? ' selected' : ''}${it.missing ? ' missing' : ''}" data-id="${it.id}" data-i="${i}" title="${esc(it.rel_path)}">
     <img class="thumb" loading="lazy" src="/api/items/${it.id}/thumb" alt="" onerror="this.style.visibility='hidden'">
-    <span class="name">${it.favorite ? '<span class="star">★</span>' : ''}${it.train_exclude ? `<span class="excl" title="${esc(t('det_excluded'))}">🚫</span>` : ''}${it.kind === 'image' ? '🖼 ' : ''}${esc(it.name)}${it.missing ? ' ！' : ''}${tc}</span>
+    <span class="name">${it.favorite ? '<span class="star">★</span>' : ''}${it.train_exclude ? `<span class="excl" title="${esc(t('det_excluded'))}">🚫</span>` : ''}${it.kind === 'image' ? '🖼 ' : ''}${esc(it.name)}${it.missing ? (LANG === 'ja' ? ' ！' : ' !') : ''}${tc}</span>
     <span class="badge">${esc(badgeText(it))}</span>
     <span class="sub">${esc(it.station || '')}${it.station ? ' · ' : ''}${it.datetime_corrected ? `<span class="dtc" title="${esc(it.datetime || '')}">⏱ ${esc(it.datetime_corrected)}</span>` : esc(it.datetime || '')}${it.det_state === 1 ? ` · <span class="nbox" title="${esc(t('boxes_n_tip'))}">${esc(t('boxes_n'))} ${it.n_boxes || 0}</span>` : ''}${it.note ? ' · ' + esc(it.note) : ''}</span>
     <span class="jud">${sp || '<span class="info">—</span>'}</span></li>`;

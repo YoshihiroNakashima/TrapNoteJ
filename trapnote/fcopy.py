@@ -8,6 +8,7 @@ import sys
 import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from .lang import T
 
 IS_WIN = sys.platform.startswith("win")
 
@@ -98,7 +99,7 @@ class Throughput:
 
     def text(self) -> str:
         gb = self.bytes / 1e9
-        return (f"{gb:.1f} GB" if gb >= 0.1 else f"{self.bytes / 1e6:.0f} MB") + f"・{self.mb_s:.0f} MB/s"
+        return (f"{gb:.1f} GB" if gb >= 0.1 else f"{self.bytes / 1e6:.0f} MB") + T(f"・{self.mb_s:.0f} MB/s", f", {self.mb_s:.0f} MB/s")
 
 
 def copy_many(tasks, do_one, on_done, workers: int = 3, stop=None) -> bool:

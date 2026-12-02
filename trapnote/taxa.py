@@ -16,6 +16,7 @@ import json
 import logging
 import os
 import threading
+from .lang import T
 
 log = logging.getLogger(__name__)
 
@@ -162,5 +163,5 @@ def load(models_dir: str, model: str = "") -> Taxa | None:
             _cache.update(key=key, taxa=t)
         return t
     except (OSError, ValueError) as e:
-        log.info("SpeciesNet の種の一覧を読めません（%s）: %s", info, e)
+        log.info(T("SpeciesNet の種の一覧を読めません（%s）: %s", "Cannot read the species list of SpeciesNet (%s): %s"), info, e)
         return None

@@ -29,25 +29,31 @@ import numpy as np
 from .db import N_BOXES_SQL_ONE, now_iso
 from .paths import cache_name
 from .project import PROJECT_DEFAULTS
+from .lang import N, T
 
 log = logging.getLogger(__name__)
 DET_FLOOR = 0.1            # これ未満の枠は残さない
 CATEGORY = {"1": "animal", "2": "person", "3": "vehicle"}
 MD_URL_BASE = "https://github.com/agentmorris/MegaDetector/releases/download/"
-MD_MODELS = {              # 表示名 → (ファイル名, URL, md5, 説明)
-    "MDv1000-redwood": ("md_v1000.0.0-redwood.pt", MD_URL_BASE + "v1000.0/md_v1000.0.0-redwood.pt", "74474b3aec9cf1a990da38b37ddf9197", "v1000 redwood（精度。GPU 向け。約 200 MB）"),
-    "MDv1000-spruce": ("md_v1000.0.0-spruce.pt", MD_URL_BASE + "v1000.0/md_v1000.0.0-spruce.pt", "1c9d1d2b3ba54931881471fdd508e6f2", "v1000 spruce（軽量。CPU でも速い。14 MB）"),
-    "MDv1000-larch": ("md_v1000.0.0-larch.pt", MD_URL_BASE + "v1000.0/md_v1000.0.0-larch.pt", "cab94ebd190c2278e12fb70ffd548b6d", "v1000 larch（中間）"),
-    "MDv1000-cedar": ("md_v1000.0.0-cedar.pt", MD_URL_BASE + "v1000.0/md_v1000.0.0-cedar.pt", "3d6472c9b95ba687b59ebe255f7c576b", "v1000 cedar（中間）"),
-    "MDv1000-sorrel": ("md_v1000.0.0-sorrel.pt", MD_URL_BASE + "v1000.0/md_v1000.0.0-sorrel.pt", "4339a2c8af7a381f18ded7ac2a4df03e", "v1000 sorrel（軽量）"),
-    "MDv5a": ("md_v5a.0.1.pt", MD_URL_BASE + "v5.0/md_v5a.0.1.pt", None, "v5a（従来。areacheck と同じ系統。280 MB）"),
-    "MDv5b": ("md_v5b.0.1.pt", MD_URL_BASE + "v5.0/md_v5b.0.1.pt", None, "v5b（280 MB）"),
+MD_MODELS = {              # 表示名 → (ファイル名, URL, md5, 説明（日本語, 英語）)
+    "MDv1000-redwood": ("md_v1000.0.0-redwood.pt", MD_URL_BASE + "v1000.0/md_v1000.0.0-redwood.pt", "74474b3aec9cf1a990da38b37ddf9197", N("v1000 redwood（精度。GPU 向け。約 200 MB）", "v1000 redwood (accurate; for a GPU; about 200 MB)")),
+    "MDv1000-spruce": ("md_v1000.0.0-spruce.pt", MD_URL_BASE + "v1000.0/md_v1000.0.0-spruce.pt", "1c9d1d2b3ba54931881471fdd508e6f2", N("v1000 spruce（軽量。CPU でも速い。14 MB）", "v1000 spruce (light; fast on a CPU too; 14 MB)")),
+    "MDv1000-larch": ("md_v1000.0.0-larch.pt", MD_URL_BASE + "v1000.0/md_v1000.0.0-larch.pt", "cab94ebd190c2278e12fb70ffd548b6d", N("v1000 larch（中間）", "v1000 larch (medium)")),
+    "MDv1000-cedar": ("md_v1000.0.0-cedar.pt", MD_URL_BASE + "v1000.0/md_v1000.0.0-cedar.pt", "3d6472c9b95ba687b59ebe255f7c576b", N("v1000 cedar（中間）", "v1000 cedar (medium)")),
+    "MDv1000-sorrel": ("md_v1000.0.0-sorrel.pt", MD_URL_BASE + "v1000.0/md_v1000.0.0-sorrel.pt", "4339a2c8af7a381f18ded7ac2a4df03e", N("v1000 sorrel（軽量）", "v1000 sorrel (light)")),
+    "MDv5a": ("md_v5a.0.1.pt", MD_URL_BASE + "v5.0/md_v5a.0.1.pt", None, N("v5a（従来。areacheck と同じ系統。280 MB）", "v5a (the earlier generation; 280 MB)")),
+    "MDv5b": ("md_v5b.0.1.pt", MD_URL_BASE + "v5.0/md_v5b.0.1.pt", None, N("v5b（280 MB）", "v5b (280 MB)")),
 }
-MD_CHOICES = [("auto", "自動（GPU なら MDv1000-redwood、なければ MDv1000-spruce）")] + [(k, v[3]) for k, v in MD_MODELS.items()]
+MD_AUTO = N("自動（GPU なら MDv1000-redwood、なければ MDv1000-spruce）", "automatic (MDv1000-redwood with a GPU, otherwise MDv1000-spruce)")
 SPECIESNET_DEFAULT = PROJECT_DEFAULTS["speciesnet_model"]
 
 
 # ---------- 環境 ----------
+def md_choices() -> list:
+    """検出のモデルの選択肢（名前, 説明）。説明は、いまの言語で"""
+    return [("auto", T(*MD_AUTO))] + [(k, T(*v[3])) for k, v in MD_MODELS.items()]
+
+
 def env_status(settings=None, models_dir: str | None = None) -> dict:
     """torch などが入っているか（import せずに調べる）。読み込み済みのモデルと機器"""
     def has(name):
@@ -69,7 +75,7 @@ def env_status(settings=None, models_dir: str | None = None) -> dict:
     st["models_dir"] = models_dir
     st["md_files"] = {k: os.path.isfile(os.path.join(models_dir, v[0])) for k, v in MD_MODELS.items()} if models_dir else {}
     st["speciesnet_cached"] = bool(models_dir) and os.path.isdir(os.path.join(models_dir, "kagglehub"))
-    st["md_choices"] = MD_CHOICES
+    st["md_choices"] = md_choices()
     return st
 
 
@@ -96,7 +102,7 @@ def probe_device(pref: str = "auto") -> tuple[str, str]:
     try:
         import torch
     except Exception:
-        return "cpu", "CPU（torch なし）"
+        return "cpu", T("CPU（torch なし）", "CPU (torch is not installed)")
     if pref in ("auto", "cuda") and torch.cuda.is_available():
         return "cuda", f"GPU (cuda · {torch.cuda.get_device_name(0)})"
     if pref in ("auto", "mps") and getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
@@ -115,7 +121,7 @@ def download(url: str, dst: str, progress=None, md5: str | None = None, stop=Non
         h = hashlib.md5()
         while True:
             if stop is not None and stop():
-                raise InterruptedError("中止")
+                raise InterruptedError(T("中止", "Cancelled"))
             chunk = r.read(1 << 20)
             if not chunk:
                 break
@@ -126,7 +132,7 @@ def download(url: str, dst: str, progress=None, md5: str | None = None, stop=Non
                 progress(done, total)
     if md5 and h.hexdigest() != md5:
         os.remove(part)
-        raise RuntimeError("ダウンロードしたファイルの md5 が合いません（途中で切れた可能性）")
+        raise RuntimeError(T("ダウンロードしたファイルの md5 が合いません（途中で切れた可能性）", "The md5 of the downloaded file does not match (the download may have been cut off)"))
     os.replace(part, dst)
     return dst
 
@@ -162,7 +168,7 @@ def read_frames(path: str, times: list[float], fps_hint: float | None = None):
     from PIL import Image
     cap = cv2.VideoCapture(path)
     if not cap.isOpened():
-        raise IOError("動画を開けません")
+        raise IOError(T("動画を開けません", "Cannot open the video"))
     fps = float(cap.get(cv2.CAP_PROP_FPS) or 0) or float(fps_hint or 0) or 30.0
     n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
     targets = sorted({max(0, int(round(t * fps))) for t in times})
@@ -286,7 +292,7 @@ class ModelHub:
         if self.classifier_name is None:
             self.classifier_name = base_name                        # 方式 A で本体を読まないときも、記録に残す名前は要る
         info = train.load_local(project, self, want)
-        log.info("追加学習のモデル %s（方式 %s）を使います", want, info.get("kind"))
+        log.info(T("追加学習のモデル %s（方式 %s）を使います", "Using the retrained model %s (method %s)"), want, info.get("kind"))
         return self.local
 
     def ensure_device(self):
@@ -307,13 +313,13 @@ class ModelHub:
         if name not in MD_MODELS:
             if os.path.isfile(name):
                 return name
-            raise FileNotFoundError(f"MegaDetector のモデルがありません: {name}")
+            raise FileNotFoundError(T(f"MegaDetector のモデルがありません: {name}", f"The MegaDetector model does not exist: {name}"))
         fn, url, md5, _ = MD_MODELS[name]
         dst = os.path.join(self.models_dir, fn)
         if os.path.isfile(dst):
             return dst
-        self.loading = f"{name} をダウンロード中"
-        log.info("MegaDetector %s を %s から取得します", name, url)
+        self.loading = T(f"{name} をダウンロード中", f"Downloading {name}")
+        log.info(T("MegaDetector %s を %s から取得します", "Downloading MegaDetector %s from %s"), name, url)
         return download(url, dst, progress, md5, stop)
 
     def load_detector(self, name: str, progress=None, stop=None):
@@ -326,7 +332,7 @@ class ModelHub:
                 return self.detector
             t0 = time.time()
             path = self.md_file(real, progress, stop)
-            self.loading = f"{real} を読み込み中"
+            self.loading = T(f"{real} を読み込み中", f"Loading {real}")
             try:
                 _quiet_pkg_resources()
                 from megadetector.detection import run_detector
@@ -335,7 +341,7 @@ class ModelHub:
             finally:
                 self.loading = ""
             self.detector, self.detector_name = det, real
-            log.info("MegaDetector %s を読み込みました（%.1f 秒、%s）", real, time.time() - t0, self.device_name)
+            log.info(T("MegaDetector %s を読み込みました（%.1f 秒、%s）", "MegaDetector %s loaded (%.1f s, %s)"), real, time.time() - t0, self.device_name)
             return det
 
     def load_classifier(self, name: str, progress=None, stop=None):
@@ -357,7 +363,7 @@ class ModelHub:
             # モデルの置き場所を data/models の下に（kagglehub と huggingface のキャッシュ）
             os.environ.setdefault("KAGGLEHUB_CACHE", os.path.join(self.models_dir, "kagglehub"))
             os.environ.setdefault("HF_HOME", os.path.join(self.models_dir, "huggingface"))
-            self.loading = f"SpeciesNet {name} を取得・読み込み中"
+            self.loading = T(f"SpeciesNet {name} を取得・読み込み中", f"Downloading and loading SpeciesNet {name}")
             try:
                 _quiet_pkg_resources()
                 from speciesnet.classifier import SpeciesNetClassifier
@@ -374,10 +380,10 @@ class ModelHub:
                 if gf and os.path.isfile(str(gf)):
                     with open(str(gf), encoding="utf-8") as fh:
                         self.geofence_map = json.load(fh)
-                    log.info("geofence を読みました（%d 項目）", len(self.geofence_map))
+                    log.info(T("geofence を読みました（%d 項目）", "geofence read (%d entries)"), len(self.geofence_map))
             except Exception as e:
-                log.info("geofence を読めません: %s", e)
-            log.info("SpeciesNet %s を読み込みました（%.1f 秒、%d ラベル）", name, time.time() - t0, len(self.labels))
+                log.info(T("geofence を読めません: %s", "Cannot read the geofence: %s"), e)
+            log.info(T("SpeciesNet %s を読み込みました（%.1f 秒、%d ラベル）", "SpeciesNet %s loaded (%.1f s, %d labels)"), name, time.time() - t0, len(self.labels))
             return clf
 
     def _install_feature_hook(self, model, head=None) -> None:
@@ -394,14 +400,14 @@ class ModelHub:
             if head is not None:
                 info = dict(kind="linear", name="head", module=head, feat_dim=getattr(head, "in_features", None))
             else:
-                self.loading = "分類器の最終層を調べ中"
+                self.loading = T("分類器の最終層を調べ中", "Looking for the last layer of the classifier")
                 try:
                     info = probe_model(model, len(self.labels), self.ensure_device(), getattr(self.classifier, "IMG_SIZE", 480))
                 finally:
                     self.loading = ""
                 self._feat_info = info
             if info is None:
-                log.warning("分類器の最終層が見つからないので特徴量は保存しません（追加学習は使えません）")
+                log.warning(T("分類器の最終層が見つからないので特徴量は保存しません（追加学習は使えません）", "The last layer of the classifier was not found, so features are not saved (retraining is not available)"))
                 return
             hub = self
             if info["kind"] == "feat":
@@ -411,9 +417,9 @@ class ModelHub:
                 def hook(mod, inp, out):
                     hub._feat_buf.append(inp[0].detach().float().cpu().numpy())
             self._feat_hook = info["module"].register_forward_hook(hook)
-            log.info("特徴量: %s（%s、%s 次元）", info["name"], info["kind"], info.get("feat_dim"))
+            log.info(T("特徴量: %s（%s、%s 次元）", "Features: %s (%s, %s dimensions)"), info["name"], info["kind"], info.get("feat_dim"))
         except Exception as e:
-            log.warning("特徴量のフックを付けられません: %s", e)
+            log.warning(T("特徴量のフックを付けられません: %s", "Cannot attach the feature hook: %s"), e)
 
     def geofence_mask(self, country: str | None, protect: set | None = None) -> np.ndarray | None:
         """国にいない種のラベルを 0 にするマスク（labels と同じ長さ）。geofence がない・国が空なら None。
@@ -436,7 +442,7 @@ class ModelHub:
                     m[i] = 0.0
                     n += 1
             self._masks[key] = m
-            log.info("geofence %s: %d / %d ラベルを除外（種リストに対応するので残した: %d）", country, n, len(self.labels), kept)
+            log.info(T("geofence %s: %d / %d ラベルを除外（種リストに対応するので残した: %d）", "geofence %s: %d / %d labels excluded (kept because they are in the species list: %d)"), country, n, len(self.labels), kept)
         return self._masks[key]
 
     def unload(self) -> None:
@@ -467,7 +473,7 @@ class ModelHub:
             res = det.generate_detections_one_batch(chunk, [f"f{i + k}" for k in range(len(chunk))], detection_threshold=threshold, image_size=image_size or None)
             for r in res:
                 if r.get("failure"):
-                    log.warning("検出の失敗: %s", r["failure"])
+                    log.warning(T("検出の失敗: %s", "Detection failed: %s"), r["failure"])
                 out.append([d for d in (r.get("detections") or []) if d.get("conf", 0) >= threshold])
         return out
 
@@ -508,8 +514,8 @@ class ModelHub:
         f = np.concatenate(feats, axis=0) if feats and sum(len(x) for x in feats) == len(p) else None
         if f is None and not getattr(self, "_warned_feat", False):
             self._warned_feat = True
-            log.warning("特徴量が取れていません（フック: %s、取れた数 %s / %d）。追加学習（方式 A）には特徴量が要ります",
-                        "あり" if self._feat_hook is not None else "なし", sum(len(x) for x in feats) if feats else 0, len(p))
+            log.warning(T("特徴量が取れていません（フック: %s、取れた数 %s / %d）。追加学習（方式 A）には特徴量が要ります", "No features were captured (hook: %s, captured %s / %d). Retraining (method A) needs the features"),
+                        T("あり", "yes") if self._feat_hook is not None else T("なし", "no"), sum(len(x) for x in feats) if feats else 0, len(p))
         return p, f
 
 
@@ -858,7 +864,7 @@ def process_item(project, hub: ModelHub, item: dict, classify: bool = True, fram
         if frames is None or not all(t in {ft for ft, _ in frames} for t in need):
             frames = load_frames(project, item, hub.device, need)
         if not frames:
-            raise RuntimeError("フレームを読めません")
+            raise RuntimeError(T("フレームを読めません", "Cannot read the frames"))
         have = {ft for ft, _ in frames}
         if not all(t in have for t in need):
             # 動画の秒が枠の秒とぴったり合わない（検出のあとで動画を変換して fps が変わった、など）: いちばん近いフレームを使う。枠の秒は書き換えない。
@@ -876,7 +882,7 @@ def process_item(project, hub: ModelHub, item: dict, classify: bool = True, fram
         if frames is None:
             frames = load_frames(project, item, hub.device)
         if not frames:
-            raise RuntimeError("フレームを読めません")
+            raise RuntimeError(T("フレームを読めません", "Cannot read the frames"))
         if hub.detector is None:
             hub.load_detector(s.get("md_model") or "auto")
             det_model = hub.detector_name
@@ -1057,7 +1063,7 @@ def save_boxes(project, item_id: int, boxes: list[dict]) -> dict:
     db = project.db
     it = db.q1("SELECT rel_path, det_json FROM items WHERE id=?", (item_id,))
     if it is None:
-        raise ValueError("対象がありません")
+        raise ValueError(T("対象がありません", "The item does not exist"))
     s = project_settings(project)
     a_th, p_th = float(s["animal_threshold"]), float(s["person_threshold"])
     try:
@@ -1244,7 +1250,7 @@ def export_evaluation(project, path: str, f: dict | None = None, lang: str = "ja
     import csv as _csv
     ev = evaluate(project, f)
     sp = project.species
-    name = lambda c: "要確認" if c == "(low)" else (sp.label(c, lang) if hasattr(sp, "label") else c)
+    name = lambda c: N("要確認", "Check")[lang == "en"] if c == "(low)" else (sp.label(c, lang) if hasattr(sp, "label") else c)
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8-sig") as fh:
         w = _csv.writer(fh)

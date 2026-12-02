@@ -18,6 +18,7 @@ import re
 from collections import Counter
 
 from .db import now_iso
+from .lang import T
 
 log = logging.getLogger(__name__)
 ITEM_RE = re.compile(r"^(?P<folder>[^/]+)/images/(?P<name>[^/]+)$")
@@ -192,7 +193,7 @@ def frame_plan(project, it: dict, dets: list, a_th: float, p_th: float, frames: 
         excl = [(c["t"], c["bbox"]) for c in crops.values() if c.get("excluded")]
         anchor_t = sorted({float(crops[k]["t"]) for k in (ic.get("anchors") or {}).values() if k in crops})
     except Exception as e:                       # 特徴量を読めない・numpy がない（Lite）など: 枠だけで決める
-        log.debug("学習フレームを決められません %s: %s", it.get("rel_path"), e)
+        log.debug(T("学習フレームを決められません %s: %s", "Cannot decide the training frame %s: %s"), it.get("rel_path"), e)
     if frames == "all":
         return sorted({float(d["t_sec"]) for d in ok}), excl
     if anchor_t:
@@ -316,7 +317,7 @@ def export_yolo(project, out_dir: str, f: dict | None = None, per_species: bool 
                 try:
                     have = {ft: im for ft, im in read_frames(src, times, it.get("fps"))}
                 except Exception as e:
-                    log.warning("フレームを読めません %s: %s", it["rel_path"], e)
+                    log.warning(T("フレームを読めません %s: %s", "Cannot read the frame %s: %s"), it["rel_path"], e)
                 if not have:
                     n_skip += 1
                     continue

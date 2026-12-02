@@ -46,7 +46,7 @@ async function stationDialog(auto) {
       b.querySelector('.stn-tag').textContent = i === st ? t('stn_station') : (i === se ? t('stn_season_tag') : '');
     });
     q('#stnNow').innerHTML = st == null ? `<span class="info">${esc(t('stn_none'))}</span>` : `<b>${esc(stnFmt('stn_now', { name: dirs[st] }))}</b> <span class="info">${esc(stnFmt('stn_level_names', { names: stnNames(lv[st]), n: lv[st] ? lv[st].n : 0 }))}</span>`;
-    q('#stnSeason').innerHTML = `<option value="">${esc(stnFmt('stn_season_none', { name: info.root_name || '' }))}</option>` + dirs.map((d, i) => (i === st ? '' : `<option value="${i}" ${i === se ? 'selected' : ''}>${esc(stnFmt('stn_now', { name: d }))}（${esc(stnNames(lv[i]))}）</option>`)).join('');
+    q('#stnSeason').innerHTML = `<option value="">${esc(stnFmt('stn_season_none', { name: info.root_name || '' }))}</option>` + dirs.map((d, i) => (i === st ? '' : `<option value="${i}" ${i === se ? 'selected' : ''}>${esc(stnFmt('stn_now', { name: d }))}${paren(esc(stnNames(lv[i])))}</option>`)).join('');
     q('#mOk').disabled = st == null;
     const my = ++token;
     try {

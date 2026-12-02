@@ -153,8 +153,9 @@ def open_browser(url: str) -> str:
 
 def make_shortcut(ed: str = "public") -> int:
     """デスクトップに起動用のショートカットを作る。版ごとに名前が違う（TrapNote / TrapNote Lite / TrapNote（研究用））。公開版は引数なし（既定）"""
+    from trapnote.lang import T
     if not sys.platform.startswith("win"):
-        print("ショートカットの作成は Windows だけです")
+        print(T("ショートカットの作成は Windows だけです", "Shortcuts can be created only on Windows"))
         return 1
     name = EDITION_NAMES.get(ed, APP_NAME)
     extra = "" if ed == "public" else f" --edition {ed}"
@@ -179,9 +180,9 @@ def make_shortcut(ed: str = "public") -> int:
     r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
-        print("ショートカットを作れません (could not create the shortcut):", r.stderr.strip())
+        print(T("ショートカットを作れません (could not create the shortcut):", "Could not create the shortcut:"), r.stderr.strip())
         return 1
-    print("ショートカットを作りました (shortcut created):", r.stdout.strip())       # インストーラの記録にも出るので、英語も添える
+    print(T("ショートカットを作りました (shortcut created):", "Shortcut created:"), r.stdout.strip())       # インストーラの記録にも出るので、英語も添える
     return 0
 
 

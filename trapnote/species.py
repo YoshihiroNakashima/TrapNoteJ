@@ -7,6 +7,7 @@ import os
 import re
 
 from .config import RESOURCES_DIR
+from .lang import T
 
 COLS = ["code", "name_ja", "name_en", "name_sci", "rank", "csv_label", "non_native", "speciesnet", "key", "enabled"]
 
@@ -218,13 +219,13 @@ def read_import(path: str) -> dict:
     text = read_text_any(path)
     kept = [(n, ln) for n, ln in enumerate(text.splitlines(keepends=True), start=1) if ln.strip() and not ln.lstrip().lstrip('"').startswith("#")]
     if not kept:
-        raise ValueError("CSV に行がありません")
+        raise ValueError(T("CSV に行がありません", "The CSV has no rows"))
     body = "".join(ln for _, ln in kept)
     table = list(csv.reader(io.StringIO(body), delimiter=_sniff(body)))
     header = table[0] if table else []
     cols = [_HEAD_OF.get(_head_key(h)) for h in header]
     if not any(c in NAME_COLS for c in cols):
-        raise ValueError("名前の列（和名・英名・学名）が見つかりません。「ひな形を書き出す」で作った CSV の見出しを使ってください")
+        raise ValueError(T("名前の列（和名・英名・学名）が見つかりません。「ひな形を書き出す」で作った CSV の見出しを使ってください", "No name column (Japanese name, English name or scientific name) was found. Use the headers of a CSV made with the template export"))
     rows, no_name = [], []
     for (line, _), cells in zip(kept[1:], table[1:]):
         d = {c: (cells[i].strip() if i < len(cells) else "") for i, c in enumerate(cols) if c}
@@ -568,19 +569,19 @@ class SpeciesList:
         for code, v in (keys or {}).items():
             code = str(code)
             if code in FIXED_CODES:
-                raise ValueError("固定項目（動物なし・人・車・有効範囲・不明）のキーは変えられません")
+                raise ValueError(T("固定項目（動物なし・人・車・有効範囲・不明）のキーは変えられません", "The keys of the fixed items (Empty, Human, Vehicle, Area, Unknown) cannot be changed"))
             raw = "" if v is None else str(v)
             k = raw.strip()[:1]
             k = k.upper() if len(k.upper()) == 1 else k
             if (raw and not k) or (k and k in KEYS_RESERVED):          # 空白だけ = Space
-                raise ValueError(f"「{k or 'Space'}」は、再生・コマ送り・再生の速さに使うキーなので、種には付けられません")
+                raise ValueError(T(f"「{k or 'Space'}」は、再生・コマ送り・再生の速さに使うキーなので、種には付けられません", f"\"{k or 'Space'}\" is used for playback, frame stepping and the playback speed, so it cannot be given to a species"))
             if k in fixed:
-                raise ValueError(f"「{k}」は「{fixed[k]['name_ja']}」のキーです（変えられません）")
+                raise ValueError(T(f"「{k}」は「{fixed[k]['name_ja']}」のキーです（変えられません）", f"\"{k}\" is the key of \"{fixed[k]['name_en']}\" (it cannot be changed)"))
             want[code] = k
         used = [k for k in want.values() if k]
         dup = sorted({k for k in used if used.count(k) > 1})
         if dup:
-            raise ValueError("同じキーを 2 つの種に付けています: " + "、".join(dup))
+            raise ValueError(T("同じキーを 2 つの種に付けています: ", "The same key is given to two species: ") + T("、", ", ").join(dup))
         have = {r["code"] for r in self.rows}
         taken = {k for c, k in want.items() if k and c in have}
         changed, moved = [], []

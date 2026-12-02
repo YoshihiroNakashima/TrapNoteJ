@@ -9,6 +9,7 @@ import time
 from .db import now_iso
 from .paths import kind_of, norm, rel_key, rel_of
 from .pattern import compile_pattern, extract
+from .lang import T
 
 log = logging.getLogger(__name__)
 
@@ -109,8 +110,8 @@ def register(project, found, progress=None) -> dict:
             c.executemany("UPDATE items SET missing=1 WHERE id=?", [(i,) for i in gone])
     db.set_meta("last_scan", now)
     if same_name:
-        log.warning("大文字と小文字だけが違う名前のファイルが %d 件あります。名前順で先のものだけを登録しました（登録しなかったもの: %s%s）",
-                    len(same_name), "、".join(same_name[:5]), " ほか" if len(same_name) > 5 else "")
+        log.warning(T("大文字と小文字だけが違う名前のファイルが %d 件あります。名前順で先のものだけを登録しました（登録しなかったもの: %s%s）", "There are %d files whose names differ only in letter case. Only the first of each in name order was registered (not registered: %s%s)"),
+                    len(same_name), T("、", ", ").join(same_name[:5]), T(" ほか", " and others") if len(same_name) > 5 else "")
     return dict(found=len(found), added=len(new_rows), back=len(back), changed=len(changed), gone=len(gone), same_name=len(same_name))
 
 

@@ -37,6 +37,7 @@ import threading
 
 from .config import read_json, write_json
 from .db import now_iso
+from .lang import T
 
 log = logging.getLogger(__name__)
 
@@ -57,24 +58,24 @@ _saved_lock = threading.Lock()
 # ---------- 条件を読む ----------
 def _only(d, allowed, what: str) -> dict:
     if not isinstance(d, dict):
-        raise ValueError(f"{what}: 形が違います")
+        raise ValueError(T(f"{what}: 形が違います", f"{what}: wrong form"))
     extra = sorted(set(d) - set(allowed))
     if extra:
-        raise ValueError(f"{what}: 知らない鍵 {', '.join(map(str, extra))}")
+        raise ValueError(T(f"{what}: 知らない鍵 {', '.join(map(str, extra))}", f"{what}: unknown keys {', '.join(map(str, extra))}"))
     return d
 
 
 def _strs(v, what: str, allow_empty: bool = False) -> list[str]:
     if not isinstance(v, list) or not v:
-        raise ValueError(f"{what}: 値を 1 つ以上選んでください")
+        raise ValueError(T(f"{what}: 値を 1 つ以上選んでください", f"{what}: choose at least one value"))
     out: list[str] = []
     for x in v:
         if not isinstance(x, str) or (x == "" and not allow_empty):
-            raise ValueError(f"{what}: 値が文字列ではありません")
+            raise ValueError(T(f"{what}: 値が文字列ではありません", f"{what}: the value is not a string"))
         if x not in out:
             out.append(x)
     if len(out) > MAX_PICK:
-        raise ValueError(f"{what}: 選んだ数が多すぎます（{MAX_PICK} まで）")
+        raise ValueError(T(f"{what}: 選んだ数が多すぎます（{MAX_PICK} まで）", f"{what}: too many values chosen (at most {MAX_PICK})"))
     return out
 
 
@@ -82,13 +83,13 @@ def _num(v, what: str) -> float | None:
     if v is None or v == "":
         return None
     if isinstance(v, bool):
-        raise ValueError(f"{what}: 数ではありません")
+        raise ValueError(T(f"{what}: 数ではありません", f"{what}: not a number"))
     try:
         x = float(v)
     except (TypeError, ValueError):
-        raise ValueError(f"{what}: 数ではありません")
+        raise ValueError(T(f"{what}: 数ではありません", f"{what}: not a number"))
     if math.isnan(x) or math.isinf(x):
-        raise ValueError(f"{what}: 数ではありません")
+        raise ValueError(T(f"{what}: 数ではありません", f"{what}: not a number"))
     return x
 
 
@@ -96,7 +97,7 @@ def _flag(v, what: str) -> bool:
     if v is None:
         return False
     if not isinstance(v, bool):
-        raise ValueError(f"{what}: true / false ではありません")
+        raise ValueError(T(f"{what}: true / false ではありません", f"{what}: not true / false"))
     return v
 
 
@@ -104,7 +105,7 @@ def _range(d, what: str) -> tuple[float | None, float | None]:
     d = _only(d, ("min", "max"), what)
     lo, hi = _num(d.get("min"), what), _num(d.get("max"), what)
     if lo is None and hi is None:
-        raise ValueError(f"{what}: 範囲がありません")
+        raise ValueError(T(f"{what}: 範囲がありません", f"{what}: no range is given"))
     return lo, hi
 
 
@@ -113,18 +114,18 @@ def _clock(v, what: str) -> str | None:
         return None
     m = re.match(r"^(\d{1,2}):(\d{2})$", v) if isinstance(v, str) else None
     if not m or int(m.group(1)) > 23 or int(m.group(2)) > 59:
-        raise ValueError(f"{what}: 時刻は HH:MM で入れてください")
+        raise ValueError(T(f"{what}: 時刻は HH:MM で入れてください", f"{what}: enter the time as HH:MM"))
     return f"{int(m.group(1)):02d}:{m.group(2)}"
 
 
 def _parse_field(c, i: int) -> dict:
-    what = f"項目 {i + 1}"
+    what = T(f"項目 {i + 1}", f"field {i + 1}")
     c = _only(c, FIELD_KEYS, what)
     key = c.get("key")
     if not isinstance(key, str) or not key or len(key) > 100:
-        raise ValueError(f"{what}: key がありません")
+        raise ValueError(T(f"{what}: key がありません", f"{what}: no key"))
     if c.get("scope") not in ("species", "item"):
-        raise ValueError(f"{what}: scope は species か item")
+        raise ValueError(T(f"{what}: scope は species か item", f"{what}: scope must be species or item"))
     out: dict = dict(key=key, scope=c["scope"])
     if c.get("in") is not None:
         out["vals"] = _strs(c["in"], what)
@@ -134,19 +135,19 @@ def _parse_field(c, i: int) -> dict:
         out["lo"], out["hi"] = lo, hi
     if c.get("text") not in (None, ""):
         if not isinstance(c["text"], str) or len(c["text"]) > 200:
-            raise ValueError(f"{what}: text が文字列ではありません")
+            raise ValueError(T(f"{what}: text が文字列ではありません", f"{what}: text is not a string"))
         out["text"] = c["text"]
     if c.get("check") is not None:
         if not isinstance(c["check"], bool):
-            raise ValueError(f"{what}: check は true / false")
+            raise ValueError(T(f"{what}: check は true / false", f"{what}: check must be true / false"))
         out["check"] = c["check"]
     out["filled"], out["blank"] = _flag(c.get("filled"), what), _flag(c.get("blank"), what)
     if c.get("dflt") not in (None, ""):
         if not isinstance(c["dflt"], str) or len(c["dflt"]) > 200:
-            raise ValueError(f"{what}: dflt が文字列ではありません")
+            raise ValueError(T(f"{what}: dflt が文字列ではありません", f"{what}: dflt is not a string"))
         out["dflt"] = c["dflt"]
     if not (out.get("vals") or "lo" in out or "text" in out or "check" in out or out["filled"] or out["blank"]):
-        raise ValueError(f"{what}: 条件がありません")
+        raise ValueError(T(f"{what}: 条件がありません", f"{what}: no condition"))
     return out
 
 
@@ -158,36 +159,36 @@ def parse(adv) -> dict:
         try:
             adv = json.loads(adv)
         except ValueError:
-            raise ValueError("JSON として読めません")
-    d = _only(adv, TOP_KEYS, "高度な検索")
+            raise ValueError(T("JSON として読めません", "Cannot be read as JSON"))
+    d = _only(adv, TOP_KEYS, T("高度な検索", "Advanced search"))
     if d.get("v", ADV_VERSION) != ADV_VERSION:
-        raise ValueError(f"知らない版です: v = {d.get('v')}")
+        raise ValueError(T(f"知らない版です: v = {d.get('v')}", f"Unknown version: v = {d.get('v')}"))
     out: dict = {}
-    for k, name in (("station", "地点"), ("season", "調査回")):
+    for k, name in (("station", T("地点", "Station")), ("season", T("調査回", "Season"))):
         if d.get(k) is not None:
             c = _only(d[k], ("in", "not"), name)
             out[k] = dict(vals=_strs(c.get("in"), name, allow_empty=True), neg=_flag(c.get("not"), name))
     if d.get("species") is not None:
-        c = _only(d["species"], ("in", "not", "all", "src"), "種")
+        c = _only(d["species"], ("in", "not", "all", "src"), T("種", "Species"))
         if c.get("src") not in (None, "", "human", "ai"):
-            raise ValueError("種: src は human か ai")
-        out["species"] = dict(vals=_strs(c.get("in"), "種"), neg=_flag(c.get("not"), "種"), all=_flag(c.get("all"), "種"), ai=c.get("src") == "ai")
+            raise ValueError(T("種: src は human か ai", "Species: src must be human or ai"))
+        out["species"] = dict(vals=_strs(c.get("in"), T("種", "Species")), neg=_flag(c.get("not"), T("種", "Species")), all=_flag(c.get("all"), T("種", "Species")), ai=c.get("src") == "ai")
     if d.get("time") is not None:
-        c = _only(d["time"], ("from", "to"), "時刻")
-        a, b = _clock(c.get("from"), "時刻"), _clock(c.get("to"), "時刻")
+        c = _only(d["time"], ("from", "to"), T("時刻", "Time"))
+        a, b = _clock(c.get("from"), T("時刻", "Time")), _clock(c.get("to"), T("時刻", "Time"))
         if a is None and b is None:
-            raise ValueError("時刻: 範囲がありません")
+            raise ValueError(T("時刻: 範囲がありません", "Time: no range is given"))
         out["time"] = (a, b)
     if d.get("duration") is not None:
-        out["duration"] = _range(d["duration"], "動画の長さ")
+        out["duration"] = _range(d["duration"], T("動画の長さ", "Video length"))
     if d.get("boxes") is not None:
-        out["boxes"] = _range(d["boxes"], "枠の数")
+        out["boxes"] = _range(d["boxes"], T("枠の数", "Box count"))
     if d.get("conf") is not None:
-        out["conf"] = _range(d["conf"], "AI の信頼度")
+        out["conf"] = _range(d["conf"], T("AI の信頼度", "AI confidence"))
     if d.get("fields") is not None:
         fs = d["fields"]
         if not isinstance(fs, list) or len(fs) > MAX_FIELDS:
-            raise ValueError("記録した項目: 形が違います")
+            raise ValueError(T("記録した項目: 形が違います", "Recorded fields: wrong form"))
         if fs:
             out["fields"] = [_parse_field(c, i) for i, c in enumerate(fs)]
     return out
@@ -318,7 +319,7 @@ def where(f: dict) -> tuple[list[str], list]:
     try:
         a = parse(f.get("adv"))
     except ValueError as e:
-        log.warning("高度な検索の条件を読めません（どれにも当てはまらない扱いにします）: %s", e)
+        log.warning(T("高度な検索の条件を読めません（どれにも当てはまらない扱いにします）: %s", "Cannot read the conditions of the advanced search (treated as matching nothing): %s"), e)
         return ["0=1"], []
     w: list[str] = []
     p: list = []
@@ -388,7 +389,7 @@ def where(f: dict) -> tuple[list[str], list]:
 def clean_filter(src, keys) -> dict:
     """保存する絞り込み: 知っている鍵の、空でない値だけ。adv は読めることを確かめて dict で持つ。読めなければ ValueError"""
     if not isinstance(src, dict):
-        raise ValueError("絞り込みの形が違います")
+        raise ValueError(T("絞り込みの形が違います", "The filter has a wrong form"))
     out: dict = {}
     for k in keys:
         v = src.get(k)
@@ -406,7 +407,7 @@ def clean_filter(src, keys) -> dict:
         elif isinstance(v, (int, float)):
             v = str(v)
         elif not isinstance(v, str):
-            raise ValueError(f"絞り込みの {k} の値が文字列ではありません")
+            raise ValueError(T(f"絞り込みの {k} の値が文字列ではありません", f"The value of {k} in the filter is not a string"))
         out[k] = v
     return out
 
@@ -429,18 +430,18 @@ def save_search(pdir: str, name, flt, keys, overwrite: bool = True) -> list[dict
     """名前を付けて保存する（同じ名前があれば置き換える。overwrite=False なら ValueError）。返り値は保存後の一覧"""
     name = str(name or "").strip()
     if not name:
-        raise ValueError("名前を入れてください")
+        raise ValueError(T("名前を入れてください", "Enter a name"))
     if len(name) > MAX_NAME:
-        raise ValueError(f"名前が長すぎます（{MAX_NAME} 文字まで）")
+        raise ValueError(T(f"名前が長すぎます（{MAX_NAME} 文字まで）", f"The name is too long (at most {MAX_NAME} characters)"))
     flt = clean_filter(flt, keys)
     with _saved_lock:
         rows = load_saved(pdir)
         same = [r for r in rows if r["name"] == name]
         if same and not overwrite:
-            raise ValueError(f"同じ名前の検索があります: {name}")
+            raise ValueError(T(f"同じ名前の検索があります: {name}", f"A search with the same name exists: {name}"))
         rows = [r for r in rows if r["name"] != name]
         if len(rows) >= MAX_SAVED:
-            raise ValueError(f"保存できるのは {MAX_SAVED} 個までです。使わないものを消してください")
+            raise ValueError(T(f"保存できるのは {MAX_SAVED} 個までです。使わないものを消してください", f"At most {MAX_SAVED} searches can be saved. Delete the ones you do not use"))
         rows.append(dict(name=name, filter=flt, saved_at=now_iso()))
         rows.sort(key=lambda r: r["name"].lower())
         write_json(_saved_path(pdir), dict(searches=rows))
@@ -479,7 +480,7 @@ def register(app, S, io) -> None:
         try:
             parse(f.get("adv"))
         except ValueError as e:
-            raise ApiError(f"高度な検索の条件を読めません: {e}")
+            raise ApiError(T(f"高度な検索の条件を読めません: {e}", f"Cannot read the conditions of the advanced search: {e}"))
 
         def run():
             base = {k: f[k] for k in ("missing", "include_missing") if k in f}     # 「全」は、ファイルのない動画の扱いだけ同じにした数

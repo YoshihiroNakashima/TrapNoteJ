@@ -65,12 +65,12 @@ class Session:
         if os.path.isfile(path) and os.path.basename(path).lower() == "project.json":
             path = os.path.dirname(path)
         if create and kind == "cross" and os.path.dirname(path.rstrip("/")) in ("", path.rstrip("/")):   # ドライブの直下（H:/）だと TrapNote フォルダ = アプリのフォルダになりかねない
-            raise ApiError(f"ドライブの直下には横断プロジェクトを作れません。置き場のフォルダを指定してください（例: {path.rstrip('/')}/Studies/gold。なければ作ります）")
+            raise ApiError(T(f"ドライブの直下には横断プロジェクトを作れません。置き場のフォルダを指定してください（例: {path.rstrip('/')}/Studies/gold。なければ作ります）", f"A cross project cannot be created directly under a drive. Give a folder for it (for example {path.rstrip('/')}/Studies/gold; it is created if it does not exist)"))
         if not os.path.isdir(path):
             if kind == "cross" and create:                # 横断プロジェクトの置き場は作ってよい（動画のフォルダではない）
                 os.makedirs(path, exist_ok=True)
             else:
-                raise ApiError(f"フォルダがありません: {path}")
+                raise ApiError(T(f"フォルダがありません: {path}", f"The folder does not exist: {path}"))
         if is_project_dir(path):
             pdir, root = path, None
         else:
@@ -84,7 +84,7 @@ class Session:
             else:
                 return dict(needs_create=True, path=path)
         if create and not is_project_dir(pdir) and key(pdir) == key(str(APP_DIR)):
-            raise ApiError("アプリのフォルダ（TrapNote）にはプロジェクトを作れません。別のフォルダを指定してください")
+            raise ApiError(T("アプリのフォルダ（TrapNote）にはプロジェクトを作れません。別のフォルダを指定してください", "A project cannot be created in the application folder (TrapNote). Choose another folder"))
         fresh = bool(create) and not is_project_dir(pdir)
         self.close_project()
         try:
@@ -107,10 +107,10 @@ class Session:
 
     def set_root(self, root: str) -> dict:
         if not self.project:
-            raise ApiError("プロジェクトが開いていません")
+            raise ApiError(T("プロジェクトが開いていません", "No project is open"))
         root = norm(root)
         if not os.path.isdir(root):
-            raise ApiError(f"フォルダがありません: {root}")
+            raise ApiError(T(f"フォルダがありません: {root}", f"The folder does not exist: {root}"))
         self.project.set_root(root)
         self.settings.remember_project(self.project.dir)
         self.state.last_project = self.project.dir
@@ -129,7 +129,7 @@ class Session:
 
     def need(self) -> Project:
         if not self.project or not self.project.root:
-            raise ApiError("プロジェクトが開いていません")
+            raise ApiError(T("プロジェクトが開いていません", "No project is open"))
         return self.project
 
     # ---------- 再生用の動画 ----------
@@ -137,7 +137,7 @@ class Session:
         p = self.need()
         r = p.db.q1("SELECT id, rel_path, kind, vcodec, acodec, container, meta_state FROM items WHERE id=?", (item_id,))
         if r is None:
-            raise ApiError("対象がありません", 404)
+            raise ApiError(T("対象がありません", "The item does not exist"), 404)
         return dict(r), p.abs_path(r["rel_path"])
 
     def ensure_playable(self, item_id: int, wait: bool, no_mjpeg: bool = False) -> dict:
@@ -147,7 +147,7 @@ class Session:
         if it["kind"] != "video":
             return dict(ready=True, direct=True, made=False)
         if not os.path.isfile(src):
-            raise ApiError("ファイルがありません", 404)
+            raise ApiError(T("ファイルがありません", "The file does not exist"), 404)
         if it["meta_state"] != 1:                     # メタデータがまだなら、ここで取って覚える（横断プロジェクトの取り込んだ動画など）
             ffmpeg, ffprobe = media.find_ffmpeg(self.settings.get("ffmpeg_path", ""))
             m = media.probe(src, ffmpeg, ffprobe, bool(self.project.setting("z_is_utc")))
@@ -157,7 +157,7 @@ class Session:
                 with self.project.db.tx() as c:
                     apply_meta(c, item_id, m, None)
             except Exception as e:
-                log.debug("メタデータの保存に失敗: %s", e)
+                log.debug(T("メタデータの保存に失敗: %s", "Could not save the metadata: %s"), e)
         codec = self.settings.get("transcode_codec", "h264")
         if codec == "h264" and media.direct_playable(it["vcodec"], it["acodec"], it["container"]):
             return dict(ready=True, direct=True, made=False)
@@ -186,21 +186,21 @@ class Session:
             return dict(ready=False, direct=False, transcoding=True)
         self._transcode_one(item_id, src, dst, ev, it["vcodec"])
         if not os.path.isfile(dst):
-            raise ApiError("変換に失敗しました")
+            raise ApiError(T("変換に失敗しました", "The conversion failed"))
         return dict(ready=True, direct=False, made=True)
 
     def _transcode_one(self, item_id: int, src: str, dst: str, ev: threading.Event, vcodec: str | None = None) -> None:
         try:
             ffmpeg, _ = media.find_ffmpeg(self.settings.get("ffmpeg_path", ""))
             if not ffmpeg:
-                raise RuntimeError("ffmpeg がありません（設定で場所を指定してください）")
+                raise RuntimeError(T("ffmpeg がありません（設定で場所を指定してください）", "ffmpeg was not found (set its location in Settings)"))
             t0 = time.time()
             how = media.transcode(ffmpeg, src, dst, int(self.settings.get("transcode_max_width", 1280)), self.settings.get("transcode_codec", "h264"),
                                   vcodec, media.has_nvenc(ffmpeg))
-            log.info("変換 %.1f 秒（%s）: %s", time.time() - t0, how, src)
+            log.info(T("変換 %.1f 秒（%s）: %s", "Converted in %.1f s (%s): %s"), time.time() - t0, how, src)
             media.trim_cache(self.project.cache_dir("video"), int(float(self.settings.get("cache_limit_gb", 20)) * (1 << 30)), keep={dst})
         except Exception as e:
-            log.warning("変換の失敗 %s: %s", src, e)
+            log.warning(T("変換の失敗 %s: %s", "Conversion failed %s: %s"), src, e)
             self._last_tc_error = f"{e}"
         finally:
             with self._tc_lock:
@@ -242,7 +242,7 @@ class Session:
             todo.append(iid)
         if todo:
             self.tc.stop_all()        # 先に積んだ分は捨てて、いま見ているものの続きを優先する
-            self.tc.submit(TranscodeJob(todo, "次の動画の変換"))
+            self.tc.submit(TranscodeJob(todo, T("次の動画の変換", "Converting the next videos")))
 
     # ---------- 保存用の変換 ----------
     def archive_targets(self, item_ids: list[int] | None, f: dict | None = None) -> list[dict]:
@@ -272,7 +272,7 @@ class Session:
         if os.path.isfile(dst):
             return dst
         if not os.path.isfile(src):
-            raise ApiError("ファイルがありません", 404)
+            raise ApiError(T("ファイルがありません", "The file does not exist"), 404)
         with self._thumb_sem:
             if not os.path.isfile(dst):
                 ffmpeg, _ = media.find_ffmpeg(self.settings.get("ffmpeg_path", ""))
@@ -331,7 +331,7 @@ class Session:
         p = self.need()
         it = p.db.q1("SELECT det_state, det_json, cls_state, cls_json, flag FROM items WHERE id=?", (item_id,))
         if it is None:
-            raise ApiError("対象がありません", 404)
+            raise ApiError(T("対象がありません", "The item does not exist"), 404)
         rows = p.db.q("SELECT t_sec, category, conf, x, y, w, h, species, sp_conf FROM detections WHERE item_id=? ORDER BY t_sec, conf DESC", (item_id,))
         return dict(det_state=it["det_state"], det=json.loads(it["det_json"]) if it["det_json"] else None, cls_state=it["cls_state"],
                     cls=json.loads(it["cls_json"]) if it["cls_json"] else None, flag=it["flag"],
@@ -398,7 +398,7 @@ async def errors_mw(request, handler):
     except (ValueError, KeyError) as e:
         return jr(dict(error=str(e)), 400)
     except Exception as e:
-        log.exception("API エラー: %s", request.path)
+        log.exception(T("API エラー: %s", "API error: %s"), request.path)
         return jr(dict(error=f"{type(e).__name__}: {e}"), 500)
 
 
@@ -466,7 +466,7 @@ def make_app(session: Session) -> web.Application:
     async def project_open(request):
         b = await _body(request)
         if S.opening:
-            raise ApiError("いま開いています")
+            raise ApiError(T("いま開いています", "A project is being opened now"))
         S.opening = True
         try:
             res = await io(S.open_project, b.get("path", ""), bool(b.get("create")), ("cross" if b.get("kind") == "cross" else None))
@@ -492,15 +492,15 @@ def make_app(session: Session) -> web.Application:
         out = norm(str(b.get("out_dir") or "").strip())
         name = str(b.get("name") or "").strip()
         if not ids:
-            raise ApiError("対象が選ばれていません")
+            raise ApiError(T("対象が選ばれていません", "No items are selected"))
         if not out:
-            raise ApiError("写す先のフォルダを指定してください")
+            raise ApiError(T("写す先のフォルダを指定してください", "Choose a folder to copy to"))
         try:
             tg = await io(cross.export_target, p, out, name)
         except ValueError as e:
             raise ApiError(str(e))
         if key(tg["pdir"]) == key(str(APP_DIR)) or key(tg["dataset_dir"]) == key(str(APP_DIR)):
-            raise ApiError("そこには写せません（プロジェクトのフォルダがアプリのフォルダになってしまう）。別のフォルダか名前を指定してください")
+            raise ApiError(T("そこには写せません（プロジェクトのフォルダがアプリのフォルダになってしまう）。別のフォルダか名前を指定してください", "Cannot copy there (the project folder would become the application folder). Choose another folder or name"))
         yielded = S.bg.yield_current(("meta", "scan"))
         conv = b.get("convert")
         if conv is None:
@@ -519,11 +519,11 @@ def make_app(session: Session) -> web.Application:
         ids = [int(x) for x in (b.get("ids") or [])]
         out = norm(str(b.get("out_dir") or "").strip())
         if not ids:
-            raise ApiError("対象が選ばれていません")
+            raise ApiError(T("対象が選ばれていません", "No items are selected"))
         if not out:
-            raise ApiError("書き出し先のフォルダを指定してください")
+            raise ApiError(T("書き出し先のフォルダを指定してください", "Choose a folder to export to"))
         if key(out) == key(str(APP_DIR)) or (p.root and (key(out) == key(p.root) or key(out).startswith(key(p.root).rstrip("/") + "/"))):
-            raise ApiError("そこには書き出せません（アプリのフォルダ、またはいまのプロジェクトの動画のフォルダの中）。別のフォルダを指定してください")
+            raise ApiError(T("そこには書き出せません（アプリのフォルダ、またはいまのプロジェクトの動画のフォルダの中）。別のフォルダを指定してください", "Cannot export there (it is the application folder, or inside the video folder of the current project). Choose another folder"))
         conv = b.get("convert")
         if conv is None:
             conv = S.settings.get("copy_convert", True)
@@ -542,11 +542,11 @@ def make_app(session: Session) -> web.Application:
         iid = int(request.match_info["id"])
         row = p.db.q1("SELECT rel_path FROM items WHERE id=?", (iid,))
         if row is None:
-            raise ApiError("対象がありません")
+            raise ApiError(T("対象がありません", "The item does not exist"))
         path = p.abs_path(row["rel_path"])
         ok = await io(files_out.reveal, path)
         if not ok:
-            raise ApiError(f"フォルダがありません: {os.path.dirname(path)}")
+            raise ApiError(T(f"フォルダがありません: {os.path.dirname(path)}", f"The folder does not exist: {os.path.dirname(path)}"))
         return jr(dict(ok=True, path=path))
 
     async def fs_reveal(request):
@@ -555,7 +555,7 @@ def make_app(session: Session) -> web.Application:
         b = await _body(request)
         path = norm(str(b.get("path") or ""))
         if not path or not await io(files_out.reveal, path):
-            raise ApiError(f"フォルダがありません: {path}")
+            raise ApiError(T(f"フォルダがありません: {path}", f"The folder does not exist: {path}"))
         return jr(dict(ok=True))
 
     async def fs_prune_empty(request):
@@ -564,9 +564,9 @@ def make_app(session: Session) -> web.Application:
         b = await _body(request)
         path = norm(str(b.get("path") or ""))
         if not path or not os.path.isdir(path):
-            raise ApiError("フォルダを指定してください")
+            raise ApiError(T("フォルダを指定してください", "Choose a folder"))
         if os.path.dirname(path.rstrip("/")) in ("", path.rstrip("/")):
-            raise ApiError("ドライブの直下は指定できません")
+            raise ApiError(T("ドライブの直下は指定できません", "The top of a drive cannot be chosen"))
         n = await io(prune_empty_dirs, path)
         return jr(dict(n=n, gone=not os.path.isdir(path)))
 
@@ -576,7 +576,7 @@ def make_app(session: Session) -> web.Application:
         b = await _body(request)
         out = norm(str(b.get("out_dir") or "").strip())
         if not out:
-            return jr(dict(ok=False, error="写す先のフォルダを指定してください"))
+            return jr(dict(ok=False, error=T("写す先のフォルダを指定してください", "Choose a folder to copy to")))
         try:
             tg = await io(cross.export_target, p, out, str(b.get("name") or "").strip())
         except ValueError as e:
@@ -613,7 +613,7 @@ def make_app(session: Session) -> web.Application:
         b = await _body(request)
         path = norm(str(b.get("path") or (S.project.dir if S.project else "") or ""))
         if not path:
-            raise ApiError("プロジェクトを指定してください")
+            raise ApiError(T("プロジェクトを指定してください", "Choose a project"))
         reopen = bool(S.project and key(S.project.dir) == key(path))
         if reopen:
             S.bg.stop_all()
@@ -681,7 +681,7 @@ def make_app(session: Session) -> web.Application:
         s = p.update_settings(b)
         if ("pattern" in b and b["pattern"] != old_pattern) or ("season_name" in b and b["season_name"] != old_season):
             n = await io(scan_mod.apply_pattern, p)
-            log.info("パターンを %s に変え、%d 件に当て直しました", p.setting("pattern"), n)
+            log.info(T("パターンを %s に変え、%d 件に当て直しました", "Pattern changed to %s and re-applied to %d items"), p.setting("pattern"), n)
         return jr(dict(settings=s, state=await io(S.snapshot)))
 
     # ---------- 地点のフォルダを選ぶ（station.py。1 本の動画までのフォルダの並びから、地点と調査回の階層を選ぶ） ----------
@@ -704,7 +704,7 @@ def make_app(session: Session) -> web.Application:
             await io(station.skip, p)
             return jr(dict(state=await io(S.snapshot)))
         res = await io(station.pick, p, _level(b.get("station_level")), _level(b.get("season_level")))
-        log.info("地点のフォルダを選んだ: パターン %s、%d 件に当て直しました", res["pattern"], res["n"])
+        log.info(T("地点のフォルダを選んだ: パターン %s、%d 件に当て直しました", "Station folders chosen: pattern %s, re-applied to %d items"), res["pattern"], res["n"])
         return jr(dict(res, state=await io(S.snapshot)))
 
     async def pattern_preview_api(request):
@@ -741,7 +741,7 @@ def make_app(session: Session) -> web.Application:
         iid = int(request.match_info["id"])
         d = await io(judge.detail, p.db, iid)
         if d is None:
-            raise ApiError("対象がありません", 404)
+            raise ApiError(T("対象がありません", "The item does not exist"), 404)
         if d.get("meta_state") != 1 and d.get("kind") == "video" and not d.get("missing"):     # メタデータがまだなら、開いたときに 1 本だけ取る（横断プロジェクトの取り込んだ動画など）
             from .jobs import ensure_meta
             got = await io(ensure_meta, p, iid, S.settings.get("ffmpeg_path", ""))
@@ -776,7 +776,7 @@ def make_app(session: Session) -> web.Application:
             try:
                 res["anchors"] = await io(train.set_anchor, p, iid, int(b["anchor_k"]) if b["anchor_k"] is not None else None, b.get("anchor_species") or None)
             except Exception as e:
-                log.warning("学習フレームの記録に失敗 %s: %s", iid, e)
+                log.warning(T("学習フレームの記録に失敗 %s: %s", "Could not record the training frame %s: %s"), iid, e)
         return jr(res)
 
     async def item_crops_anchor(request):
@@ -796,7 +796,7 @@ def make_app(session: Session) -> web.Application:
         if b.get("ids"):
             f["ids"] = [int(x) for x in b["ids"]]
         if not f:
-            raise ApiError("範囲が指定されていません")
+            raise ApiError(T("範囲が指定されていません", "No range is given"))
         off = b.get("offset_sec")
         n = await io(judge.apply_time_offset, p.db, f, int(off) if off is not None and not b.get("clear") else None, str(b.get("note") or ""), user())
         return jr(dict(n=n))
@@ -836,7 +836,7 @@ def make_app(session: Session) -> web.Application:
             S.state.save()
             return jr(dict(n=res["n"], failed=res["failed"]))
         if action not in ("favorite", "unfavorite", "exclude", "include"):
-            raise ApiError("action が不正です")
+            raise ApiError(T("action が不正です", "Invalid action"))
         return jr(dict(n=await io(judge.bulk_mark, p.db, ids, action)))
 
     async def item_note(request):
@@ -853,7 +853,7 @@ def make_app(session: Session) -> web.Application:
             hid = S.undo_stack.pop()
         res = await io(judge.undo, p.db, hid, user())
         if res is None:
-            raise ApiError("取り消せる保存がありません")
+            raise ApiError(T("取り消せる保存がありません", "There is no saved change to undo"))
         return jr(res)
 
     async def assign(request):
@@ -879,14 +879,14 @@ def make_app(session: Session) -> web.Application:
         iid = int(request.match_info["id"])
         it, src = await io(S.item_path, iid)
         if it["kind"] != "video":
-            raise ApiError("動画ではありません")
+            raise ApiError(T("動画ではありません", "This is not a video"))
         res = await io(S.ensure_playable, iid, False)
         if res.get("direct"):
             path = src
         else:
             path = media.video_cache_path(p.cache_dir("video"), it["rel_path"], S.settings.get("transcode_codec", "h264"))
             if not res.get("ready") or not os.path.isfile(path):
-                return jr(dict(error="変換中です", transcoding=True), 409)
+                return jr(dict(error=T("変換中です", "Converting"), transcoding=True), 409)
         return web.FileResponse(path, headers={"Cache-Control": "private, max-age=3600"})
 
     async def thumb(request):
@@ -896,21 +896,21 @@ def make_app(session: Session) -> web.Application:
         except ApiError:
             raise
         except Exception as e:
-            log.debug("サムネイルの失敗 %s: %s", iid, e)
-            raise ApiError("サムネイルを作れません", 404)
+            log.debug(T("サムネイルの失敗 %s: %s", "Thumbnail failed %s: %s"), iid, e)
+            raise ApiError(T("サムネイルを作れません", "Could not make the thumbnail"), 404)
         return web.FileResponse(path, headers={"Cache-Control": "private, max-age=86400"})
 
     async def image(request):
         it, src = await io(S.item_path, int(request.match_info["id"]))
         if not os.path.isfile(src):
-            raise ApiError("ファイルがありません", 404)
+            raise ApiError(T("ファイルがありません", "The file does not exist"), 404)
         return web.FileResponse(src, headers={"Cache-Control": "private, max-age=3600"})
 
     async def raw(request):
         """元のファイルそのもの（MJPEG の AVI を画面側で直接読むため。Range に対応）"""
         it, src = await io(S.item_path, int(request.match_info["id"]))
         if not os.path.isfile(src):
-            raise ApiError("ファイルがありません", 404)
+            raise ApiError(T("ファイルがありません", "The file does not exist"), 404)
         return web.FileResponse(src, chunk_size=1 << 20, headers={"Cache-Control": "private, max-age=3600"})
 
     # ---- 種リストと追加項目 ----
@@ -935,7 +935,7 @@ def make_app(session: Session) -> web.Application:
         p = S.need()
         b = await _body(request)
         if not any((b.get(k) or "").strip() for k in ("name_ja", "name_en", "name_sci")):
-            raise ApiError("名前を入れてください")
+            raise ApiError(T("名前を入れてください", "Enter a name"))
         row = p.species.add(b, await io(S.taxa))
         return jr(dict(added=row, **p.species.to_dict()))
 
@@ -944,7 +944,7 @@ def make_app(session: Session) -> web.Application:
         from .species import read_import
         path = norm(str(b.get("path") or "").strip())
         if not os.path.isfile(path):
-            raise ApiError(f"ファイルがありません: {path}")
+            raise ApiError(T(f"ファイルがありません: {path}", f"The file does not exist: {path}"))
         try:
             return read_import(path)
         except ValueError as e:
@@ -1033,7 +1033,7 @@ def make_app(session: Session) -> web.Application:
             return jr(dict(res, existed=0, **p.species.to_dict()))
         tx = await io(S.taxa)
         if tx is None:
-            raise ApiError("SpeciesNet の種の一覧をまだ読めません（モデルを取ってきてから使えます）")
+            raise ApiError(T("SpeciesNet の種の一覧をまだ読めません（モデルを取ってきてから使えます）", "The species list of SpeciesNet cannot be read yet (it becomes available after the model is downloaded)"))
         want = {str(v).strip().lower() for v in (b.get("values") or []) if str(v).strip()}
         rows = [dict(name_en=_title(x["common"]) or x["sci"], name_sci=x["sci"], rank=taxa_mod.RANKS_JA.get(x["rank"], "種"), speciesnet=x["value"])
                 for x in tx.candidates("") if x["value"] in want]
@@ -1045,7 +1045,7 @@ def make_app(session: Session) -> web.Application:
         S.need()
         env = detect.env_status(S.settings, S.models_dir())
         if not (env.get("fake") or env.get("speciesnet")):
-            raise ApiError("speciesnet が入っていません。インストールの手順で環境を作り直してください")
+            raise ApiError(T("speciesnet が入っていません。インストールの手順で環境を作り直してください", "speciesnet is not installed. Create the environment again by following the installation steps"))
         S.ml.submit(SpeciesModelJob())
         return jr(S.jobs_status())
 
@@ -1111,9 +1111,9 @@ def make_app(session: Session) -> web.Application:
         p = S.need()
         b = await _body(request)
         if p.is_cross:
-            raise ApiError("横断プロジェクトでは保存用の変換はできません（参照先の動画を書き換えてしまうため。調査回のプロジェクトで行ってください）")
+            raise ApiError(T("横断プロジェクトでは保存用の変換はできません（参照先の動画を書き換えてしまうため。調査回のプロジェクトで行ってください）", "Archive conversion is not available in a cross project (it would rewrite the videos of the sources; do it in the season project)"))
         if S.ar.status()["current"]:
-            raise ApiError("保存用の変換はもう動いています")
+            raise ApiError(T("保存用の変換はもう動いています", "Archive conversion is already running"))
         opts = dict(codec=b.get("codec") or p.setting("archive_codec"), crf=int(b.get("crf") or p.setting("archive_crf")),
                     original=b.get("original") or p.setting("archive_original"), move_to=b.get("move_to") or p.setting("archive_move_to"))
         p.update_settings(dict(archive_codec=opts["codec"], archive_crf=opts["crf"], archive_original=opts["original"], archive_move_to=opts["move_to"]))
@@ -1136,11 +1136,11 @@ def make_app(session: Session) -> web.Application:
         p = S.need()
         b = await _body(request)
         if S.ml.status()["current"]:
-            raise ApiError("検出はもう動いています")
+            raise ApiError(T("検出はもう動いています", "Detection is already running"))
         env = detect.env_status(S.settings, S.models_dir())
         only_detect = bool(b.get("keep_classifier")) and b.get("classifier") == "none"      # 「検出のみ」（Lite ではいつも）: SpeciesNet は要らない
         if not (env["ok"] or (only_detect and env["torch"] and env["megadetector"])):
-            raise ApiError("torch / megadetector / speciesnet が入っていません（インストール.bat で環境を作り直してください）")
+            raise ApiError(T("torch / megadetector / speciesnet が入っていません（インストール.bat で環境を作り直してください）", "torch / megadetector / speciesnet are not installed (create the environment again by following the installation steps)"))
         ps = {}
         if b.get("species_pick") in ("confidence", "count"):
             ps["species_pick"] = str(b["species_pick"])
@@ -1289,26 +1289,26 @@ def make_app(session: Session) -> web.Application:
         p = S.need()
         b = await _body(request)
         if S.ml.status()["current"]:
-            raise ApiError("検出か学習がもう動いています")
+            raise ApiError(T("検出か学習がもう動いています", "Detection or training is already running"))
         sources = []
         for x in (b.get("sources") or [])[:20]:
             info = await io(train.source_info, p, str(x))
             if not info.get("ok"):
-                raise ApiError(info.get("error") or f"プロジェクトを開けません: {x}")
+                raise ApiError(info.get("error") or T(f"プロジェクトを開けません: {x}", f"Cannot open the project: {x}"))
             if info.get("same"):
                 continue
             if info.get("mismatch"):
-                raise ApiError(f"{info['name']} は別の SpeciesNet（{info.get('speciesnet_model')}）の設定なので一緒に学習できません")
+                raise ApiError(T(f"{info['name']} は別の SpeciesNet（{info.get('speciesnet_model')}）の設定なので一緒に学習できません", f"{info['name']} is set to a different SpeciesNet ({info.get('speciesnet_model')}), so they cannot be trained together"))
             sources.append(str(x))
         kind = "B" if b.get("kind") == "B" else "A"
         env = detect.env_status(S.settings, S.models_dir())
         if kind == "B" and not env["ok"]:
-            raise ApiError("torch / speciesnet が入っていません（方式 B には要ります）")
+            raise ApiError(T("torch / speciesnet が入っていません（方式 B には要ります）", "torch / speciesnet are not installed (method B needs them)"))
         if kind == "B" and env.get("fake") and os.environ.get("TRAPNOTE_FAKE_ML") != "torch":
-            raise ApiError("偽のモデルでは方式 B は使えません")
+            raise ApiError(T("偽のモデルでは方式 B は使えません", "Method B cannot be used with the stand-in models"))
         name = train.safe_model_name(b.get("name") or f"{kind}_{time.strftime('%Y%m%d_%H%M')}")
         if os.path.isdir(os.path.join(train.models_root(p), name)) and not b.get("overwrite"):
-            raise ApiError(f"同じ名前のモデルがあります: {name}")
+            raise ApiError(T(f"同じ名前のモデルがあります: {name}", f"A model with the same name exists: {name}"))
         ps = {}
         for k in ("train_min_conf", "train_weight_hard", "train_holdout_frac", "train_base_mix", "train_lr_b", "train_unfreeze"):
             if b.get(k) not in (None, ""):
@@ -1335,10 +1335,10 @@ def make_app(session: Session) -> web.Application:
         if kind == "B" and b.get("init_from"):
             init = train.safe_model_name(str(b["init_from"]))
             if init == name:
-                raise ApiError("出発点のモデルと同じ名前は付けられません")
+                raise ApiError(T("出発点のモデルと同じ名前は付けられません", "The model cannot have the same name as its starting model"))
             info = train.model_info(p, init)          # なければ FileNotFoundError → 404 相当
             if info.get("kind") != "B":
-                raise ApiError(f"出発点にできるのは方式 B のモデルだけです: {init}")
+                raise ApiError(T(f"出発点にできるのは方式 B のモデルだけです: {init}", f"Only a method B model can be the starting model: {init}"))
             opts["init_from"] = init
         S.ml.submit(TrainJob(opts, name))
         return jr(dict(name=name, **S.jobs_status()))
@@ -1367,11 +1367,11 @@ def make_app(session: Session) -> web.Application:
         b = await _body(request)
         want = str(b.get("classifier") or "speciesnet")
         if want.startswith("local:") and train.model_folder(p, want[6:]) is None:
-            raise ApiError(f"モデルがありません: {want}")
+            raise ApiError(T(f"モデルがありません: {want}", f"The model does not exist: {want}"))
         p.update_settings(dict(classifier=want))
         if b.get("reclassify"):
             if S.ml.status()["current"]:
-                raise ApiError("検出か学習がもう動いています")
+                raise ApiError(T("検出か学習がもう動いています", "Detection or training is already running"))
             if b.get("device") in ("auto", "cuda", "mps", "cpu") and b["device"] != S.settings.get("device"):
                 S.settings.update(dict(device=b["device"]))
                 if S._hub is not None and S._hub.device is not None:
@@ -1389,7 +1389,7 @@ def make_app(session: Session) -> web.Application:
         name = train.safe_model_name(request.query.get("name") or "")
         d = train.model_folder(p, name)
         if d is None:
-            raise ApiError("モデルがありません", 404)
+            raise ApiError(T("モデルがありません", "The model does not exist"), 404)
         with open(os.path.join(d, "model.json"), encoding="utf-8") as fh:
             return jr(json.load(fh))
 
@@ -1431,7 +1431,7 @@ def make_app(session: Session) -> web.Application:
         p = S.need()
         hub = S._hub
         if hub is None or not hub.labels:
-            raise ApiError("SpeciesNet をまだ読み込んでいません（自動判定を一度動かしてください）")
+            raise ApiError(T("SpeciesNet をまだ読み込んでいません（自動判定を一度動かしてください）", "SpeciesNet is not loaded yet (run Auto ID once)"))
         codes = detect.build_label_map(hub.labels, p.species.rows)
         out: dict[str, list[str]] = {}
         for lab, c in zip(hub.labels, codes):
@@ -1462,7 +1462,7 @@ def make_app(session: Session) -> web.Application:
         iid, k = int(request.match_info["id"]), int(request.match_info["k"])
         path = await io(train.ensure_item_crop, p, iid, k)
         if not path:
-            raise ApiError("枠の画像を作れません", 404)
+            raise ApiError(T("枠の画像を作れません", "Could not make the image of the box"), 404)
         return web.FileResponse(path, headers={"Cache-Control": "private, max-age=86400"})
 
     async def item_crops_exclude(request):
@@ -1521,7 +1521,7 @@ def make_app(session: Session) -> web.Application:
         b = await _body(request)
         path = norm(str(b.get("path") or "").strip())
         if not os.path.isfile(path):
-            raise ApiError(f"ファイルがありません: {path}")
+            raise ApiError(T(f"ファイルがありません: {path}", f"The file does not exist: {path}"))
         try:
             return jr(await io(camtrapdp.import_stations, p, path))
         except ValueError as e:
@@ -1564,7 +1564,7 @@ def make_app(session: Session) -> web.Application:
         b = await _body(request)
         path = norm(b.get("path", ""))
         if not os.path.isfile(path):
-            raise ApiError(f"CSV がありません: {path}")
+            raise ApiError(T(f"CSV がありません: {path}", f"The CSV does not exist: {path}"))
         return jr(await io(export_mod.csv_preview, path))
 
     async def import_values(request):
@@ -1595,7 +1595,7 @@ def make_app(session: Session) -> web.Application:
     def need_cross():
         p = S.need()
         if not p.is_cross:
-            raise ApiError("横断プロジェクトではありません")
+            raise ApiError(T("横断プロジェクトではありません", "This is not a cross project"))
         return p
 
     def labels_job_queued(name: str) -> bool:
@@ -1634,8 +1634,8 @@ def make_app(session: Session) -> web.Application:
                    batches=await io(cross.batches_info, p), eval_batches=cross.eval_batches(p), models=await io(train.list_models, p), classifier=p.setting("classifier"))
         total = time.time() - t0
         if total > 2:                                       # 遅いときは内訳を残す（NAS の応答が遅いときの切り分け用）
-            log.info("横断の窓の読み込みに %.1f 秒（参照先 %.1f / カタログの状態 %.1f / その他 %.1f）: %s", total, t_src, t_cst, time.time() - t2,
-                     "; ".join(f"{x['name']}: {x.get('_elapsed', '?')} 秒" for x in sources))
+            log.info(T("横断の窓の読み込みに %.1f 秒（参照先 %.1f / カタログの状態 %.1f / その他 %.1f）: %s", "Loading the cross window took %.1f s (sources %.1f / catalog status %.1f / other %.1f): %s"), total, t_src, t_cst, time.time() - t2,
+                     "; ".join(T(f"{x['name']}: {x.get('_elapsed', '?')} 秒", f"{x['name']}: {x.get('_elapsed', '?')} s") for x in sources))
         return jr(out)
 
     async def cross_report(request):
@@ -1674,7 +1674,7 @@ def make_app(session: Session) -> web.Application:
         name = str(b.get("name") or "")
         src = cross.source_by_name(p, name)
         if src is None:
-            raise ApiError(f"参照先がありません: {name}")
+            raise ApiError(T(f"参照先がありません: {name}", f"The source does not exist: {name}"))
         src.pop("labels_paused", None)
         p.save()
         submit_labels(p, name)
@@ -1745,7 +1745,7 @@ def make_app(session: Session) -> web.Application:
             entries = [dict(path=norm(str(e.get("path")).strip()), batch=str(e.get("batch") or "").strip(), unit=str(e.get("unit") or ""), eval=(None if e.get("eval") is None else bool(e.get("eval"))))
                        for e in raw if isinstance(e, dict) and str(e.get("path") or "").strip()]
             if not entries:
-                raise ApiError("プロジェクトのフォルダを指定してください")
+                raise ApiError(T("プロジェクトのフォルダを指定してください", "Choose the project folder"))
             spec.update(projects=entries, path=entries[0]["path"], unit=entries[0]["unit"], eval=entries[0]["eval"])
         yielded = S.bg.yield_current(("meta", "scan"))      # メタデータの取得や動画の確認の後ろで待たない（取得は列の最後でやり直す。確認は「更新」で）
         S.bg.submit(CrossImportJob(spec, str(b.get("batch") or "").strip()), front=True)
@@ -1760,7 +1760,7 @@ def make_app(session: Session) -> web.Application:
         spec = dict(batch=(str(b["batch"]) if b.get("batch") is not None else None), filters=_filters(b.get("filters") or {}) if b.get("filters") else None, all=bool(b.get("all")),
                     drop_log=bool(b.get("drop_log")))                      # drop_log: その組の取り込みの記録も消す（「組を消す」）
         if spec["batch"] is None and spec["filters"] is None and not spec["all"]:
-            raise ApiError("外す対象（組・絞り込み・全部）を指定してください")
+            raise ApiError(T("外す対象（組・絞り込み・全部）を指定してください", "Specify what to remove (a batch, a filter or everything)"))
         yielded = S.bg.yield_current(("meta", "scan"))
         S.bg.submit(CrossRemoveJob(spec), front=True)
         if yielded == "meta":
@@ -1782,13 +1782,13 @@ def make_app(session: Session) -> web.Application:
         b = await _body(request)
         out = norm(str(b.get("out_dir") or "").strip())
         if not out:
-            raise ApiError("書き出し先のフォルダを指定してください")
+            raise ApiError(T("書き出し先のフォルダを指定してください", "Choose a folder to export to"))
         if key(out) == key(str(APP_DIR)):
-            raise ApiError("そこには書き出せません（アプリのフォルダ）。別のフォルダを指定してください")
+            raise ApiError(T("そこには書き出せません（アプリのフォルダ）。別のフォルダを指定してください", "Cannot export there (the application folder). Choose another folder"))
         f, params = b.get("filters") or {}, b.get("params") or {}
         smp = await io(cross.catalog_sample, p, f, params, b.get("exclude_imported", False) is True)
         if not smp["ids"]:
-            raise ApiError("選ばれる動画がありません（母集団が空です）")
+            raise ApiError(T("選ばれる動画がありません（母集団が空です）", "No videos would be selected (the population is empty)"))
         rows = await io(cross.catalog_files, p, smp["ids"])
         conv = b.get("convert")
         if conv is None:
@@ -1826,7 +1826,7 @@ def make_app(session: Session) -> web.Application:
         b = await _body(request)
         path = str(b.get("path") or "").strip()
         if not path:
-            raise ApiError("横断プロジェクトのフォルダを指定してください")
+            raise ApiError(T("横断プロジェクトのフォルダを指定してください", "Choose the folder of the cross project"))
         try:
             prep = await io(cross.prepare_catalog_import, p, path)          # 参照先・対応表・種リストはその場で（開いているプロジェクトに）
         except (ValueError, FileNotFoundError) as e:
@@ -1880,7 +1880,7 @@ def make_app(session: Session) -> web.Application:
         b = await _body(request)
         out = norm(b.get("out_dir") or "")
         if not out:
-            raise ApiError("写す先のフォルダを指定してください")
+            raise ApiError(T("写す先のフォルダを指定してください", "Choose a folder to copy to"))
         S.bg.submit(CrossCopyJob(out, _filters(b.get("filters") or {})), front=True)
         return jr(S.jobs_status())
 
@@ -1898,7 +1898,7 @@ def make_app(session: Session) -> web.Application:
         b = await _body(request)
         path = norm(b.get("path", ""))
         if not os.path.isfile(path):
-            raise ApiError(f"ファイルがありません: {path}")
+            raise ApiError(T(f"ファイルがありません: {path}", f"The file does not exist: {path}"))
         return jr(await io(timelapse.preview, p, path))
 
     async def timelapse_import(request):
@@ -1906,7 +1906,7 @@ def make_app(session: Session) -> web.Application:
         b = await _body(request)
         path = norm(b.get("path", ""))
         if not os.path.isfile(path):
-            raise ApiError(f"ファイルがありません: {path}")
+            raise ApiError(T(f"ファイルがありません: {path}", f"The file does not exist: {path}"))
         res = {}
         if b.get("template", True):
             tpl = await io(timelapse.read_template, path)
@@ -1933,7 +1933,7 @@ def make_app(session: Session) -> web.Application:
         b = await _body(request)
         path = norm(b.get("path", ""))
         if not os.path.isfile(path):
-            raise ApiError(f"ファイルがありません: {path}")
+            raise ApiError(T(f"ファイルがありません: {path}", f"The file does not exist: {path}"))
         return jr(await io(merge_mod.import_judgements, p, path, user()))
 
     async def merge_conflicts(request):
@@ -1979,8 +1979,8 @@ def make_app(session: Session) -> web.Application:
         try:
             subprocess.Popen(args, cwd=str(APP_DIR), close_fds=True, creationflags=flags, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except Exception as e:
-            raise ApiError(f"起動し直せません: {e}")
-        log.info("起動し直しの要求: %s", " ".join(args))
+            raise ApiError(T(f"起動し直せません: {e}", f"Cannot restart: {e}"))
+        log.info(T("起動し直しの要求: %s", "Restart requested: %s"), " ".join(args))
         return jr(dict(ok=True, build=BUILD))
 
     r = app.router

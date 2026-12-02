@@ -113,7 +113,7 @@ function crPurposeCards(cur) {
 // 対応表（か種リスト）だけが変わったときは、作り直さずに表記から種を当て直すだけ（数秒）。参照先が変わったときは作り直し
 function crOnlyLabels(cs) { return !!(cs.built && cs.stale && (cs.reasons || []).every(r => r === 'labels')); }
 function crStaleWord(cs) { return crOnlyLabels(cs) ? t('cr_remap_needed') : t('cr_rebuild_needed'); }
-function crStaleText(cs) { return `${crStaleWord(cs)}（${(cs.reasons || []).map(r => t('cr_stale_' + r)).join('・')}）`; }
+function crStaleText(cs) { return crStaleWord(cs) + paren((cs.reasons || []).map(r => t('cr_stale_' + r)).join(LANG === 'ja' ? '・' : ', ')); }
 function crBuildLabel(cs) { return crOnlyLabels(cs) ? t('cr_remap') : (cs.built ? t('cross_build_again') : t('cross_build')); }
 
 function crCatalogLine(info) {
@@ -146,7 +146,7 @@ function crossRenderTab(m) {
 function crossAddMsg(r) {
   // 登録の結果: 調査回のフォルダを 1 つだけ登録したときは「親フォルダ（この調査回だけ）」と出す
   if (r.season) {
-    if (r.covered) return `${t('cross_covered')}: ${r.name}（${r.season}）`;
+    if (r.covered) return `${t('cross_covered')}: ${r.name}${paren(r.season)}`;
     return `${r.added ? t('cross_added') : t('cross_already')}: ${r.name} · ${t('cross_only_season')} ${(r.seasons || [r.season]).join(', ')}`;
   }
   return `${r.added === false ? t('cross_already') : t('cross_added')}: ${r.name}${r.ignored_cross ? ` · ${t('cross_ignored_cross')}: ${r.ignored_cross}` : ''}${r.widened ? ` · ${t('cross_widened')}` : ''}`;

@@ -10,6 +10,7 @@ import threading
 from pathlib import Path
 
 from . import lang
+from .lang import T
 
 APP_DIR = Path(__file__).resolve().parent.parent          # .../TrapNote
 DATA_DIR = Path(os.environ.get("TRAPNOTE_DATA_DIR") or (APP_DIR / "data"))   # --data-dir で別の場所にできる（試験用）
@@ -103,7 +104,7 @@ def read_json(path: Path | str, default):
     except FileNotFoundError:
         return default
     except Exception as e:  # 壊れていても起動は止めない
-        log.warning("%s を読めません: %s", path, e)
+        log.warning(T("%s を読めません: %s", "Cannot read %s: %s"), path, e)
         return default
 
 
