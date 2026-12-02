@@ -10,7 +10,7 @@ _os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 
 APP_NAME = "TrapNote"
 APP_ID = "trapnote"
-VERSION = "0.4.1"
+VERSION = "0.4.2"
 SCHEMA_VERSION = 13         # data.sqlite の版。上げたときは db.migrate() に移行を書く
 
 
