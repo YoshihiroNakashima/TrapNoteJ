@@ -539,7 +539,7 @@ function applyInfo(info) {      // 読んだものを W に入れる（入力と
   const snap = info.snap;
   W.infoAt = Date.now();
   if (!W.build) W.build = snap.build;
-  LANG = (snap.settings && snap.settings.language) || 'ja';
+  LANG = (snap.settings && snap.settings.language) || LANG;
   W.edition = snap.edition || 'research';      // public / lite / research（サーバーが返さなければ research）
   W.project = snap.project && snap.project.root ? snap.project : null;
   W.facets = snap.facets || {};

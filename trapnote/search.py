@@ -467,7 +467,8 @@ def register(app, S, io) -> None:
     from .server import FILTER_KEYS, ApiError, _body, _filters, jr
 
     async def page(request):
-        html = (STATIC_DIR / "search.html").read_text(encoding="utf-8").replace("__V__", f"{VERSION}.{BUILD}")
+        from .server import page_html
+        html = page_html("search.html", S.settings.get("language"))
         return web.Response(text=html, content_type="text/html", charset="utf-8", headers={"Cache-Control": "no-store"})
 
     async def count(request):

@@ -1,14 +1,15 @@
 <!doctype html>
-<html lang="ja">
+<html lang="__LANG__">
 <head>
 <meta charset="utf-8">
-<title>TrapNote — 高度な検索</title>
+<title>TrapNote</title>
+<script>window.TN_LANG = "__LANG__";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" sizes="32x32" href="/static/icon-32.png?v=__V__">
 <link rel="icon" type="image/png" sizes="256x256" href="/static/icon-256.png?v=__V__">
 <link rel="stylesheet" href="/static/search.css?v=__V__">
 </head>
-<body>
+<body style="visibility:hidden"><!-- 下の文字は日本語の下書き。言語を当てるまで見せない -->
 <header id="swTop">
   <div class="sw-head">
     <div class="sw-title"><b data-t="adv_title">高度な検索</b><span id="swProject" class="info"></span></div>
@@ -33,6 +34,7 @@
 <div id="toast" class="hidden"></div>
 <script src="/static/i18n.js?v=__V__"></script>
 <script src="/static/i18n_search.js?v=__V__"></script>
+<script>try { applyLang(); document.title = `TrapNote — ${t('adv_title')}`; } catch (e) { console.error(e); } document.body.style.visibility = '';</script>
 <script src="/static/search_shared.js?v=__V__"></script>
 <script src="/static/search.js?v=__V__"></script>
 </body>

@@ -15,6 +15,8 @@ from aiohttp import web
 
 from . import APP_ID, APP_NAME, BUILD, BUILD_TIME, VERSION, camtrapdp, cross, detect, dialogs, export as export_mod, judge, media, merge as merge_mod, repro, scan as scan_mod, spot, station, taxa as taxa_mod, timelapse, train, yolo
 from .config import APP_DIR, DATA_DIR, STATIC_DIR, Settings, State, edition
+from . import lang
+from .lang import T
 from .jobs import ArchiveJob, CatalogBuildJob, CatalogImportJob, CrossCopyJob, CrossImportJob, CrossRemoveJob, CrossSyncJob, DetectJob, FilesOutJob, LabelsJob, Lane, MetaJob, ReclassifyJob, ScanJob, SpeciesModelJob, SubsetExportJob, TrainJob, TranscodeJob, YoloExportJob, YoloImportJob
 from .paths import is_foreground_path, key, norm, note_foreground_read
 from .pattern import names_in, preview as pattern_preview
@@ -425,6 +427,14 @@ def _filters(src) -> dict:
     return f
 
 
+def page_html(name: str, language: str | None) -> str:
+    """画面のページ（static/index.html、search.html）。版の番号と、いまの言語、版（公開版 / Lite / 研究用）を埋めて返す。
+    言語を埋めておくのは、ページを読み込んだ瞬間から、その言語で出すため（設定が届くまで、下書きの文字が見えないように）"""
+    lang_ = language if language in ("ja", "en") else lang.language()
+    html = (STATIC_DIR / name).read_text(encoding="utf-8")
+    return html.replace("__V__", f"{VERSION}.{BUILD}").replace("__LANG__", lang_).replace("__EDITION__", edition())
+
+
 def make_app(session: Session) -> web.Application:
     app = web.Application(middlewares=[errors_mw], client_max_size=64 * 1024 * 1024)
     app["session"] = session
@@ -438,7 +448,7 @@ def make_app(session: Session) -> web.Application:
         return S.settings.get("user_name") or ""
 
     async def index(request):
-        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8").replace("__V__", f"{VERSION}.{BUILD}")
+        html = page_html("index.html", S.settings.get("language"))
         return web.Response(text=html, content_type="text/html", charset="utf-8", headers={"Cache-Control": "no-store"})
 
     async def ping(request):
@@ -1953,7 +1963,7 @@ def make_app(session: Session) -> web.Application:
         return jr(dict(ok=True))
 
     async def quit_(request):
-        log.info("終了の要求")
+        log.info(T("終了の要求", "Quit requested"))
         asyncio.get_running_loop().call_later(0.2, request.app["shutdown"].set)
         return jr(dict(ok=True))
 
@@ -2132,11 +2142,11 @@ async def serve(session: Session, host: str, port: int, on_ready=None) -> None:
     await runner.setup()
     site = web.TCPSite(runner, host, port)
     await site.start()
-    log.info("サーバー: http://%s:%d/", host, port)
+    log.info(T("サーバー: http://%s:%d/", "TrapNote is running at http://%s:%d/"), host, port)
     if on_ready:
         on_ready(port)
     await app["shutdown"].wait()
     await asyncio.sleep(0.3)
     session.close()
     await runner.cleanup()
-    log.info("終了しました")
+    log.info(T("終了しました", "TrapNote has quit"))

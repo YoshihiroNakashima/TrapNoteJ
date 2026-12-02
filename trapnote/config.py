@@ -5,8 +5,11 @@ from __future__ import annotations
 import json
 import logging
 import os
+import sys
 import threading
 from pathlib import Path
+
+from . import lang
 
 APP_DIR = Path(__file__).resolve().parent.parent          # .../TrapNote
 DATA_DIR = Path(os.environ.get("TRAPNOTE_DATA_DIR") or (APP_DIR / "data"))   # --data-dir で別の場所にできる（試験用）
@@ -26,7 +29,7 @@ def edition() -> str:
     return e if e in EDITIONS else "public"
 
 DEFAULTS = {
-    "language": "ja",               # 画面の言語（ja / en）
+    "language": "",                 # 画面の言語（ja / en）。空 = まだ選んでいない → PC の表示の言語から決める（system_language）
     "user_name": "",                # 確認者として記録する名前
     "port": 8765,
     "ffmpeg_path": "",              # 空なら自動で探す（PATH、resources/ffmpeg、imageio_ffmpeg）
@@ -56,6 +59,41 @@ DEFAULTS = {
 
 log = logging.getLogger(__name__)
 _lock = threading.Lock()
+
+LANG_ENV = "TRAPNOTE_LANG"          # はじめの言語を決め打ちにする環境変数（ja / en）。試験と、表示の言語を見分けられない環境のため
+
+
+def _windows_ui_langid() -> int:
+    """Windows の表示の言語（LANGID）。インストーラ（CultureInfo.CurrentUICulture）と同じものを見る"""
+    import ctypes
+    return int(ctypes.windll.kernel32.GetUserDefaultUILanguage())
+
+
+def system_language() -> str:
+    """まだ言語を選んでいないときの画面の言語: PC の表示の言語が日本語なら ja、それ以外は en。見分けられないときも en
+    （日本語を読めない人に、日本語の画面を出さないため。確認事項 171 回目）。
+    Windows は表示の言語、macOS と Linux は LC_ALL / LC_MESSAGES / LANG（Mac 用の台本と同じ見方）。
+    環境変数 TRAPNOTE_LANG（ja / en）があれば、それを使う"""
+    v = (os.environ.get(LANG_ENV) or "").strip().lower()
+    if v in ("ja", "en"):
+        return v
+    try:
+        if sys.platform.startswith("win"):
+            return "ja" if (_windows_ui_langid() & 0x3FF) == 0x11 else "en"      # 0x11 = LANG_JAPANESE
+        for k in ("LC_ALL", "LC_MESSAGES", "LANG"):
+            v = (os.environ.get(k) or "").strip().lower()
+            if v:
+                return "ja" if v.startswith("ja") else "en"
+    except Exception:
+        pass
+    return "en"
+
+
+def startup_language() -> str:
+    """起動のときの言語: 設定に保存してあれば、それ。なければ system_language()。Settings を作る前（起動の記録）に使う"""
+    raw = read_json(SETTINGS_FILE, {})
+    v = raw.get("language") if isinstance(raw, dict) else None
+    return v if v in ("ja", "en") else system_language()
 
 
 def read_json(path: Path | str, default):
@@ -105,7 +143,8 @@ class Settings:
     def _validate(self) -> None:
         d = self.data
         if d.get("language") not in ("ja", "en"):
-            d["language"] = "ja"
+            d["language"] = system_language()
+        lang.set_language(d["language"])            # サーバーが出す文（lang.T）も、同じ言語にする
         d["user_name"] = str(d.get("user_name") or "").strip()
         try:
             d["port"] = int(d["port"])

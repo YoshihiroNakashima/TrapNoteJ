@@ -116,7 +116,8 @@ def stop_instance(port: int, wait_sec: float = 15.0) -> bool:
                                      headers={"Content-Type": "application/json"}, method="POST")
         urllib.request.urlopen(req, timeout=3).read()
     except Exception as e:
-        log.warning("古いサーバーに終了を頼めません: %s", e)
+        from trapnote.lang import T
+        log.warning(T("古いサーバーに終了を頼めません: %s", "Could not ask the running TrapNote to quit: %s"), e)
         return False
     t0 = time.time()
     while time.time() - t0 < wait_sec:
@@ -130,7 +131,8 @@ def find_port(start: int) -> int:
     for p in range(start, start + 50):
         if port_free(p):
             return p
-    raise SystemExit("空いているポートがありません")
+    from trapnote.lang import T
+    raise SystemExit(T("空いているポートがありません", "No free port was found"))
 
 
 def open_browser(url: str) -> str:
@@ -143,7 +145,8 @@ def open_browser(url: str) -> str:
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 return os.path.basename(exe)
             except Exception as e:
-                log.warning("%s を起動できません: %s", exe, e)
+                from trapnote.lang import T
+                log.warning(T("%s を起動できません: %s", "Could not start %s: %s"), exe, e)
     webbrowser.open(url)
     return "default"
 
@@ -183,23 +186,32 @@ def make_shortcut(ed: str = "public") -> int:
 
 
 def main() -> int:
+    from trapnote import lang
+    from trapnote.lang import T
+    pre = argparse.ArgumentParser(add_help=False)      # 設定の置き場所は、言語を決める前（trapnote.config を読み込む前）に要る
+    pre.add_argument("--data-dir")
+    d0 = pre.parse_known_args()[0].data_dir
+    if d0:
+        os.environ["TRAPNOTE_DATA_DIR"] = os.path.abspath(d0)
+    from trapnote.config import edition, startup_language
+    lang.set_language(startup_language())             # ここから下の文（--help と起動の記録）は、画面の言語に合わせる
     ap = argparse.ArgumentParser(description=APP_NAME)
-    ap.add_argument("--port", type=int, help="待ち受けポート（既定は設定の 8765）")
-    ap.add_argument("--no-browser", action="store_true", help="ブラウザを開かない")
-    ap.add_argument("--make-shortcut", action="store_true", help="デスクトップに起動用のショートカットを作る")
-    ap.add_argument("--data-dir", help="設定・状態・ログを置くフォルダ（既定は TrapNote/data）")
-    ap.add_argument("--project", help="起動時に開くプロジェクト（メディアのルートか TrapNote フォルダ）")
+    ap.add_argument("--port", type=int, help=T("待ち受けポート（既定は設定の 8765）", "port to listen on (default: 8765, from the settings)"))
+    ap.add_argument("--no-browser", action="store_true", help=T("ブラウザを開かない", "do not open the browser window (the URL is printed)"))
+    ap.add_argument("--make-shortcut", action="store_true", help=T("デスクトップに起動用のショートカットを作る", "create a desktop shortcut (Windows)"))
+    ap.add_argument("--data-dir", help=T("設定・状態・ログを置くフォルダ（既定は TrapNote/data）", "folder for settings, state and logs (default: TrapNote/data)"))
+    ap.add_argument("--project", help=T("起動時に開くプロジェクト（メディアのルートか TrapNote フォルダ）", "project to open at start (the media root or its TrapNote folder)"))
     ap.add_argument("--edition", choices=["public", "lite", "research"],
-                    help="版: public（公開版。既定）/ lite（検出と目視の確認まで）/ research（研究用。全部の機能を出す）")
+                    help=T("版: public（公開版。既定）/ lite（検出と目視の確認まで）/ research（研究用。全部の機能を出す）",
+                           "edition: public (default) / lite (detection and manual verification only) / research (all functions)"))
     a = ap.parse_args()
     if a.data_dir:
         os.environ["TRAPNOTE_DATA_DIR"] = os.path.abspath(a.data_dir)
     if a.edition:
         os.environ["TRAPNOTE_EDITION"] = a.edition
-    from trapnote.config import edition
     ed = edition()
     setup_logging()
-    log.info("%s %s（%s 更新）を起動（%s。版: %s）", APP_NAME, VERSION, BUILD_TIME, sys.executable, ed)
+    log.info(T("%s %s（%s 更新）を起動（%s。版: %s）", "Starting %s %s (program updated %s; %s; edition: %s)"), APP_NAME, VERSION, BUILD_TIME, sys.executable, ed)
     if a.make_shortcut:
         return make_shortcut(ed)
 
@@ -209,24 +221,27 @@ def main() -> int:
         # 窓のないプロセス（pythonw.exe）は、Windows 11 が裏の仕事と見て E コアだけに回す（CPU での検出が何倍も遅くなる）ので、その扱いから外す（確認事項 151 回目）
         from trapnote.paths import no_power_throttling
         if no_power_throttling():
-            log.info("Windows の電力の絞り込み（裏の仕事を E コアに回す扱い）から、このプロセスを外しました")
+            log.info(T("Windows の電力の絞り込み（裏の仕事を E コアに回す扱い）から、このプロセスを外しました",
+                       "This process is exempted from Windows power throttling (which would move background work to the efficiency cores)"))
     port = a.port or int(session.settings["port"])
     if not port_free(port):
         info = running_info(port)
         if info and info["ver"] == f"{VERSION}+{BUILD}" and info["edition"] == ed:
-            log.info("起動済みのサーバーがあるので、画面だけ開きます")
+            log.info(T("起動済みのサーバーがあるので、画面だけ開きます", "TrapNote is already running; opening its window"))
             if not a.no_browser:
                 open_browser(f"http://127.0.0.1:{port}/")
             return 0
         if info is not None:
             # プログラムの日時か版が違うサーバーが動いている。処理が走っていれば止めない（止めると、その処理が途中で終わる）。画面だけ開いて知らせる
             if info["busy"]:
-                log.warning("起動済みのサーバー（%s。版: %s）で処理が走っているので、止めません（%s）。画面だけ開きます",
+                log.warning(T("起動済みのサーバー（%s。版: %s）で処理が走っているので、止めません（%s）。画面だけ開きます",
+                              "A running TrapNote (%s; edition: %s) is busy, so it is not stopped (%s). Opening its window"),
                             info["ver"], info["edition"] or "?", ", ".join(info["busy"]))
                 if not a.no_browser:
                     open_browser(f"http://127.0.0.1:{port}/?wanted={ed}")
                 return 0
-            log.info("起動済みのサーバー（%s。版: %s）を止めて、%s+%s（版: %s）で起動し直します", info["ver"], info["edition"] or "?", VERSION, BUILD, ed)
+            log.info(T("起動済みのサーバー（%s。版: %s）を止めて、%s+%s（版: %s）で起動し直します", "Stopping the running TrapNote (%s; edition: %s) and starting %s+%s (edition: %s)"),
+                     info["ver"], info["edition"] or "?", VERSION, BUILD, ed)
             if not stop_instance(port):
                 port = find_port(port + 1)
         else:
@@ -238,15 +253,15 @@ def main() -> int:
         if p and os.path.isdir(p):
             try:
                 session.open_project(p)
-                log.info("前回のプロジェクトを開きました: %s", p)
+                log.info(T("前回のプロジェクトを開きました: %s", "Opened the last project: %s"), p)
             except Exception as e:
-                log.warning("前回のプロジェクトを開けません: %s", e)
+                log.warning(T("前回のプロジェクトを開けません: %s", "Could not open the last project: %s"), e)
 
     session.io.submit(restore)
 
     def on_ready(p):
         if not a.no_browser:
-            log.info("画面を開きます: %s（%s）", url, open_browser(url))
+            log.info(T("画面を開きます: %s（%s）", "Opening the TrapNote window: %s (%s). Keep this terminal open while TrapNote is running"), url, open_browser(url))
         else:
             print(url, flush=True)
 

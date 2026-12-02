@@ -473,7 +473,7 @@ const I18N = {
     cr_sync_intro: 'Write the judgements verified in this cross project back to the original season projects (sources), or pull judgements changed in the sources. A batch can also be copied, with its judgements, to another folder.', cr_log_help: 'What was imported with which conditions (randomly chosen stations / seasons are kept; for the methods section). × deletes one entry; videos and batches are unaffected',
   },
 };
-let LANG = 'ja';
+let LANG = (typeof window !== 'undefined' && (window.TN_LANG === 'ja' || window.TN_LANG === 'en')) ? window.TN_LANG : 'en';      // サーバーがページに埋めた言語（index.html の TN_LANG）。なければ英語
 function t(key) { const d = I18N[LANG] || I18N.ja; return d[key] !== undefined ? d[key] : (I18N.ja[key] !== undefined ? I18N.ja[key] : key); }
 function applyLang() {
   document.documentElement.lang = LANG;

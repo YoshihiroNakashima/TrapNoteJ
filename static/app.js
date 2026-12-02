@@ -92,7 +92,7 @@ function setSnapshot(snap) {
   if (snap.species) S.species = snap.species;
   if (snap.fields) S.fields = snap.fields;
   rebuildSpMap();
-  LANG = S.settings.language || 'ja';
+  LANG = S.settings.language || LANG;
   applyLang();
   if (typeof syncPlayerControls === 'function') syncPlayerControls();      // 再生バーの選択（開いたとき・枠の表示など）を読み直した設定に合わせる
   const edName = t('ed_name_' + S.edition);
