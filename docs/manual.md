@@ -53,13 +53,15 @@ Good to know:
 
 | Item | Details |
 |---|---|
-| OS | Windows (installer available). macOS on Apple silicon (a package with an install script). Linux: install from the command line. Intel Macs are not supported, because current versions of PyTorch are not distributed for them |
+| OS | Windows (installer available). macOS on Apple silicon (a package with an install script). Linux: install from the source code ([2.6](#26-installing-from-the-source-code-windows-macos-and-linux)). Intel Macs are not supported, because current versions of PyTorch are not distributed for them |
 | Browser | Edge or Chrome |
 | Disk | About 10 GB (Python environment and AI models) |
 | Network | Only during installation and the first time the AI is used |
 | GPU | Not required. An NVIDIA GPU (driver 570 or later) makes Auto ID and training faster |
 
 ### 2.2 Installing on Windows
+
+Most Windows users install TrapNote with the installer, as described here. If you have the source code instead of the installer (a clone of the repository, or a copy downloaded as a ZIP file), see [2.6](#26-installing-from-the-source-code-windows-macos-and-linux).
 
 1. Run `TrapNote-Setup-….exe` (from the [Releases page](https://github.com/YoshihiroNakashima/trapnote/releases/latest), or the file you were given).
    If Windows shows "Windows protected your PC", click "More info" and then "Run anyway".
@@ -86,37 +88,57 @@ On macOS, an Apple silicon Mac (M1 or later) is required.
 
 **Linux, or macOS from the command line**
 
-With conda installed ([Miniforge](https://github.com/conda-forge/miniforge) is enough), run the following in a terminal:
-
-```
-git clone https://github.com/YoshihiroNakashima/trapnote.git
-cd trapnote
-conda env create -f env/trapnote-env.yml
-conda activate trapnote
-pip install --no-deps megadetector==10.0.28
-python app.py
-```
-
-From the second time on, start TrapNote with `conda activate trapnote` followed by `python app.py` in the `trapnote` folder.
-
-- On macOS, the screen opens in its own window if Chrome or Edge is installed; otherwise, and on Linux, it opens in the default browser.
-- If no window for choosing a folder appears (for example, on a computer without a desktop), paste the path of the folder into the box next to "Open project" and press Enter.
-- To start another edition ([chapter 15](#15-the-three-editions)), add `--edition lite` or `--edition research` to `python app.py`.
-- The "Auto ID" window shows whether a GPU will be used: "CUDA ✓" for an NVIDIA GPU, "Apple MPS ✓" for the GPU of an Apple silicon Mac, and "CUDA ✗" when TrapNote will run on the CPU.
+Install TrapNote from the source code, as described in [2.6](#26-installing-from-the-source-code-windows-macos-and-linux).
 
 ### 2.4 Starting and quitting
 
-- **Start**: on Windows, double-click the "TrapNote" icon on the desktop. The screen opens in its own window. On macOS, double-click `TrapNote.command` on the desktop (or `start-mac.command` in the `TrapNote` folder); a Terminal window stays open while TrapNote is running. On Linux, and on a Mac where TrapNote was installed from the command line, start it from a terminal ([2.3](#23-installing-on-macos-and-linux)).
+- **Start**: on Windows, double-click the "TrapNote" icon on the desktop. The screen opens in its own window. On macOS, double-click `TrapNote.command` on the desktop (or `start-mac.command` in the `TrapNote` folder); a Terminal window stays open while TrapNote is running. If TrapNote was installed from the source code, start it from a terminal ([2.6](#26-installing-from-the-source-code-windows-macos-and-linux)).
 - **Quit**: click "Quit" at the top right of the screen. Closing the window alone leaves the program running in the background (clicking the icon again reopens the screen).
-- To switch the interface language, click "日本語" at the top right (it reads "EN" in the Japanese interface), or use "Language" in "Settings".
+- **Language**: the first time, the screen is in Japanese. To switch to English, click "EN" at the top right (in the English interface the button reads "日本語"), or use "Language" in "Settings". If a window is open on the screen, the first click only closes it, so click "EN" once more. The choice is kept for the next start.
 
 ### 2.5 Updating and uninstalling
 
 - **Update**: run the new `TrapNote-Setup-….exe` and choose the same folder. Only the program is replaced; your settings, models and existing judgements are kept.
 - **Uninstall**: delete the desktop icon and the install folder (`C:\TrapNote`). The `TrapNote` folders inside your video folders (the judgement results) remain unless you delete them yourself.
 - **On macOS, with the package**: to update, unzip the new package and copy the *contents* of its `TrapNote` folder into your existing `TrapNote` folder, replacing the files there. **Do not replace the `TrapNote` folder itself**: that would delete your settings and models (`data`) and the Python environment (`miniforge3`). To uninstall, delete the `TrapNote` folder and `TrapNote.command` on the desktop.
-- **On Linux, or on a Mac where TrapNote was installed from the command line**: to update, run `git pull` in the `trapnote` folder. To uninstall, delete the `trapnote` folder and remove the Python environment with `conda env remove -n trapnote`.
+- **If TrapNote was installed from the source code**: to update, run `git pull` in its folder. If the source code came as a ZIP file, download the new ZIP file and copy its contents over the old files instead; your settings and models (the `data` folder) are kept. To uninstall, delete the folder and remove the Python environment with `conda env remove -n trapnote`.
 - **If installation fails**: see [chapter 16](#16-troubleshooting).
+
+### 2.6 Installing from the source code (Windows, macOS and Linux)
+
+Follow these steps if you have the source code instead of the installer or the macOS package: a clone of the repository, or a copy downloaded as a ZIP file. They are the way to install on Linux and an alternative on Windows and macOS. They are also the only way with an anonymised copy of the repository (for example, one prepared for peer review), because the Releases page cannot be opened from such a copy. The program is the same as the one the installer and the package install.
+
+1. Install conda if you do not have it ([Miniforge](https://github.com/conda-forge/miniforge) is enough).
+2. Get the source code. Either clone the repository:
+
+   ```
+   git clone https://github.com/YoshihiroNakashima/trapnote.git
+   ```
+
+   or download it as a ZIP file and unzip it.
+3. Open a terminal in the folder that contains `app.py`. On Windows, open "Miniforge Prompt" (or "Anaconda Prompt") from the Start menu and type `cd /d ` followed by the path of that folder.
+4. Run these four commands. The first three create a Python environment named `trapnote` (5 to 20 minutes; stay connected to the internet), and the last one starts TrapNote:
+
+   ```
+   conda env create -f env/trapnote-env.yml
+   conda activate trapnote
+   pip install --no-deps megadetector==10.0.28
+   python app.py
+   ```
+
+From the second time on, open a terminal in the same folder and run `conda activate trapnote` and then `python app.py`. Leave the terminal open while TrapNote is running; it shows a log, partly in Japanese.
+
+- **Windows PC with an NVIDIA GPU**: the commands above install the CPU build of PyTorch. To use the GPU, quit TrapNote if it is running, and run the following once after `conda activate trapnote` (the installer does this by itself):
+
+  ```
+  pip install --upgrade --force-reinstall --no-deps --index-url https://download.pytorch.org/whl/cu128 torch torchvision
+  ```
+
+- On Windows, and on macOS if Chrome or Edge is installed, the screen opens in its own window; otherwise, and on Linux, it opens in the default browser.
+- If no window for choosing a folder appears (for example, on a computer without a desktop), paste the path of the folder into the box next to "Open project" and press Enter.
+- To start another edition ([chapter 15](#15-the-three-editions)), add `--edition lite` or `--edition research` to `python app.py`.
+- The "Auto ID" window shows whether a GPU will be used: "CUDA ✓" for an NVIDIA GPU, "Apple MPS ✓" for the GPU of an Apple silicon Mac, and "CUDA ✗" when TrapNote will run on the CPU.
+- These steps do not use the `.bat` and `.command` files in the folder. The `.bat` files, which have Japanese names, are helper scripts for Japanese-language Windows. They are saved in the character encoding of Japanese Windows (Shift_JIS), so their messages can look garbled in a web browser. The `.command` files belong to the macOS package.
 
 ---
 
@@ -744,7 +766,7 @@ If you start one edition while another is running, the running one is stopped an
 | Added videos do not appear in the list | Click "Rescan" |
 | The "Auto ID" window says "torch / megadetector / speciesnet are not installed" | The parts that run the AI are missing. Run the installer again |
 | The models cannot be downloaded | The first Auto ID needs an internet connection (the models come from GitHub and Kaggle). Check that your organisation's network does not block them |
-| Auto ID runs on the CPU although there is a GPU | An old NVIDIA driver prevents GPU use. Update the driver to version 570 or later |
+| Auto ID runs on the CPU although there is a GPU | An old NVIDIA driver prevents GPU use. Update the driver to version 570 or later. If TrapNote was installed from the source code on Windows, also run the command for NVIDIA GPUs in [2.6](#26-installing-from-the-source-code-windows-macos-and-linux) |
 | On a PC without a GPU, Auto ID or Detect only takes tens of seconds per video | (1) Update TrapNote ([2.5](#25-updating-and-uninstalling)). On CPUs that have performance and efficiency cores (Intel 12th generation and later, Core Ultra), versions before 21 November 2026 let Windows run TrapNote's computation on the efficiency cores only. (2) Set "MegaDetector" in the Auto ID window to "auto". redwood and MDv5 are meant for GPUs and take more than 20 times longer on a CPU. (3) Plug in a laptop. (4) Long videos take roughly proportionally longer |
 | It takes a while from opening a video until it plays | Videos in formats the browser cannot play directly are converted for playback first. The next few videos are prepared in advance, so you do not wait when watching them in a row |
 | The recording time is wrong | Videos marked `(mtime)` in the list use the file's modification time. Correct it with 🕓 ([6.4](#64-correcting-the-camera-clock)) |

@@ -53,13 +53,15 @@ AI を使わずに、目視だけで記録することもできます。
 
 | 項目 | 内容 |
 |---|---|
-| OS | Windows（インストーラあり）。macOS（Apple シリコン）は、配布ファイルの中の台本で入れます。Linux は、コマンドで入れます。Intel の Mac では使えません（いまの PyTorch が、Intel の Mac 用に配られていないため） |
+| OS | Windows（インストーラあり）。macOS（Apple シリコン）は、配布ファイルの中の台本で入れます。Linux は、ソースコードから入れます（[2.6](#26-ソースコードから入れるwindowsmacoslinux)）。Intel の Mac では使えません（いまの PyTorch が、Intel の Mac 用に配られていないため） |
 | ブラウザ | Edge または Chrome |
 | ディスク | 約 10 GB（Python の環境と AI のモデル） |
 | ネットワーク | インストールのときと、はじめて AI を使うときだけ |
 | GPU | なくても動きます。NVIDIA の GPU（ドライバ 570 以降）があると、自動判定と学習が速くなります |
 
 ### 2.2 Windows に入れる
+
+Windows では、ふつうは、ここに書くインストーラで入れます。インストーラではなく、ソースコードが手元にある場合（リポジトリを clone したか、ZIP で取ってきた場合）は、[2.6](#26-ソースコードから入れるwindowsmacoslinux) を見てください。
 
 1. `TrapNote-Setup-….exe` を実行します（[Releases のページ](https://github.com/YoshihiroNakashima/trapnote/releases/latest) か、配られたファイル）。
    「Windows によって PC が保護されました」と出たら、「詳細情報」→「実行」を押します。
@@ -86,37 +88,57 @@ macOS では、Apple シリコンの Mac（M1 以降）が要ります。
 
 **Linux と、コマンドで入れる macOS**
 
-conda が入っている状態で（[Miniforge](https://github.com/conda-forge/miniforge) で足ります）、ターミナルから次を実行します。
-
-```
-git clone https://github.com/YoshihiroNakashima/trapnote.git
-cd trapnote
-conda env create -f env/trapnote-env.yml
-conda activate trapnote
-pip install --no-deps megadetector==10.0.28
-python app.py
-```
-
-2 回目からは、`trapnote` のフォルダで、`conda activate trapnote` のあと `python app.py` で起動します。
-
-- macOS では、Chrome か Edge が入っていれば、専用の窓に画面が開きます。入っていないときと、Linux では、既定のブラウザに開きます。
-- フォルダを選ぶ窓が出ないとき（デスクトップのない計算機など）は、「プロジェクトを開く」の横の欄にフォルダのパスを貼り付けて、Enter を押します。
-- ほかの版（[15 章](#15-3-つの版)）で起動するには、`python app.py` に `--edition lite` か `--edition research` を付けます。
-- 「自動判定」の窓に、GPU を使えるかどうかが出ます。「CUDA ✓」は NVIDIA の GPU、「Apple MPS ✓」は Apple シリコンの Mac の GPU、「CUDA ✗」は CPU で動くことを表します。
+ソースコードから入れます。手順は [2.6](#26-ソースコードから入れるwindowsmacoslinux) にあります。
 
 ### 2.4 起動と終了
 
-- **起動**: Windows では、デスクトップの「TrapNote」のアイコンをダブルクリックします。専用の窓に画面が開きます。macOS では、デスクトップの `TrapNote.command`（か、`TrapNote` のフォルダの中の `start-mac.command`）をダブルクリックします。TrapNote が動いている間、ターミナルの窓は開いたままになります。Linux と、コマンドで入れた Mac では、ターミナルから起動します（[2.3](#23-macos-と-linux-に入れる)）。
+- **起動**: Windows では、デスクトップの「TrapNote」のアイコンをダブルクリックします。専用の窓に画面が開きます。macOS では、デスクトップの `TrapNote.command`（か、`TrapNote` のフォルダの中の `start-mac.command`）をダブルクリックします。TrapNote が動いている間、ターミナルの窓は開いたままになります。ソースコードから入れた場合は、ターミナルから起動します（[2.6](#26-ソースコードから入れるwindowsmacoslinux)）。
 - **終了**: 画面の右上の「終了」を押します。窓を閉じるだけでは、プログラムは裏で動いたままです（もう一度アイコンを押せば、画面がまた開きます）。
-- 画面の言語は、右上の「EN」（英語の画面では「日本語」）か、「設定」の「言語」で切り替えます。
+- **言語**: 画面は、はじめは日本語で開きます。英語の画面にするには、右上の「EN」（英語の画面では「日本語」）を押すか、「設定」の「言語」で切り替えます。窓が開いているときは、1 回めで窓が閉じるので、もう一度「EN」を押します。選んだ言語は、次の起動のときも続きます。
 
 ### 2.5 新しい版にする、消す
 
 - **新しい版にする**: 新しい `TrapNote-Setup-….exe` を実行して、同じフォルダを指定します。プログラムだけが入れ替わり、設定、モデル、これまでの判定はそのまま残ります。
 - **消す**: デスクトップのアイコンと、入れたフォルダ（`C:\TrapNote`）を消します。動画のフォルダの中の `TrapNote` フォルダ（判定の結果）は、自分で消さない限り残ります。
 - **macOS（配布ファイルで入れた場合）**: 新しい版にするには、新しい配布ファイルを展開して、その `TrapNote` のフォルダの**中身**を、いまの `TrapNote` のフォルダの中に写します（同じ名前のものは置き換えます）。**`TrapNote` のフォルダそのものを置き換えないでください。**設定とモデル（`data`）と、Python の環境（`miniforge3`）が消えます。消すには、`TrapNote` のフォルダと、デスクトップの `TrapNote.command` を消します。
-- **Linux と、コマンドで入れた Mac**: 新しい版にするには、`trapnote` のフォルダで `git pull` を実行します。消すには、`trapnote` のフォルダを消し、`conda env remove -n trapnote` で Python の環境を消します。
+- **ソースコードから入れた場合**: 新しい版にするには、入れたフォルダで `git pull` を実行します。ZIP で取ってきた場合は、新しい ZIP を取ってきて、その中身を、いまのファイルの上に写します（設定とモデルの入った `data` のフォルダは、そのまま残ります）。消すには、フォルダを消し、`conda env remove -n trapnote` で Python の環境を消します。
 - **うまく入らないとき**: [16 章](#16-困ったとき) を見てください。
+
+### 2.6 ソースコードから入れる（Windows、macOS、Linux）
+
+インストーラや macOS の配布ファイルではなく、ソースコードが手元にある場合（リポジトリを clone したか、ZIP で取ってきた場合）の手順です。Linux には、この手順で入れます。Windows と macOS でも、この手順で入れられます。名前を伏せたリポジトリの写し（査読用の匿名の写しなど）では、この手順しか使えません（写しからは Releases のページを開けないためです）。入るプログラムは、インストーラや配布ファイルで入れたものと同じです。
+
+1. conda が入っていなければ、先に入れます（[Miniforge](https://github.com/conda-forge/miniforge) で足ります）。
+2. ソースコードを用意します。リポジトリを clone するか、
+
+   ```
+   git clone https://github.com/YoshihiroNakashima/trapnote.git
+   ```
+
+   ZIP で取ってきて、展開します。
+3. `app.py` のあるフォルダで、ターミナルを開きます。Windows では、スタートメニューの「Miniforge Prompt」（または「Anaconda Prompt」）を開き、`cd /d ` に続けて、そのフォルダのパスを打ちます。
+4. 次の 4 つの命令を実行します。はじめの 3 つが、`trapnote` という名前の Python の環境を作り（5〜20 分。その間、インターネットにつないだままにします）、最後の 1 つが TrapNote を起動します。
+
+   ```
+   conda env create -f env/trapnote-env.yml
+   conda activate trapnote
+   pip install --no-deps megadetector==10.0.28
+   python app.py
+   ```
+
+2 回目からは、同じフォルダでターミナルを開き、`conda activate trapnote` のあと `python app.py` で起動します。TrapNote が動いている間、ターミナルは開いたままにします（記録が出ます）。
+
+- **NVIDIA の GPU がある Windows の PC**: 上の命令で入る PyTorch は、CPU 用です。GPU を使うには、TrapNote が動いていれば終了してから、`conda activate trapnote` のあとで、次を 1 回だけ実行します（インストーラは、これを自動で行います）。
+
+  ```
+  pip install --upgrade --force-reinstall --no-deps --index-url https://download.pytorch.org/whl/cu128 torch torchvision
+  ```
+
+- Windows では（macOS では、Chrome か Edge が入っていれば）、専用の窓に画面が開きます。それ以外のときと、Linux では、既定のブラウザに開きます。
+- フォルダを選ぶ窓が出ないとき（デスクトップのない計算機など）は、「プロジェクトを開く」の横の欄にフォルダのパスを貼り付けて、Enter を押します。
+- ほかの版（[15 章](#15-3-つの版)）で起動するには、`python app.py` に `--edition lite` か `--edition research` を付けます。
+- 「自動判定」の窓に、GPU を使えるかどうかが出ます。「CUDA ✓」は NVIDIA の GPU、「Apple MPS ✓」は Apple シリコンの Mac の GPU、「CUDA ✗」は CPU で動くことを表します。
+- フォルダの中の `.bat` と `.command` のファイルは、この手順では使いません。`.bat`（名前が日本語のもの）は、日本語の Windows 用の補助の台本です。日本語の Windows の文字コード（Shift_JIS）で保存してあるので、ブラウザで開くと、中の文字が化けて見えることがあります。`.command` は、macOS の配布ファイル用です。
 
 ---
 
@@ -744,7 +766,7 @@ Lite のアイコンは、インストールのときに「TrapNote Lite のア�
 | 動画を足したのに一覧に出ない | 「更新」を押します |
 | 「自動判定」の窓に「torch / megadetector / speciesnet が入っていません」と出る | AI を動かす部品が入っていません。インストーラをもう一度実行してください |
 | モデルを取ってこられない | はじめての自動判定には、インターネットが要ります（GitHub と Kaggle から取ってきます）。職場のネットワークで止められていないかを確かめてください |
-| GPU があるのに、自動判定が CPU で動く | NVIDIA のドライバが古いと GPU を使えません。ドライバを 570 以降に更新してください |
+| GPU があるのに、自動判定が CPU で動く | NVIDIA のドライバが古いと GPU を使えません。ドライバを 570 以降に更新してください。Windows にソースコードから入れた場合は、[2.6](#26-ソースコードから入れるwindowsmacoslinux) の、NVIDIA の GPU 用の命令も実行してください |
 | GPU のない PC で、自動判定や検出のみが 1 本に何十秒もかかる | (1) 新しい版にします（[2.5](#25-新しい版にする消す)）。2026 年 11 月 21 日より前の版では、P コアと E コアのある CPU（Intel の第 12 世代以降、Core Ultra）で、Windows が TrapNote の計算を E コアだけに回していました。(2) 「自動判定」の窓の「MegaDetector」を「自動」にします。redwood や MDv5 は GPU 向けで、CPU では 20 倍以上かかります。(3) ノート PC は、電源につなぎます。(4) 長い動画は、長さにほぼ比例して時間がかかります |
 | 動画を開いてから再生までに時間がかかる | ブラウザがそのまま再生できない形式の動画は、再生用の動画を作ってから再生します。次の数本は先に作っておくので、続けて見るときは待ちません |
 | 撮影日時が実際と違う | 一覧に `(mtime)` と出ている動画は、ファイルの更新時刻を使っています。🕓 で直せます（[6.4](#64-カメラの時計のずれを直す)） |

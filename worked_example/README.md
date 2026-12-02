@@ -2,7 +2,7 @@
 
 This folder holds the material behind the worked example in the manuscript that describes TrapNote: the code that calculated the reported values, the lists of the evaluation videos with the label of each video and the output of each model, and the reproducibility scripts that TrapNote exported for the models.
 
-The files are copies of the working files, with one change: the names of the archive folders, the surveys and the stations have been replaced by serial codes (`archive_1`, `survey_01`, `station_001` and so on). The same name has the same code in every file, so the lists, the tables and the scripts remain consistent with one another. Surveys are numbered in chronological order. Comments in the scripts, and the column names and labels in the tables, are in Japanese. The glossary at the end of this page translates them.
+The files are copies of the working files, with one change: the names of the archive folders, the surveys and the stations have been replaced by serial codes (`archive_1`, `survey_01`, `station_001` and so on). The same name has the same code in every file, so the lists, the tables and the scripts remain consistent with one another. Surveys are numbered in chronological order. Comments in the scripts, and the column names and labels in the tables, are in Japanese. The glossary at the end of this page translates them. All text files are saved in UTF-8. The CSV files start with a byte-order mark, so that spreadsheet software such as Excel recognises the encoding and shows the Japanese text correctly.
 
 ## What is here
 
@@ -75,7 +75,7 @@ Columns of `videos_<set>.csv`: `item_id` (number of the video in the project), `
 
 ## Drawing the figures again
 
-R with ggplot2 (3.4 or later), dplyr, tidyr and readr is required.
+R with ggplot2 (3.4 or later), dplyr, tidyr and readr is required. On Windows, use R 4.2 or later: the script and the tables contain Japanese text in UTF-8, which earlier versions of R do not read correctly on Windows.
 
 ```
 Rscript worked_example/evaluation/paper_figures/make_paper_figures.R en

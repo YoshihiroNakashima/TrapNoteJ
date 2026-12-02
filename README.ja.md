@@ -22,13 +22,17 @@ AI（MegaDetector と SpeciesNet）が付けた種の候補を人が確認し、
 
 | 項目 | 内容 |
 |---|---|
-| OS | Windows（インストーラあり）。macOS（Apple シリコン）は、配布ファイルの中の台本で入れます。Linux は、コマンドで入れます。Intel の Mac では使えません |
+| OS | Windows（インストーラあり）。macOS（Apple シリコン）は、配布ファイルの中の台本で入れます。Linux は、ソースコードから入れます。Intel の Mac では使えません |
 | ブラウザ | Edge または Chrome |
 | ディスク | 約 10 GB（Python の環境と AI のモデル） |
 | ネットワーク | インストールのときと、はじめて AI を使うときだけ |
 | GPU | なくても動きます。NVIDIA の GPU（ドライバ 570 以降）があると、自動判定と学習が速くなります |
 
 ## インストール
+
+ふつうは、Windows では**インストーラ**、macOS では**配布ファイル**（インストール用の台本が入った zip）で入れます。どちらも [Releases のページ](https://github.com/YoshihiroNakashima/trapnote/releases/latest) から取ってきます。Python の環境は、どちらも自分で作るので、conda を先に入れておく必要はありません。
+
+ソースコードが手元にある場合（このリポジトリを clone したか、ZIP で取ってきた場合）は、下の「ソースコードから入れる」の手順で入れます。Linux も、この手順です。名前を伏せたリポジトリの写し（査読用の匿名の写しなど）では、この手順しか使えません。写しからは Releases のページを開けないので、インストーラと配布ファイルを取れないためです。どの入れ方でも、入るプログラムは同じです。違うのは、入れ方だけです。
 
 ### Windows
 
@@ -46,24 +50,41 @@ AI（MegaDetector と SpeciesNet）が付けた種の候補を人が確認し、
    「開発元を確認できない」と出て開けないときは、「システム設定」→「プライバシーとセキュリティ」の「このまま開く」で許可するか、ターミナルを開き、`sh ` と打って（後ろに空白を 1 つ）、`install-mac.command` を窓にドラッグしてから、Return を押します。
 3. デスクトップにできた `TrapNote.command` をダブルクリックして起動します。
 
-### Linux と、コマンドで入れる macOS
+### ソースコードから入れる（Windows、macOS、Linux）
 
-conda が入っていなければ、先に入れます（[Miniforge](https://github.com/conda-forge/miniforge) で足ります）。そのあと、ターミナルで次を実行します。
+1. conda が入っていなければ、先に入れます（[Miniforge](https://github.com/conda-forge/miniforge) で足ります）。
+2. ソースコードを用意します。リポジトリを clone するか、
 
-```
-git clone https://github.com/YoshihiroNakashima/trapnote.git
-cd trapnote
-conda env create -f env/trapnote-env.yml
-conda activate trapnote
-pip install --no-deps megadetector==10.0.28
-python app.py
-```
+   ```
+   git clone https://github.com/YoshihiroNakashima/trapnote.git
+   ```
 
-2 回目からは、`trapnote` のフォルダで、`conda activate trapnote` のあと `python app.py` で起動します。
+   ZIP で取ってきて、展開します。
+3. `app.py` のあるフォルダで、ターミナルを開きます。Windows では、スタートメニューの「Miniforge Prompt」（または「Anaconda Prompt」）を開き、`cd /d ` に続けて、そのフォルダのパスを打ちます。
+4. 次の 4 つの命令を実行します。はじめの 3 つが Python の環境を作り（5〜20 分。インターネットが要ります）、最後の 1 つが TrapNote を起動します。
+
+   ```
+   conda env create -f env/trapnote-env.yml
+   conda activate trapnote
+   pip install --no-deps megadetector==10.0.28
+   python app.py
+   ```
+
+ブラウザの窓に、TrapNote の画面が開きます。TrapNote が動いている間、ターミナルは開いたままにします（記録が出ます）。2 回目からは、同じフォルダでターミナルを開き、`conda activate trapnote` のあと `python app.py` で起動します。
+
+- **NVIDIA の GPU がある Windows の PC**: 上の命令で入る PyTorch は、CPU 用です。GPU を使うには、TrapNote が動いていれば終了してから、`conda activate trapnote` のあとで、次を 1 回だけ実行します（インストーラは、これを自動で行います）。
+
+  ```
+  pip install --upgrade --force-reinstall --no-deps --index-url https://download.pytorch.org/whl/cu128 torch torchvision
+  ```
+
+- フォルダの中の `.bat` と `.command` のファイルは、この手順では使いません。`.bat`（名前が日本語のもの）は、日本語の Windows 用の補助の台本です。日本語の Windows の文字コード（Shift_JIS）で保存してあるので、ブラウザで開くと、中の文字が化けて見えることがあります。
 
 新しい版への入れ替え、アンインストール、うまく入らないときの対処は、[取扱説明書の 2 章](docs/manual.ja.md#2-インストールと起動) にあります。
 
 ## はじめての使い方
+
+画面は、はじめは日本語で開きます。英語の画面にするには、右上の「EN」を押します（窓が開いているときは、1 回めで窓が閉じるので、もう一度押します）。選んだ言語は、次の起動のときも続きます。
 
 1. 「プロジェクトを開く」で、動画のフォルダ（地点ごとのフォルダが入っている親フォルダ）を選びます。
 2. 「地点のフォルダを選ぶ」の画面で、カメラを置いた地点にあたるフォルダを選びます。
