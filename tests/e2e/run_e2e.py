@@ -28,7 +28,7 @@
   --start-check   手順 11 も行う
   --skip-finetune 微調整（方式 B）を省く。GPU がなく、メモリーの少ない計算機（GitHub の Mac）では、微調整に数十分かかるため
 
-出す文は英語（GitHub Actions の記録に出るため）。失敗があれば、終了コード 1。pytest の試験ではない（名前が test_ で始まらない）。
+出す文は英語（GitHub Actions の記録に出るため）。GitHub Actions では、結果の要点を、注記（notice）としても出す。失敗があれば、終了コード 1。pytest の試験ではない（名前が test_ で始まらない）。
 """
 from __future__ import annotations
 
@@ -57,6 +57,8 @@ COMPARE = ("Kind", "DetAnimal", "DetPerson", "DetVehicle", "DetModel", "AutoJudg
 JA_RE = re.compile("[\u3040-\u30ff\u3400-\u9fff\uff01-\uff5e\u3001-\u301f]")     # かな、漢字、全角の記号と英数、句読点とかっこ
 problems: list[str] = []
 n_checks = 0
+NOTE_RE = re.compile(r"^SUMMARY|^RESULT|^  - |fingerprint of the results|\[FAIL\]|^Display language|display language of the computer")
+notes: list[str] = []          # GitHub の画面の注記（notice）にも出す行。github_notice() が使う
 
 
 T0 = time.time()
@@ -65,11 +67,43 @@ T0 = time.time()
 def say(text: str = "") -> None:
     if text.startswith("Step "):
         text += f"   [{time.time() - T0:.0f} s]"
+    if NOTE_RE.search(text) and len(notes) < 40:
+        notes.append(text.strip())
+    _print(text)
+
+
+def _print(text: str) -> None:
     try:
         print(text, flush=True)
     except UnicodeEncodeError:
         enc = sys.stdout.encoding or "ascii"
         print(text.encode(enc, "replace").decode(enc), flush=True)
+
+
+def system_name() -> str:
+    """OS の名前と版（注記の題に出す）。例: Windows-2025Server-10.0.26100-SP0、macOS 15.7、Ubuntu 24.04.3 LTS"""
+    try:
+        if sys.platform == "darwin":
+            return "macOS " + platform.mac_ver()[0]
+        if sys.platform.startswith("linux"):
+            return platform.freedesktop_os_release().get("PRETTY_NAME") or platform.platform()
+    except Exception:
+        pass
+    return platform.platform()
+
+
+def github_notice() -> None:
+    """GitHub Actions で流したときは、結果の要点（まとめの行、結果の指紋、見分けた表示の言語、落ちた項目）を、注記（notice）としても出す。
+    ジョブの記録は、サインインしないと読めないので、注記で、どの OS で何が出たかを見られるようにする（確認事項 172 回目）"""
+    if os.environ.get("GITHUB_ACTIONS") != "true" or not notes:
+        return
+
+    def esc(s: str, prop: bool = False) -> str:
+        s = s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        return s.replace(":", "%3A").replace(",", "%2C") if prop else s
+
+    title = f"end-to-end ({system_name()} {platform.machine()})"
+    _print(f"::notice title={esc(title, True)}::" + "%0A".join(esc(ln[:300]) for ln in notes))
 
 
 def check(ok: bool, what: str, detail: str = "") -> bool:
@@ -718,8 +752,10 @@ def main() -> int:
                 lines = [ln for ln in fh.read().splitlines() if "%|" not in ln and ln.strip()]       # 進み具合の棒（tqdm）は除く
                 for ln in lines[-160:]:
                     say("    " + ln[:400])
+        github_notice()
         return 1
     say("RESULT: all checks passed")
+    github_notice()
     return 0
 
 

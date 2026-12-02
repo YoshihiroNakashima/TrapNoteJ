@@ -116,7 +116,7 @@ jobs:
             echo "::notice title=start.log, last lines ($os)::$(tail -n 8 "$RUNNER_TEMP/start.log" | cut -c1-300 | enc)"
           fi
           if [ -f "$RUNNER_TEMP/e2e.txt" ]; then
-            echo "::notice title=end-to-end ($os)::$(grep -E 'SUMMARY|RESULT|fingerprint|FAIL|^  - |torch:|detector:' "$RUNNER_TEMP/e2e.txt" | head -n 30 | cut -c1-300 | enc)"
+            echo "::notice title=end-to-end ($os)::$(grep -v '^::' "$RUNNER_TEMP/e2e.txt" | grep -E 'SUMMARY|RESULT|fingerprint|FAIL|^  - |torch:|detector:|isplay language' | head -n 30 | cut -c1-300 | enc)"
           fi
 
       - name: Keep the logs
