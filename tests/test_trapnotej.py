@@ -185,3 +185,12 @@ def test_documents_and_installers():
     assert '@"C:\\trapnote\\' not in cs                                    # TrapNote のフォルダの中の Python の環境は、借りない
     mac = _read("install-mac.command")
     assert "\nJA=1\n" in mac and 'LAUNCH="$HOME/Desktop/TrapNoteJ.command"' in mac
+
+
+def test_version_list_has_the_current_version():
+    """docs/trapnotej.md の「版の一覧」に、いまの版の行がある（版の番号を変えたら、1 行足す）"""
+    import trapnote
+
+    doc = _read("docs/trapnotej.md")
+    table = doc.split("\n## 版の一覧\n", 1)[1].split("\n## ", 1)[0]
+    assert "\n| v%s | " % trapnote.VERSION in table

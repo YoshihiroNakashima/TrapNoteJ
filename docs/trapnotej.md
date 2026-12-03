@@ -1,7 +1,7 @@
 # TrapNoteJ と TrapNote の違い
 
 TrapNoteJ は、[TrapNote](https://github.com/YoshihiroNakashima/trapnote) の日本語版です。機能は TrapNote と同じで、画面、インストーラ、文書が、日本語から始まります。
-もとにした版は、TrapNote v0.4.2 です。
+TrapNoteJ の版と、それぞれがもとにした TrapNote の版は、下の「[版の一覧](#版の一覧)」にあります。
 
 - 日本語で使う人は、TrapNoteJ を使ってください。
 - 英語から始まる画面がよい人は、TrapNote を使ってください（TrapNoteJ も、画面の「EN」で英語にできます）。
@@ -37,12 +37,21 @@ TrapNoteJ は、[TrapNote](https://github.com/YoshihiroNakashima/trapnote) の�
 TrapNote を入れたフォルダとは別のフォルダに入れたとき、TrapNoteJ のインストーラは、TrapNote のフォルダの中の Python の環境を使いません（TrapNoteJ のフォルダの中に、もう一度作ります）。
 TrapNote のフォルダを消しても、TrapNoteJ がそのまま動くようにするためです。
 
+## 版の一覧
+
+| TrapNoteJ の版 | 日付 | もとにした TrapNote の版 | 内容 |
+|---|---|---|---|
+| v0.4.2 | 2026年12月3日 | v0.4.2 | はじめの版です。機能は、TrapNote v0.4.2 と同じです |
+
+はじめの版の番号は、もとにした TrapNote の番号に合わせました。このあとの番号は、TrapNote とは別に進みます。
+配布ファイルは、[Releases のページ](https://github.com/YoshihiroNakashima/TrapNoteJ/releases) にあります。
+
 ## 開発する人へ
 
 ### リポジトリの成り立ち
 
 TrapNoteJ の `main` は、TrapNote の `main`（v0.4.2 = コミット `fde5c1e`）の上に、TrapNoteJ の変更を重ねたものです。TrapNote の履歴を、そのまま持っています。
-TrapNote のタグ（`v0.4.2` など）は、持っていません。版の番号は、TrapNoteJ のものです（TrapNote の番号とは別に進みます）。
+TrapNote のタグは、持っていません。このリポジトリのタグ（`v0.4.2` など）は、どれも TrapNoteJ の版です（上の「版の一覧」）。
 
 ### TrapNoteJ だけの部分
 
@@ -82,3 +91,4 @@ TrapNote から新しい文を取り込んで、その文に「TrapNote」が入
   README は、ファイルの名前が入れ替わっています（TrapNote の `README.ja.md` = TrapNoteJ の `README.md`、TrapNote の `README.md` = TrapNoteJ の `README.en.md`）。
   文書の中のアプリの名前は、TrapNoteJ に直します。取り込んだあと、`python -m pytest tests` を流します。
 - **TrapNoteJ だけの変更**: TrapNoteJ にだけ入れます。できるだけ、新しいファイルに置きます（TrapNote と同じファイルを変える所を、少なくするためです）。この文書の「違うもの」の表に書きます。
+- **新しい版を出すとき**: 版の番号を変えたら、この文書の「版の一覧」に 1 行足します（いまの版の行がないと、`tests/test_trapnotej.py` が落ちます）。
