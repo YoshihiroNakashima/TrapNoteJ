@@ -33,7 +33,8 @@ KEEP_KEYS = {
 
 
 def _read(rel):
-    return io.open(os.path.join(ROOT, rel), encoding="utf-8", newline="").read()
+    """ファイルの中身。行末は LF にそろえる（Windows で取り出すと、CRLF になっていることがある）"""
+    return io.open(os.path.join(ROOT, rel), encoding="utf-8", newline="").read().replace("\r\n", "\n")
 
 
 def test_identity():
