@@ -197,7 +197,7 @@ def main() -> int:
     from trapnote.config import edition, startup_language
     lang.set_language(startup_language())             # ここから下の文（--help と起動の記録）は、画面の言語に合わせる
     ap = argparse.ArgumentParser(description=APP_NAME)
-    ap.add_argument("--port", type=int, help=T("待ち受けポート（既定は設定の 8765）", "port to listen on (default: 8765, from the settings)"))
+    ap.add_argument("--port", type=int, help=T("待ち受けポート（既定は設定の 8775）", "port to listen on (default: 8775, from the settings)"))
     ap.add_argument("--no-browser", action="store_true", help=T("ブラウザを開かない", "do not open the browser window (the URL is printed)"))
     ap.add_argument("--make-shortcut", action="store_true", help=T("デスクトップに起動用のショートカットを作る", "create a desktop shortcut (Windows)"))
     ap.add_argument("--data-dir", help=T("設定・状態・ログを置くフォルダ（既定は TrapNote/data）", "folder for settings, state and logs (default: TrapNote/data)"))

@@ -4,7 +4,7 @@
   1. 小さな調査回のフォルダ（地点のフォルダと、動画・静止画）を作る。フォルダの名前には、空白と、ASCII でない文字を入れる
   2. サーバーを起動する（python app.py --no-browser）
   3. 英語の画面の設定でプロジェクトを作り、地点のフォルダを選び、種を登録する
-     （サーバーは、表示の言語が日本語でない計算機として起動する = TRAPNOTE_LANG=en。はじめの画面が英語で出るか、
+     （サーバーは、TRAPNOTE_LANG=en を付けて起動する = 言語を英語に決め打ちにする。はじめの画面が英語で出るか、
        そのあとの処理の名前・進み具合の文・サーバーの記録・スクリプトの出力に、日本語が出ないかも見る。確認事項 171 回目）
   4. 自動判定（MegaDetector と SpeciesNet）
   5. サムネイルと、再生用の動画（ffmpeg を使う）
@@ -15,7 +15,7 @@
  10. 画面なしで、スクリプトを実行する: 判定のスクリプトを 2 つ目のプロジェクトにかけて、画面での自動判定（手順 4）と同じ結果になるかを見る。
      モデルのスクリプトで、追加学習をやり直して、記録と同じになるかを見る（方式 A。方式 B は、最後まで動くかだけを見る）
  11. （--start-check を付けたとき）利用者と同じ起動のしかた（ブラウザを開く。Windows では、デスクトップのアイコンと同じ pythonw.exe）で起動して、
-     サーバーが答えるか、はじめの画面が、その計算機の表示の言語（日本語の計算機では日本語、それ以外では英語）で出るか、ブラウザの窓が開いたかを見る
+     サーバーが答えるか、はじめの画面が日本語で出るか（TrapNoteJ は、計算機の表示の言語によらず、日本語から始まる）、ブラウザの窓が開いたかを見る
 
 使い方（TrapNote の Python の環境で実行する）:
   python tests/e2e/run_e2e.py --work DIR --fake
@@ -196,7 +196,7 @@ def check_english(text: str, what: str) -> bool:
 
 
 def own_language() -> str:
-    """この計算機の表示の言語を、アプリがどう見分けるか（言語を選んでいないときの、はじめの画面の言語。ja / en）。
+    """言語を選んでいないときの、はじめの画面の言語（ja / en）を、アプリに訊く。TrapNoteJ では、どの計算機でも ja。
     決め打ちの環境変数（TRAPNOTE_LANG）は、外して見る"""
     try:
         from trapnote import config
@@ -265,7 +265,7 @@ def make_media(root: str, images: list[tuple[str, str, str]], fake: bool) -> dic
 
 def start_server(port: int, data_dir: str, fake: bool, log_path: str) -> subprocess.Popen:
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONFAULTHANDLER="1")     # 止まったときに、どこで止まっているかを記録に出せるようにする（dump_stacks）
-    env["TRAPNOTE_LANG"] = "en"          # 表示の言語が日本語でない計算機として起動する（言語を選んでいないときに、英語で出るかを見る）
+    env["TRAPNOTE_LANG"] = "en"          # 言語を英語に決め打ちにして起動する（英語の画面で、日本語が出ないかを見る）
     if fake:
         env["TRAPNOTE_FAKE_ML"] = "1"
     else:
@@ -393,10 +393,10 @@ def start_check(work: str, port: int) -> None:
     try:
         ping = wait_ping(api, proc)
         check(ping.get("app") == "trapnote", "the application starts in the way a user starts it", f"version {ping.get('version')}")
-        lang = own_language()                   # 新しい置き場（言語を選んでいない）なので、はじめの画面は、この計算機の表示の言語で出るはず
+        lang = own_language()                   # 新しい置き場（言語を選んでいない）なので、はじめの画面は、日本語で出るはず（TrapNoteJ）
         st, ct, body = api.raw("GET", "/")
         check(st == 200 and f'<html lang="{lang}">'.encode() in body and f'window.TN_LANG = "{lang}"'.encode() in body,
-              "started in this way, the first screen is in the display language of the computer", f"detected: {lang}")
+              "started in this way, the first screen is in Japanese, whatever the display language of the computer", f"language: {lang}")
         names: list[str] = []
         t0 = time.time()
         while have and not names and time.time() - t0 < 30:
@@ -473,11 +473,11 @@ def main() -> int:
     data_dir = os.path.join(work, "appdata")
     os.makedirs(root, exist_ok=True)
     os.environ["TRAPNOTE_DATA_DIR"] = data_dir            # この台本が trapnote を読み込むときも、設定やログを work の中に置く
-    from trapnote import VERSION
-    say(f"TrapNote end-to-end check ({'stand-in models' if a.fake else 'real models'}, device {a.device})")
+    from trapnote import APP_NAME, VERSION
+    say(f"{APP_NAME} end-to-end check ({'stand-in models' if a.fake else 'real models'}, device {a.device})")
     say(f"System: {platform.platform()} {platform.machine()}, Python {platform.python_version()} ({sys.executable})")
-    say(f"TrapNote {VERSION} in {APP_DIR}")
-    say(f"Display language of this computer, as TrapNote reads it: {own_language()} (the first screen is Japanese for ja and English otherwise)")
+    say(f"{APP_NAME} {VERSION} in {APP_DIR}")
+    say(f"Language of the first screen when none is chosen: {own_language()} (TrapNoteJ starts in Japanese; the display language of the computer is not used)")
     t_start = time.time()
 
     say("Step 1. Create a small survey folder")
@@ -503,7 +503,7 @@ def main() -> int:
         check(ping.get("app") == "trapnote" and ping.get("version") == VERSION, "the server answers", f"version {ping.get('version')}, edition {ping.get('edition')}")
         st, ct, body = api.raw("GET", "/")
         check(st == 200 and b"<html" in body.lower(), "the interface page is served")
-        check(b'<html lang="en">' in body and b'window.TN_LANG = "en"' in body, "the first screen opens in English when the display language of the computer is not Japanese")
+        check(b'<html lang="en">' in body and b'window.TN_LANG = "en"' in body, "the first screen opens in English when TRAPNOTE_LANG=en is set")
         st, ct, body = api.raw("GET", "/static/app.js")
         check(st == 200 and len(body) > 1000, "the interface scripts are served")
 
@@ -738,7 +738,7 @@ def main() -> int:
 
     say()
     ti = env.get("torch_info") or {}
-    say(f"SUMMARY | {platform.system()} {platform.release()} {platform.machine()} | Python {platform.python_version()} | TrapNote {VERSION} | "
+    say(f"SUMMARY | {platform.system()} {platform.release()} {platform.machine()} | Python {platform.python_version()} | {APP_NAME} {VERSION} | "
         f"{'stand-in models' if a.fake else 'torch ' + str(ti.get('version')) + ', device ' + str((env.get('loaded') or {}).get('device'))} | "
         f"{n_checks - len(problems)} of {n_checks} checks passed | {time.time() - t_start:.0f} s")
     if problems:

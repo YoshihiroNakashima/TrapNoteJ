@@ -63,7 +63,7 @@ def test_install_dry_run_lists_the_commands(tmp_path):
     if any(ord(c) > 127 or c == " " for c in str(tmp_path)):
         pytest.skip("一時フォルダの場所に空白や ASCII でない文字がある")
     app = _copy_app(tmp_path)
-    env = dict(os.environ, TRAPNOTE_FAKE_MAC="1", LANG="en_US.UTF-8", LC_ALL="", HOME=_sh_path(str(tmp_path / "home")))
+    env = dict(os.environ, TRAPNOTE_FAKE_MAC="1", TRAPNOTE_LANG="en", LANG="en_US.UTF-8", LC_ALL="", HOME=_sh_path(str(tmp_path / "home")))
     os.makedirs(tmp_path / "home")
     r = subprocess.run([SH, _sh_path(os.path.join(app, "install-mac.command")), "--dry-run", "--own-conda", "--no-shortcut"],
                        capture_output=True, env=env, cwd=str(tmp_path))
@@ -87,9 +87,9 @@ def test_install_refuses_a_path_with_spaces(tmp_path):
     app = _copy_app(tmp_path)
     spaced = os.path.join(str(tmp_path), "my apps")
     os.makedirs(spaced)
-    app2 = os.path.join(spaced, "TrapNote")
+    app2 = os.path.join(spaced, "TrapNoteJ")
     shutil.move(app, app2)
-    env = dict(os.environ, TRAPNOTE_FAKE_MAC="1", LANG="en_US.UTF-8", LC_ALL="")
+    env = dict(os.environ, TRAPNOTE_FAKE_MAC="1", TRAPNOTE_LANG="en", LANG="en_US.UTF-8", LC_ALL="")
     r = subprocess.run([SH, _sh_path(os.path.join(app2, "install-mac.command")), "--dry-run"], capture_output=True, env=env, cwd=str(tmp_path))
     out = r.stdout.decode("utf-8", "replace")
     assert r.returncode == 1 and "FAILED:" in out and "spaces or non-ASCII" in out
@@ -100,11 +100,30 @@ def test_start_reports_a_missing_environment(tmp_path):
     app = _copy_app(tmp_path)
     home = tmp_path / "home"
     os.makedirs(home)
-    env = dict(os.environ, LANG="en_US.UTF-8", LC_ALL="", HOME=_sh_path(str(home)))
+    env = dict(os.environ, TRAPNOTE_LANG="en", LANG="en_US.UTF-8", LC_ALL="", HOME=_sh_path(str(home)))
     r = subprocess.run([SH, _sh_path(os.path.join(app, "start-mac.command"))], capture_output=True, env=env, cwd=str(tmp_path))
     if r.returncode == 0:
         pytest.skip("この計算機には、決まった場所に環境 trapnote がある")
-    assert r.returncode == 1 and b"install-mac.command" in r.stdout
+    assert r.returncode == 1 and b"install-mac.command" in r.stdout and b"was not found" in r.stdout
+    env.pop("TRAPNOTE_LANG")                                    # TrapNoteJ: 何も決めていなければ、英語の Mac でも日本語
+    r = subprocess.run([SH, _sh_path(os.path.join(app, "start-mac.command"))], capture_output=True, env=env, cwd=str(tmp_path))
+    assert r.returncode == 1 and "見つかりません".encode("utf-8") in r.stdout
+
+
+@pytest.mark.skipif(SH is None, reason="sh がない")
+def test_install_speaks_japanese_first(tmp_path):
+    """TrapNoteJ: 台本の文は、Mac の表示の言語が英語でも、日本語（TRAPNOTE_LANG=en で英語）"""
+    if any(ord(c) > 127 or c == " " for c in str(tmp_path)):
+        pytest.skip("一時フォルダの場所に空白や ASCII でない文字がある")
+    app = _copy_app(tmp_path)
+    os.makedirs(tmp_path / "home")
+    env = dict(os.environ, TRAPNOTE_FAKE_MAC="1", LANG="en_US.UTF-8", LC_ALL="", HOME=_sh_path(str(tmp_path / "home")))
+    env.pop("TRAPNOTE_LANG", None)
+    r = subprocess.run([SH, _sh_path(os.path.join(app, "install-mac.command")), "--dry-run", "--own-conda"], capture_output=True, env=env, cwd=str(tmp_path))
+    out = r.stdout.decode("utf-8", "replace")
+    assert r.returncode == 0, out + r.stderr.decode("utf-8", "replace")
+    assert "できました。" in out and "Done." not in out
+    assert "[dryrun] write " in out and "/Desktop/TrapNoteJ.command" in out
 
 
 def _builder():
@@ -120,13 +139,13 @@ def test_build_mac_zip(tmp_path):
     build_mac_zip = _builder()
     from trapnote import VERSION
     zpath = build_mac_zip.build(ROOT, str(tmp_path))
-    assert os.path.basename(zpath) == f"TrapNote-{VERSION}-macOS-apple-silicon.zip"
+    assert os.path.basename(zpath) == f"TrapNoteJ-{VERSION}-macOS-apple-silicon.zip"
     with zipfile.ZipFile(zpath) as z:
         names = z.namelist()
-        assert all(n.startswith("TrapNote/") for n in names)                   # 展開すると、フォルダ TrapNote ひとつになる
-        for must in ("app.py", "trapnote/__init__.py", "static/app.js", "env/trapnote-env.yml", "docs/manual.md", "README.md", "LICENSE",
+        assert all(n.startswith("TrapNoteJ/") for n in names)                  # 展開すると、フォルダ TrapNoteJ ひとつになる
+        for must in ("app.py", "trapnote/__init__.py", "static/app.js", "env/trapnote-env.yml", "docs/manual.md", "docs/manual.ja.md", "docs/trapnotej.md", "README.md", "README.en.md", "LICENSE",
                      "install-mac.command", "start-mac.command", "VERSION.txt"):
-            assert "TrapNote/" + must in names, must
+            assert "TrapNoteJ/" + must in names, must
         assert not [n for n in names if n.lower().endswith(".bat") or "/tests/" in n or "/data/" in n or "/worked_example/" in n or "__pycache__" in n]
         assert all(ord(c) < 128 for n in names for c in n)                      # Mac で名前が化けないように、ASCII の名前だけ
         for n in names:
@@ -137,8 +156,8 @@ def test_build_mac_zip(tmp_path):
             if n.endswith(".command"):
                 data = z.read(n)
                 assert data.startswith(b"#!/bin/sh\n") and b"\r" not in data
-        assert z.read("TrapNote/VERSION.txt").decode().startswith(VERSION + "  ")
-        assert z.read("TrapNote/trapnote/__init__.py") == _read("trapnote/__init__.py")
+        assert z.read("TrapNoteJ/VERSION.txt").decode().startswith(VERSION + "  ")
+        assert z.read("TrapNoteJ/trapnote/__init__.py") == _read("trapnote/__init__.py")
 
 
 def test_contents_digest_depends_only_on_the_contents(tmp_path):

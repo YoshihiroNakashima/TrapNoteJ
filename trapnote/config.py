@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import logging
 import os
-import sys
 import threading
 from pathlib import Path
 
@@ -30,9 +29,9 @@ def edition() -> str:
     return e if e in EDITIONS else "public"
 
 DEFAULTS = {
-    "language": "",                 # 画面の言語（ja / en）。空 = まだ選んでいない → PC の表示の言語から決める（system_language）
+    "language": "",                 # 画面の言語（ja / en）。空 = まだ選んでいない → 日本語（system_language。TrapNoteJ は日本語を先に出す）
     "user_name": "",                # 確認者として記録する名前
-    "port": 8765,
+    "port": 8775,                   # TrapNoteJ: TrapNote（8765）とは別の番号（同じ PC で、両方を同時に動かせるように）
     "ffmpeg_path": "",              # 空なら自動で探す（PATH、resources/ffmpeg、imageio_ffmpeg）
     "device": "auto",               # auto / cuda / mps / cpu（第 2 段階の検出・判別）
     "batch_size": 8,                # 検出・判別で一度にモデルに入れる枚数（GPU のメモリに合わせる。CPU なら 4 くらい）
@@ -64,34 +63,16 @@ _lock = threading.Lock()
 LANG_ENV = "TRAPNOTE_LANG"          # はじめの言語を決め打ちにする環境変数（ja / en）。試験と、表示の言語を見分けられない環境のため
 
 
-def _windows_ui_langid() -> int:
-    """Windows の表示の言語（LANGID）。インストーラ（CultureInfo.CurrentUICulture）と同じものを見る"""
-    import ctypes
-    return int(ctypes.windll.kernel32.GetUserDefaultUILanguage())
-
-
 def system_language() -> str:
-    """まだ言語を選んでいないときの画面の言語: PC の表示の言語が日本語なら ja、それ以外は en。見分けられないときも en
-    （日本語を読めない人に、日本語の画面を出さないため。確認事項 171 回目）。
-    Windows は表示の言語、macOS と Linux は LC_ALL / LC_MESSAGES / LANG（Mac 用の台本と同じ見方）。
-    環境変数 TRAPNOTE_LANG（ja / en）があれば、それを使う"""
+    """まだ言語を選んでいないときの画面の言語。TrapNoteJ では、いつも日本語（日本語を先に出す。PC の表示の言語は見ない。
+    TrapNote は、PC の表示の言語が日本語のときだけ日本語にする）。英語にするには、画面の「EN」を押す（選んだ言語は設定に残り、次からも使われる）。
+    環境変数 TRAPNOTE_LANG（ja / en）があれば、それを使う（試験用）"""
     v = (os.environ.get(LANG_ENV) or "").strip().lower()
-    if v in ("ja", "en"):
-        return v
-    try:
-        if sys.platform.startswith("win"):
-            return "ja" if (_windows_ui_langid() & 0x3FF) == 0x11 else "en"      # 0x11 = LANG_JAPANESE
-        for k in ("LC_ALL", "LC_MESSAGES", "LANG"):
-            v = (os.environ.get(k) or "").strip().lower()
-            if v:
-                return "ja" if v.startswith("ja") else "en"
-    except Exception:
-        pass
-    return "en"
+    return v if v in ("ja", "en") else "ja"
 
 
 def startup_language() -> str:
-    """起動のときの言語: 設定に保存してあれば、それ。なければ system_language()。Settings を作る前（起動の記録）に使う"""
+    """起動のときの言語: 設定に保存してあれば、それ。なければ system_language()（日本語）。Settings を作る前（起動の記録）に使う"""
     raw = read_json(SETTINGS_FILE, {})
     v = raw.get("language") if isinstance(raw, dict) else None
     return v if v in ("ja", "en") else system_language()

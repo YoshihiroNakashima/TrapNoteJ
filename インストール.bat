@@ -8,7 +8,7 @@ for %%p in ("%~dp0miniforge3" "%USERPROFILE%\miniforge3" "%LOCALAPPDATA%\minifor
 )
 if not defined ROOT if defined CONDA_PREFIX if exist "%CONDA_PREFIX%\Scripts\activate.bat" set "ROOT=%CONDA_PREFIX%"
 if not defined ROOT (
-  echo conda が見つかりません。インストーラ（TrapNote-Setup-....exe）を使うと、conda がなくても入れられます（Miniforge を一緒に入れます）。
+  echo conda が見つかりません。インストーラ（TrapNoteJ-Setup-....exe）を使うと、conda がなくても入れられます（Miniforge を一緒に入れます）。
   echo 手で入れるときは、Miniforge（https://conda-forge.org/download/）か Miniconda を入れてから、もう一度実行してください。
   pause
   exit /b 1

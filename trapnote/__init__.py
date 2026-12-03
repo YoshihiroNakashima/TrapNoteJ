@@ -8,7 +8,7 @@ import os as _os
 # GitHub の Mac では MPS が使えず、この経路を自動では確かめられないので、備えとして入れてある。確認事項 160 回目）。利用者が自分で決めた値は変えない
 _os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 
-APP_NAME = "TrapNote"
+APP_NAME = "TrapNoteJ"      # TrapNoteJ: 画面・アイコン・インストーラに出す名前。プロジェクトの形（TrapNote フォルダ）と APP_ID は、TrapNote と同じ（docs/trapnotej.md）
 APP_ID = "trapnote"
 VERSION = "0.4.2"
 SCHEMA_VERSION = 13         # data.sqlite の版。上げたときは db.migrate() に移行を書く

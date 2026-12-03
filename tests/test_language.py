@@ -1,5 +1,5 @@
-"""はじめの画面の言語（確認事項 171 回目）: まだ言語を選んでいないときは、PC の表示の言語から決める。
-日本語の PC では日本語、それ以外は英語。見分けられないときも英語（日本語を読めない人に、日本語の画面を出さない）"""
+"""はじめの画面の言語。TrapNoteJ: まだ言語を選んでいないときは、いつも日本語（日本語を先に出す。PC の表示の言語は見ない）。
+画面で選んだ言語は保存され、次からは、それを使う。サーバーが出す文の決まり（T と N）は、TrapNote と同じ"""
 from __future__ import annotations
 
 import ast
@@ -12,57 +12,33 @@ import sys
 def test_system_language_env_override(monkeypatch):
     from trapnote import config
 
-    monkeypatch.setattr(config, "_windows_ui_langid", lambda: 0x0411)       # 日本語の Windows でも、環境変数が先
-    monkeypatch.setenv(config.LANG_ENV, "en")
+    monkeypatch.setenv(config.LANG_ENV, "en")                               # 環境変数（試験用）があれば、それを使う
     assert config.system_language() == "en"
     monkeypatch.setenv(config.LANG_ENV, " JA ")
     assert config.system_language() == "ja"
 
 
-def test_system_language_windows(monkeypatch):
+def test_system_language_is_japanese_everywhere(monkeypatch):
+    """TrapNoteJ: 言語を選んでいないときは、どの OS でも、PC の表示の言語が何でも、日本語"""
     from trapnote import config
 
     monkeypatch.delenv(config.LANG_ENV, raising=False)
-    monkeypatch.setattr(sys, "platform", "win32")
-    for langid, want in ((0x0411, "ja"), (0x0409, "en"), (0x0809, "en"), (0x0407, "en"), (0x0804, "en"), (0x0412, "en"), (0x0011, "ja")):
-        monkeypatch.setattr(config, "_windows_ui_langid", lambda v=langid: v)
-        assert config.system_language() == want, hex(langid)
-
-    def broken():
-        raise OSError("no kernel32")
-
-    monkeypatch.setattr(config, "_windows_ui_langid", broken)               # 見分けられないときは英語
-    assert config.system_language() == "en"
+    for platform in ("win32", "darwin", "linux"):
+        monkeypatch.setattr(sys, "platform", platform)
+        for k in ("LC_ALL", "LC_MESSAGES", "LANG"):
+            monkeypatch.delenv(k, raising=False)
+        assert config.system_language() == "ja", platform
+        for value in ("en_US.UTF-8", "C", "de_DE.UTF-8", "ja_JP.UTF-8"):
+            monkeypatch.setenv("LANG", value)
+            monkeypatch.setenv("LC_ALL", value)
+            assert config.system_language() == "ja", (platform, value)
     monkeypatch.setenv(config.LANG_ENV, "xx")                               # 読めない値は、ないものとして扱う
-    monkeypatch.setattr(config, "_windows_ui_langid", lambda: 0x0411)
     assert config.system_language() == "ja"
-
-
-def test_system_language_posix(monkeypatch):
-    from trapnote import config
-
-    monkeypatch.delenv(config.LANG_ENV, raising=False)
-    monkeypatch.setattr(sys, "platform", "darwin")
-    for k in ("LC_ALL", "LC_MESSAGES", "LANG"):
-        monkeypatch.delenv(k, raising=False)
-    assert config.system_language() == "en"                                 # 何も分からなければ英語
-    monkeypatch.setenv("LANG", "ja_JP.UTF-8")
-    assert config.system_language() == "ja"
-    monkeypatch.setenv("LANG", "en_JP.UTF-8")                               # 表示は英語、地域が日本
-    assert config.system_language() == "en"
-    monkeypatch.setenv("LANG", "ja_JP.UTF-8")
-    monkeypatch.setenv("LC_ALL", "C")                                       # LC_ALL が先
-    assert config.system_language() == "en"
-    monkeypatch.setenv("LC_ALL", "")
-    monkeypatch.setenv("LC_MESSAGES", "de_DE.UTF-8")                        # LC_MESSAGES は LANG より先
-    assert config.system_language() == "en"
-    monkeypatch.setattr(sys, "platform", "linux")
-    monkeypatch.setenv("LC_MESSAGES", "ja_JP.utf8")
-    assert config.system_language() == "ja"
+    assert not hasattr(config, "_windows_ui_langid")                        # PC の表示の言語は、見ない
 
 
 def test_settings_language_default_and_saved(tmp_path, monkeypatch):
-    """設定に言語がなければ PC の表示の言語。選んだ言語（保存してあるもの）は、PC の言語より先"""
+    """設定に言語がなければ、はじめの言語（system_language。ここでは環境変数で決め打ち）。選んだ言語（保存してあるもの）は、それより先"""
     from trapnote import config, lang
 
     f = tmp_path / "settings.json"
@@ -91,10 +67,13 @@ def test_settings_language_default_and_saved(tmp_path, monkeypatch):
     assert s.update({"language": "ja"})["language"] == "ja" and lang.language() == "ja"
     assert config.read_json(f, {})["language"] == "ja"
     assert config.Settings().get("language") == "ja"
-    assert s.update({"language": "zz"})["language"] == "en"                 # 読めない値は、PC の言語に戻る
+    assert s.update({"language": "zz"})["language"] == "en"                 # 読めない値は、はじめの言語（ここでは環境変数の en）に戻る
     assert lang.T("日本語", "English") == "English"
     lang.set_language("ja")
     assert lang.T("日本語", "English") == "日本語"
+    monkeypatch.delenv(config.LANG_ENV)
+    f.unlink()
+    assert config.startup_language() == "ja" and config.Settings().get("language") == "ja"      # TrapNoteJ: 何も決めていなければ、日本語
 
 
 def test_page_html_carries_language(monkeypatch):
@@ -134,6 +113,7 @@ PCT = re.compile(r"%(?:\([^)]*\))?[-+ #0]*(?:\*|\d+)?(?:\.(?:\*|\d+))?[sdifgGeEx
 # 日本語のままでよい文字列（利用者に見せる文ではないもの）。(ファイル, 関数) → "*"（その中のぜんぶ）か、文字列の集まり。
 # 関数の "*" は、そのファイルのぜんぶ。"<module>" は、関数の外（表など）
 JA_DATA = {
+    ("trapnote/brand.py", "<module>"): "*",                               # TrapNoteJ: アプリの名前を言う文の一覧（T に渡す文と同じもの）
     ("app.py", "<module>"): {"（研究用）"},                               # ショートカットの名前（インストーラが作るものと合わせる）
     ("trapnote/fastprobe.py", "*"): "*",                                  # ffprobe に回す理由（中だけで使う。画面にも記録にも出さない）
     ("trapnote/fields.py", "*"): "*",                                     # 追加項目の表（日本語の名前と英語の名前を別に持つ）、区切りの文字

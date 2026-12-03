@@ -507,7 +507,7 @@ async function timelapseDialog() {
       <div style="max-height:22vh;overflow:auto"><table class="list"><tr><th>DataLabel</th><th>Label</th><th>Type</th><th>Default</th><th>${esc(t('tl_role'))}</th></tr>
       ${tpl.controls.map(c => `<tr class="${c.role === 'skip' ? 'off' : ''}"><td>${esc(c.data_label)}</td><td>${esc(c.label)}</td><td>${esc(c.type)}</td><td>${esc(c.default)}</td><td>${esc(roleLabel(c.role))}${c.role === 'species' ? ` (${c.choices.length})` : ''}</td></tr>`).join('')}</table></div>
       ${rows.length ? `<h4>${esc(t('tl_map_title'))}</h4><div class="note">${esc(t('tl_map_help'))}</div>
-      <div style="max-height:34vh;overflow:auto"><table class="list tl-map"><tr><th>Timelapse</th><th>n</th><th>→ TrapNote</th></tr>${rows.map(mapRow).join('')}</table></div>
+      <div style="max-height:34vh;overflow:auto"><table class="list tl-map"><tr><th>Timelapse</th><th>n</th><th>→ ${BRAND_NAME}</th></tr>${rows.map(mapRow).join('')}</table></div>
       <label class="chk" style="margin-top:6px"><input type="checkbox" id="tlOnly" checked> ${esc(t('tl_only_mapped'))}</label>` : ''}`;
     m.querySelector('#tlBody3').innerHTML = `
       <div class="form-row"><label></label><label><input type="checkbox" id="tlTpl" checked> ${esc(t('tl_do_template'))}</label></div>

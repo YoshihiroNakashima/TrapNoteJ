@@ -14,6 +14,8 @@
 """
 from __future__ import annotations
 
+from .brand import brand as _brand        # TrapNoteJ: アプリの名前を言う文だけ、名前を TrapNoteJ にして出す
+
 _lang = "ja"
 
 
@@ -27,7 +29,7 @@ def language() -> str:
 
 
 def T(ja: str, en: str) -> str:
-    return en if _lang == "en" else ja
+    return _brand(en if _lang == "en" else ja)
 
 
 def N(ja: str, en: str) -> tuple[str, str]:

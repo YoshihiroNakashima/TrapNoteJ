@@ -1,0 +1,84 @@
+# TrapNoteJ と TrapNote の違い
+
+TrapNoteJ は、[TrapNote](https://github.com/YoshihiroNakashima/trapnote) の日本語版です。機能は TrapNote と同じで、画面、インストーラ、文書が、日本語から始まります。
+もとにした版は、TrapNote v0.4.2 です。
+
+- 日本語で使う人は、TrapNoteJ を使ってください。
+- 英語から始まる画面がよい人は、TrapNote を使ってください（TrapNoteJ も、画面の「EN」で英語にできます）。
+
+## 同じもの
+
+- 機能、画面の作り、判定の規則、使う AI のモデル。
+- プロジェクトの形。結果は、どちらでも、動画のフォルダの中の `TrapNote` フォルダに入ります（フォルダの名前は、TrapNoteJ でも `TrapNote` です）。
+  TrapNote で作ったプロジェクトは TrapNoteJ でそのまま開けます。逆もできます。
+- 書き出すファイルの形（CSV、Camtrap DP、Timelapse2 など）。
+- Python の環境の名前（`trapnote`）と、その中身。
+
+## 違うもの
+
+| 項目 | TrapNote | TrapNoteJ |
+|---|---|---|
+| アプリの名前（窓の題、デスクトップのアイコン、インストーラ） | TrapNote | TrapNoteJ |
+| はじめの画面の言語 | パソコンの表示の言語（日本語のパソコンでは日本語、それ以外では英語） | いつも日本語（右上の「EN」で英語にできます） |
+| インストーラと、macOS 用の台本の言語 | パソコンの表示の言語 | いつも日本語 |
+| 入れる先の既定のフォルダ（Windows） | `C:\TrapNote` | `C:\TrapNoteJ` |
+| 既定のポート | 8765 | 8775 |
+| README | `README.md` が英語、`README.ja.md` が日本語 | `README.md` が日本語、`README.en.md` が英語 |
+| 論文の事例の資料（`worked_example/`） | あります | ありません（[TrapNote のリポジトリ](https://github.com/YoshihiroNakashima/trapnote/tree/main/worked_example) を見てください） |
+| 書き出したファイルに記録されるアプリの名前（Camtrap DP の `sources`、検出の結果の JSON の `info`、解析のやり直し用のスクリプトの先頭） | TrapNote | TrapNoteJ |
+
+ポートが違うので、同じ PC で、TrapNote と TrapNoteJ を同時に動かせます。
+今後、TrapNoteJ だけの機能を足すことがあります。足したときは、この表に書きます。
+
+## TrapNote を使っている PC に入れる
+
+[取扱説明書の 2.5](manual.ja.md#25-新しい版にする消す) の「TrapNote から替える」を見てください。
+
+TrapNote を入れたフォルダとは別のフォルダに入れたとき、TrapNoteJ のインストーラは、TrapNote のフォルダの中の Python の環境を使いません（TrapNoteJ のフォルダの中に、もう一度作ります）。
+TrapNote のフォルダを消しても、TrapNoteJ がそのまま動くようにするためです。
+
+## 開発する人へ
+
+### リポジトリの成り立ち
+
+TrapNoteJ の `main` は、TrapNote の `main`（v0.4.2 = コミット `fde5c1e`）の上に、TrapNoteJ の変更を重ねたものです。TrapNote の履歴を、そのまま持っています。
+TrapNote のタグ（`v0.4.2` など）は、持っていません。版の番号は、TrapNoteJ のものです（TrapNote の番号とは別に進みます）。
+
+### TrapNoteJ だけの部分
+
+TrapNote の変更を取り込みやすいように、TrapNoteJ だけの部分は、少ない場所にまとめてあります。
+
+| 場所 | 内容 |
+|---|---|
+| `trapnote/__init__.py` | `APP_NAME = "TrapNoteJ"`。`APP_ID`（`trapnote`）は変えていません |
+| `trapnote/config.py` | 既定のポート（8775）。`system_language()` が、いつも `ja` を返します（環境変数 `TRAPNOTE_LANG` があれば、それを使います） |
+| `trapnote/brand.py`、`trapnote/lang.py` | サーバーが出す文の中のアプリの名前を、出すときに TrapNoteJ にします（下の「文の中の名前」） |
+| `static/brand.js`、`static/index.html`、`static/search.html`、`static/dialogs.js`（1 行） | 画面の文の中のアプリの名前を、出すときに TrapNoteJ にします |
+| `trapnote/camtrapdp.py`、`trapnote/detect.py` | 書き出すファイルに記録するアプリの名前に、`APP_NAME` を使います |
+| `app.py` | `--port` の説明の番号 |
+| `installer/`、`install-mac.command`、`start-mac.command`、`インストール.bat` | 名前、既定のフォルダ、言語（日本語が先。英語にするには、インストーラは `/lang=en`、台本は `TRAPNOTE_LANG=en`）、配布ファイルの名前（`TrapNoteJ-Setup-….exe`、`TrapNoteJ-…-macOS-apple-silicon.zip`）、インストーラが探す conda の場所 |
+| `.github/workflows/` | 配布ファイルとフォルダの名前 |
+| `tests/test_trapnotej.py`、`tests/test_language.py`、`tests/test_mac_package.py`、`tests/e2e/run_e2e.py` | TrapNoteJ の決まりの試験 |
+| `README.md`、`README.en.md`、`docs/manual.ja.md`、`docs/manual.md`、`docs/trapnotej.md`、`docs/images/` の図の題 | 文書 |
+
+`docs/technical-notes.md` と `確認事項.md` は、TrapNote のものを、そのまま置いています。
+
+### 文の中の名前
+
+プログラムの文には「TrapNote」と書いてあります。この「TrapNote」には、2 つの意味があります。
+
+- **アプリの名前**（「TrapNote は終了しました」など）。TrapNoteJ では「TrapNoteJ」と出します。
+- **プロジェクトの形**（「TrapNote フォルダ」、「TrapNote のプロジェクト」など）。TrapNoteJ でも、そのまま出します。
+
+文そのものは、TrapNote と同じにしてあります（書き換えると、TrapNote の変更を取り込むたびに食い違うためです）。
+アプリの名前の意味で「TrapNote」と言っている文を、`trapnote/brand.py`（サーバーの文）と `static/brand.js`（画面の文）に並べてあり、出すときに、名前だけを置き換えます。
+
+TrapNote から新しい文を取り込んで、その文に「TrapNote」が入っていると、`tests/test_trapnotej.py` が落ちます。
+どちらの意味かを決めて、アプリの名前なら `brand.py` か `brand.js` の一覧に、プロジェクトの形なら試験の側の一覧に足します。
+
+### 変更の入れ方
+
+- **TrapNote と TrapNoteJ の両方に入れる変更**: TrapNote で作って、TrapNoteJ に取り込みます（TrapNote のリポジトリをリモート `trapnote` として登録しておき、`git cherry-pick -x <コミット>`）。
+  README は、ファイルの名前が入れ替わっています（TrapNote の `README.ja.md` = TrapNoteJ の `README.md`、TrapNote の `README.md` = TrapNoteJ の `README.en.md`）。
+  文書の中のアプリの名前は、TrapNoteJ に直します。取り込んだあと、`python -m pytest tests` を流します。
+- **TrapNoteJ だけの変更**: TrapNoteJ にだけ入れます。できるだけ、新しいファイルに置きます（TrapNote と同じファイルを変える所を、少なくするためです）。この文書の「違うもの」の表に書きます。

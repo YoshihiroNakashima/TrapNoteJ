@@ -54,7 +54,7 @@ jobs:
       - name: Install TrapNote with the installer (no interaction)
         shell: pwsh
         run: |
-          $exe = (Get-ChildItem dist\TrapNote-Setup-*.exe | Select-Object -First 1).FullName
+          $exe = (Get-ChildItem dist\TrapNoteJ-Setup-*.exe | Select-Object -First 1).FullName
           $p = Start-Process -FilePath $exe -ArgumentList '/silent', '/dir=C:\TrapNote', '/ownconda', '/lang=en' -PassThru
           $null = $p.Handle
           $log = 'C:\TrapNote\install.log'
@@ -79,7 +79,7 @@ jobs:
           $py = 'C:\TrapNote\miniforge3\envs\trapnote\python.exe'
           & $py --version
           & $py -m pip list
-          $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'TrapNote.lnk'
+          $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'TrapNoteJ.lnk'
           if (-not (Test-Path $lnk)) { throw "The desktop icon was not created: $lnk" }
           Write-Host "desktop icon: $lnk"
           Get-PSDrive C | Format-Table Name, Used, Free

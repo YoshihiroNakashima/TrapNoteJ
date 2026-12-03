@@ -1,5 +1,5 @@
 # TrapNote の Mac 用の配布ファイル（installer/build_mac_zip.py が作る zip）を、利用者と同じように展開して、install-mac.command で入れ、
-# デスクトップの TrapNote.command で起動し、本物のモデル（MegaDetector と SpeciesNet）で、はじめから終わりまで動かす（tests/e2e/run_e2e.py）。
+# デスクトップの TrapNoteJ.command で起動し、本物のモデル（MegaDetector と SpeciesNet）で、はじめから終わりまで動かす（tests/e2e/run_e2e.py）。
 # GitHub の Mac は Apple シリコンだが、GPU（MPS）は使えないので、CPU で動かす。微調整（方式 B）は、時間がかかるので省く（install.yml と同じ）。
 # ここで確かめられないこと: Finder でのダブルクリックと、ダウンロードしたファイルに付く「隔離」の扱い、Mac の GPU（MPS）。
 # 結果の要点は、注記（notice）としても出す（記録を読めない人にも、ジョブの画面で見えるように）。
@@ -50,26 +50,26 @@ jobs:
       - name: Unpack the package and install with install-mac.command
         run: |
           mkdir -p "$HOME/Apps" "$HOME/Desktop"
-          unzip -q "$RUNNER_TEMP"/dist/TrapNote-*-macOS-apple-silicon.zip -d "$HOME/Apps"
-          cd "$HOME/Apps/TrapNote"
+          unzip -q "$RUNNER_TEMP"/dist/TrapNoteJ-*-macOS-apple-silicon.zip -d "$HOME/Apps"
+          cd "$HOME/Apps/TrapNoteJ"
           ls -l
           test -x install-mac.command
           test -x start-mac.command
-          ./install-mac.command --own-conda
-          test -x "$HOME/Desktop/TrapNote.command"
-          cat "$HOME/Desktop/TrapNote.command"
+          TRAPNOTE_LANG=en ./install-mac.command --own-conda        # 記録を英語にする（下の注記が、英語の行を拾うため）。TrapNoteJ の既定は日本語
+          test -x "$HOME/Desktop/TrapNoteJ.command"
+          cat "$HOME/Desktop/TrapNoteJ.command"
           test -x "$(cat .trapnote-python)"
 
       - name: Show what was installed
         run: |
-          PY=$(cat "$HOME/Apps/TrapNote/.trapnote-python")
+          PY=$(cat "$HOME/Apps/TrapNoteJ/.trapnote-python")
           "$PY" --version
           "$PY" -m pip list
-          du -sh "$HOME/Apps/TrapNote"
+          du -sh "$HOME/Apps/TrapNoteJ"
 
       - name: Start TrapNote with the desktop launcher
         run: |
-          "$HOME/Desktop/TrapNote.command" --no-browser --port 8799 --data-dir "$RUNNER_TEMP/start data" > "$RUNNER_TEMP/start.log" 2>&1 &
+          "$HOME/Desktop/TrapNoteJ.command" --no-browser --port 8799 --data-dir "$RUNNER_TEMP/start data" > "$RUNNER_TEMP/start.log" 2>&1 &
           ok=""
           for i in $(seq 1 90); do
             if curl -fsS http://127.0.0.1:8799/api/ping > "$RUNNER_TEMP/ping.json" 2>/dev/null; then ok=1; break; fi
@@ -84,8 +84,8 @@ jobs:
       - name: Run TrapNote from start to finish with the real models (CPU)
         run: |
           set +e
-          PY=$(cat "$HOME/Apps/TrapNote/.trapnote-python")
-          "$PY" tests/e2e/run_e2e.py --app "$HOME/Apps/TrapNote" --work "$RUNNER_TEMP/e2e" --start-check --skip-finetune \
+          PY=$(cat "$HOME/Apps/TrapNoteJ/.trapnote-python")
+          "$PY" tests/e2e/run_e2e.py --app "$HOME/Apps/TrapNoteJ" --work "$RUNNER_TEMP/e2e" --start-check --skip-finetune \
             --image "Ursus americanus=photos/test_data/american_black_bear.jpg" \
             --image "Bos taurus=photos/test_data/domestic_cattle.jpg" \
             --image "Canis familiaris=photos/test_data/domestic_dog.jpg" \
@@ -105,12 +105,12 @@ jobs:
           if [ -f "$RUNNER_TEMP/build.txt" ]; then
             echo "::notice title=package ($os)::$(grep -o 'contents-sha256 [0-9a-f]*' "$RUNNER_TEMP/build.txt")"
           fi
-          if [ -f "$HOME/Apps/TrapNote/install.log" ]; then
-            echo "::notice title=install.log ($os)::$(grep -E '^(version|folder|conda|python|torch|=== |Done|FAILED|free disk)' "$HOME/Apps/TrapNote/install.log" | cut -c1-200 | enc)$(du -sh "$HOME/Apps/TrapNote" 2>/dev/null | cut -f1) installed"
-            echo "::notice title=install.log, last lines ($os)::$(tail -n 15 "$HOME/Apps/TrapNote/install.log" | cut -c1-300 | enc)"
+          if [ -f "$HOME/Apps/TrapNoteJ/install.log" ]; then
+            echo "::notice title=install.log ($os)::$(grep -E '^(version|folder|conda|python|torch|=== |Done|FAILED|free disk)' "$HOME/Apps/TrapNoteJ/install.log" | cut -c1-200 | enc)$(du -sh "$HOME/Apps/TrapNoteJ" 2>/dev/null | cut -f1) installed"
+            echo "::notice title=install.log, last lines ($os)::$(tail -n 15 "$HOME/Apps/TrapNoteJ/install.log" | cut -c1-300 | enc)"
           fi
           if [ -f "$RUNNER_TEMP/ping.json" ]; then
-            echo "::notice title=started by TrapNote.command ($os)::$(cat "$RUNNER_TEMP/ping.json")"
+            echo "::notice title=started by TrapNoteJ.command ($os)::$(cat "$RUNNER_TEMP/ping.json")"
           fi
           if [ -f "$RUNNER_TEMP/start.log" ]; then
             echo "::notice title=start.log, last lines ($os)::$(tail -n 8 "$RUNNER_TEMP/start.log" | cut -c1-300 | enc)"
@@ -126,7 +126,7 @@ jobs:
           name: logs-mac-package-${{ matrix.os }}
           if-no-files-found: ignore
           path: |
-            ~/Apps/TrapNote/install.log
+            ~/Apps/TrapNoteJ/install.log
             ${{ runner.temp }}/start.log
             ${{ runner.temp }}/e2e.txt
             ${{ runner.temp }}/e2e/server.log

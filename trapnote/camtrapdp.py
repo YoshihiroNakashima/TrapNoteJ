@@ -41,7 +41,7 @@ import os
 import re
 from datetime import datetime, timedelta
 
-from . import VERSION, media
+from . import APP_NAME, VERSION, media
 from .export import _iter_items, _sniff
 from .judge import build_where
 from .species import read_text_any
@@ -769,7 +769,7 @@ def export_camtrapdp(project, out_dir: str, f: dict | None = None, meta: dict | 
             resources=[dict(name=n, path=n + ".csv", profile="tabular-data-resource", format="csv", mediatype="text/csv", encoding="utf-8", schema=f"{BASE_URL}{n}-table-schema.json")
                        for n in ("deployments", "media", "observations")],
             profile=BASE_URL + "camtrap-dp-profile.json", name=_slug(m["title"]), created=datetime.now().astimezone().isoformat(timespec="seconds"),
-            title=m["title"], contributors=[contributor], sources=[dict(title="TrapNote", version=VERSION)],
+            title=m["title"], contributors=[contributor], sources=[dict(title=APP_NAME, version=VERSION)],
             project=dict(title=m["title"], samplingDesign=m["sampling"], captureMethod=m["capture"], individualAnimals=m["individuals"], observationLevel=["event"]))
         if m["description"]:                       # 説明とライセンスは任意。入れたときだけ書く
             pkg["description"] = m["description"]

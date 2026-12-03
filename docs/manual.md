@@ -1,13 +1,13 @@
-English | [日本語](manual.ja.md)
+[日本語](manual.ja.md) | English
 
-# TrapNote User Manual
+# TrapNoteJ User Manual
 
-This manual describes how to use the public edition of TrapNote v0.4.2 (the edition started from the normal desktop icon).
-If you are new to TrapNote, read chapters 1–4 in order; they take you from opening your videos to exporting a CSV. Read chapter 5 onward when you need it.
+This manual describes how to use the public edition of TrapNoteJ v0.4.2 (the edition started from the normal desktop icon). TrapNoteJ is the Japanese edition of [TrapNote](https://github.com/YoshihiroNakashima/trapnote) and has the same functions (the differences are listed in [trapnotej.md](trapnotej.md), in Japanese).
+If you are new to TrapNoteJ, read chapters 1–4 in order; they take you from opening your videos to exporting a CSV. Read chapter 5 onward when you need it.
 
 ## Contents
 
-1. [What TrapNote does](#1-what-trapnote-does)
+1. [What TrapNoteJ does](#1-what-trapnotej-does)
 2. [Installing and starting](#2-installing-and-starting)
 3. [The screen](#3-the-screen)
 4. [Getting started](#4-getting-started)
@@ -27,9 +27,9 @@ If you are new to TrapNote, read chapters 1–4 in order; they take you from ope
 
 ---
 
-## 1. What TrapNote does
+## 1. What TrapNoteJ does
 
-TrapNote reads camera-trap videos and still images, records the species of the animals in them, and exports the records as CSV. The work goes in this order:
+TrapNoteJ reads camera-trap videos and still images, records the species of the animals in them, and exports the records as CSV. The work goes in this order:
 
 1. **Open**: choose a video folder, and its videos appear in a list.
 2. **Auto ID**: the AI finds animals, people and vehicles (MegaDetector) and suggests a species for each animal (SpeciesNet).
@@ -61,17 +61,17 @@ Good to know:
 
 ### 2.2 Installing on Windows
 
-Most Windows users install TrapNote with the installer, as described here. If you have the source code instead of the installer (a clone of the repository, or a copy downloaded as a ZIP file), see [2.6](#26-installing-from-the-source-code-windows-macos-and-linux).
+Most Windows users install TrapNoteJ with the installer, as described here. If you have the source code instead of the installer (a clone of the repository, or a copy downloaded as a ZIP file), see [2.6](#26-installing-from-the-source-code-windows-macos-and-linux).
 
-1. Run `TrapNote-Setup-….exe` (from the [Releases page](https://github.com/YoshihiroNakashima/trapnote/releases/latest), or the file you were given).
+1. Run `TrapNoteJ-Setup-….exe` (from the [Releases page](https://github.com/YoshihiroNakashima/TrapNoteJ/releases/latest), or the file you were given).
    If Windows shows "Windows protected your PC", click "More info" and then "Run anyway".
 2. Check the install folder and click "Install".
-   - The default is `C:\TrapNote`. Use only ASCII letters and digits in the folder name.
+   - The default is `C:\TrapNoteJ`. Use only ASCII letters and digits in the folder name.
    - Installation takes 10–30 minutes. Stay connected to the internet during that time.
-   - An existing Anaconda or other Python installation on the PC is not affected (TrapNote creates its own Python environment inside the install folder).
-3. When installation finishes, a "TrapNote" icon appears on the desktop.
+   - An existing Anaconda or other Python installation on the PC is not affected (TrapNoteJ creates its own Python environment inside the install folder).
+3. When installation finishes, a "TrapNoteJ" icon appears on the desktop.
 
-The first time you use "Auto ID" or "Detect only", TrapNote downloads the AI models (about 0.5 GB in total; about 0.8 GB on a computer with an NVIDIA GPU, which uses a larger detection model). This also needs an internet connection.
+The first time you use "Auto ID" or "Detect only", TrapNoteJ downloads the AI models (about 0.5 GB in total; about 0.8 GB on a computer with an NVIDIA GPU, which uses a larger detection model). This also needs an internet connection.
 
 ### 2.3 Installing on macOS and Linux
 
@@ -79,45 +79,48 @@ On macOS, an Apple silicon Mac (M1 or later) is required.
 
 **macOS, with the package**
 
-1. Download `TrapNote-…-macOS-apple-silicon.zip` from the [Releases page](https://github.com/YoshihiroNakashima/trapnote/releases/latest) and unzip it. Put the `TrapNote` folder somewhere whose path has no spaces and only ASCII letters and digits (for example, directly in your home folder).
+1. Download `TrapNoteJ-…-macOS-apple-silicon.zip` from the [Releases page](https://github.com/YoshihiroNakashima/TrapNoteJ/releases/latest) and unzip it. Put the `TrapNoteJ` folder somewhere whose path has no spaces and only ASCII letters and digits (for example, directly in your home folder).
 2. Double-click `install-mac.command` in the folder. A Terminal window opens and creates the Python environment (about 10 minutes). Stay connected to the internet during that time.
-   - conda does not have to be installed. If the Mac has no conda environment named `trapnote` yet, the script puts its own copy of conda (Miniforge) inside the `TrapNote` folder. Your shell configuration files are not changed.
+   - conda does not have to be installed. If the Mac has no conda environment named `trapnote` yet, the script puts its own copy of conda (Miniforge) inside the `TrapNoteJ` folder. Your shell configuration files are not changed.
    - What it did is recorded in `install.log` in the folder. If it stops (for example, because the network was cut), run it again.
    - If macOS refuses to open the file because it cannot verify the developer, allow it under System Settings → Privacy & Security ("Open Anyway"), or open Terminal (in Applications → Utilities), type `sh ` (with a space after it), drag `install-mac.command` into the window and press Return.
-3. When it finishes, `TrapNote.command` is on the desktop. Double-click it to start TrapNote.
+3. When it finishes, `TrapNoteJ.command` is on the desktop. Double-click it to start TrapNoteJ.
 
 **Linux, or macOS from the command line**
 
-Install TrapNote from the source code, as described in [2.6](#26-installing-from-the-source-code-windows-macos-and-linux).
+Install TrapNoteJ from the source code, as described in [2.6](#26-installing-from-the-source-code-windows-macos-and-linux).
 
 ### 2.4 Starting and quitting
 
-- **Start**: on Windows, double-click the "TrapNote" icon on the desktop. The screen opens in its own window. On macOS, double-click `TrapNote.command` on the desktop (or `start-mac.command` in the `TrapNote` folder); a Terminal window stays open while TrapNote is running. If TrapNote was installed from the source code, start it from a terminal ([2.6](#26-installing-from-the-source-code-windows-macos-and-linux)).
+- **Start**: on Windows, double-click the "TrapNoteJ" icon on the desktop. The screen opens in its own window. On macOS, double-click `TrapNoteJ.command` on the desktop (or `start-mac.command` in the `TrapNoteJ` folder); a Terminal window stays open while TrapNoteJ is running. If TrapNoteJ was installed from the source code, start it from a terminal ([2.6](#26-installing-from-the-source-code-windows-macos-and-linux)).
 - **Quit**: click "Quit" at the top right of the screen. Closing the window alone leaves the program running in the background (clicking the icon again reopens the screen).
-- **Language**: the first time, TrapNote opens in the display language of the computer: in Japanese on a Japanese-language system, and in English on any other. To change the language, click the button at the top right (it reads "EN" on the Japanese screen and "日本語" on the English screen), or use "Language" in "Settings". If a window is open on the screen, the first click only closes it, so click the button once more. The choice is kept for the next start.
+- **Language**: the first time, TrapNoteJ opens in Japanese. For English, click "EN" at the top right, or use "Language" in "Settings" (the button then reads "日本語" and switches back). If a window is open on the screen, the first click only closes it, so click the button once more. The choice is kept for the next start.
 
 ### 2.5 Updating and uninstalling
 
-- **Update**: run the new `TrapNote-Setup-….exe` and choose the same folder. Only the program is replaced; your settings, models and existing judgements are kept.
-- **Uninstall**: delete the desktop icon and the install folder (`C:\TrapNote`). The `TrapNote` folders inside your video folders (the judgement results) remain unless you delete them yourself.
-- **On macOS, with the package**: to update, unzip the new package and copy the *contents* of its `TrapNote` folder into your existing `TrapNote` folder, replacing the files there. **Do not replace the `TrapNote` folder itself**: that would delete your settings and models (`data`) and the Python environment (`miniforge3`). To uninstall, delete the `TrapNote` folder and `TrapNote.command` on the desktop.
-- **If TrapNote was installed from the source code**: to update, run `git pull` in its folder. If the source code came as a ZIP file, download the new ZIP file and copy its contents over the old files instead; your settings and models (the `data` folder) are kept. To uninstall, delete the folder and remove the Python environment with `conda env remove -n trapnote`.
+- **Update**: run the new `TrapNoteJ-Setup-….exe` and choose the same folder. Only the program is replaced; your settings, models and existing judgements are kept.
+- **Switching from TrapNote**: on a PC that already has TrapNote, there are two ways to install. Either way, your existing projects open as they are.
+  - **Choose the folder where TrapNote is installed** (for example `C:\TrapNote`): quit TrapNote first. The program is replaced by TrapNoteJ. The settings, the models and the Python environment are kept and reused. A "TrapNoteJ" icon is created on the desktop; the earlier "TrapNote" icon remains, so delete it if you do not need it (either icon starts TrapNoteJ).
+  - **Install into another folder** (the default `C:\TrapNoteJ`): TrapNote and TrapNoteJ can both be used, even at the same time. The Python environment and the AI models are installed once more, in the TrapNoteJ folder (about 10 GB), and the settings start afresh.
+- **Uninstall**: delete the desktop icon and the install folder (`C:\TrapNoteJ`). The `TrapNote` folders inside your video folders (the judgement results) remain unless you delete them yourself.
+- **On macOS, with the package**: to update, unzip the new package and copy the *contents* of its `TrapNoteJ` folder into your existing `TrapNoteJ` folder, replacing the files there. **Do not replace the `TrapNoteJ` folder itself**: that would delete your settings and models (`data`) and the Python environment (`miniforge3`). To uninstall, delete the `TrapNoteJ` folder and `TrapNoteJ.command` on the desktop.
+- **If TrapNoteJ was installed from the source code**: to update, run `git pull` in its folder. If the source code came as a ZIP file, download the new ZIP file and copy its contents over the old files instead; your settings and models (the `data` folder) are kept. To uninstall, delete the folder and remove the Python environment with `conda env remove -n trapnote`.
 - **If installation fails**: see [chapter 16](#16-troubleshooting).
 
 ### 2.6 Installing from the source code (Windows, macOS and Linux)
 
-Follow these steps if you have the source code instead of the installer or the macOS package: a clone of the repository, or a copy downloaded as a ZIP file. They are the way to install on Linux and an alternative on Windows and macOS. They are also the only way with an anonymised copy of the repository (for example, one prepared for peer review), because the Releases page cannot be opened from such a copy. The program is the same as the one the installer and the package install.
+Follow these steps if you have the source code instead of the installer or the macOS package: a clone of the repository, or a copy downloaded as a ZIP file. They are the way to install on Linux and an alternative on Windows and macOS. The program is the same as the one the installer and the package install.
 
 1. Install conda if you do not have it ([Miniforge](https://github.com/conda-forge/miniforge) is enough).
 2. Get the source code. Either clone the repository:
 
    ```
-   git clone https://github.com/YoshihiroNakashima/trapnote.git
+   git clone https://github.com/YoshihiroNakashima/TrapNoteJ.git
    ```
 
    or download it as a ZIP file and unzip it.
 3. Open a terminal in the folder that contains `app.py`. On Windows, open "Miniforge Prompt" (or "Anaconda Prompt") from the Start menu and type `cd /d ` followed by the path of that folder.
-4. Run these four commands. The first three create a Python environment named `trapnote` (5 to 20 minutes; stay connected to the internet), and the last one starts TrapNote:
+4. Run these four commands. The first three create a Python environment named `trapnote` (5 to 20 minutes; stay connected to the internet), and the last one starts TrapNoteJ:
 
    ```
    conda env create -f env/trapnote-env.yml
@@ -126,9 +129,9 @@ Follow these steps if you have the source code instead of the installer or the m
    python app.py
    ```
 
-From the second time on, open a terminal in the same folder and run `conda activate trapnote` and then `python app.py`. Leave the terminal open while TrapNote is running; it shows a log.
+From the second time on, open a terminal in the same folder and run `conda activate trapnote` and then `python app.py`. Leave the terminal open while TrapNoteJ is running; it shows a log.
 
-- **Windows PC with an NVIDIA GPU**: the commands above install the CPU build of PyTorch. To use the GPU, quit TrapNote if it is running, and run the following once after `conda activate trapnote` (the installer does this by itself):
+- **Windows PC with an NVIDIA GPU**: the commands above install the CPU build of PyTorch. To use the GPU, quit TrapNoteJ if it is running, and run the following once after `conda activate trapnote` (the installer does this by itself):
 
   ```
   pip install --upgrade --force-reinstall --no-deps --index-url https://download.pytorch.org/whl/cu128 torch torchvision
@@ -137,14 +140,14 @@ From the second time on, open a terminal in the same folder and run `conda activ
 - On Windows, and on macOS if Chrome or Edge is installed, the screen opens in its own window; otherwise, and on Linux, it opens in the default browser.
 - If no window for choosing a folder appears (for example, on a computer without a desktop), paste the path of the folder into the box next to "Open project" and press Enter.
 - To start another edition ([chapter 15](#15-the-three-editions)), add `--edition lite` or `--edition research` to `python app.py`.
-- The "Auto ID" window shows whether a GPU will be used: "CUDA ✓" for an NVIDIA GPU, "Apple MPS ✓" for the GPU of an Apple silicon Mac, and "CUDA ✗" when TrapNote will run on the CPU.
+- The "Auto ID" window shows whether a GPU will be used: "CUDA ✓" for an NVIDIA GPU, "Apple MPS ✓" for the GPU of an Apple silicon Mac, and "CUDA ✗" when TrapNoteJ will run on the CPU.
 - These steps do not use the `.bat` and `.command` files in the folder. The `.bat` files, which have Japanese names, are helper scripts for Japanese-language Windows. They are saved in the character encoding of Japanese Windows (Shift_JIS), so their messages can look garbled in a web browser. The `.command` files belong to the macOS package.
 
 ---
 
 ## 3. The screen
 
-![TrapNote screen layout](images/screen-layout.svg)
+![TrapNoteJ screen layout](images/screen-layout.svg)
 
 | No. | Name | What it does |
 |---|---|---|
@@ -214,7 +217,7 @@ Supported formats are AVI, MP4, MOV, MKV, M4V, MPG, WMV, MTS, 3GP and WebM for v
 A `TrapNote` folder is created inside the folder you opened. All results, such as judgements, are stored there.
 Next time, you can choose the project from "Recent projects" under "Open project". After adding or removing videos, click "Rescan" to update the list.
 
-> **About the recording time**: TrapNote looks for the recording time in the video's own metadata, then in the EXIF data, then in the file's modification time. AVI files often carry no recording time; the modification time is then used, and the list shows `(mtime)`. If the camera clock was wrong, you can correct it later ([6.4](#64-correcting-the-camera-clock)).
+> **About the recording time**: TrapNoteJ looks for the recording time in the video's own metadata, then in the EXIF data, then in the file's modification time. AVI files often carry no recording time; the modification time is then used, and the list shows `(mtime)`. If the camera clock was wrong, you can correct it later ([6.4](#64-correcting-the-camera-clock)).
 
 ### 4.3 Choosing the station folders
 
@@ -249,7 +252,7 @@ The species shown in the right-hand panel, and the species that Auto ID can assi
 2. Type the country name or its three-letter ISO code (for example KEN) in "Country of the study area". The candidate species of that country (the species that SpeciesNet, the AI of Auto ID, knows) appear at once in the lower part of the window. Auto ID removes candidates that do not occur in the country.
 3. In the "Registered species" table, tick "Use" for the species that can occur at your site. For species that are not in the table, tick them in the candidates below and click "Register the chosen"; they move into the table (only mammals are listed at first; birds and others can be shown too).
 4. Add species that are not among the candidates with "+ Register species". There are three ways to register.
-   - **Enter one species**: type the name and the scientific name. As you type the scientific name, TrapNote shows whether Auto ID can assign it.
+   - **Enter one species**: type the name and the scientific name. As you type the scientific name, TrapNoteJ shows whether Auto ID can assign it.
    - **Register many from a CSV**: write a CSV with "Write the template…", add one species per row in Excel or similar, then load it with "Choose the CSV…". Before anything is registered, a table shows which species will be added and which will be changed.
    - **Choose from the SpeciesNet list**: the same list as the candidates in the lower part of the window (for when you come from "+ Add" in the right-hand panel).
 5. Give frequently used species a "Key" (one character) so that you can select them from the keyboard. You can also set the keys with "Keys…" on the screen where you watch videos ([4.6](#46-watching-and-confirming-videos)).
@@ -274,7 +277,7 @@ The "Auto ID" column of the table shows whether Auto ID can assign the species.
 | none | Not assigned by Auto ID (no scientific name, or a name SpeciesNet does not have). You can still choose it by eye |
 | not checked | Unknown until the SpeciesNet model has been downloaded |
 
-> **Using TrapNote outside Japan**: set "Country of the study area" to your country (three-letter ISO code). With JPN, candidates that do not occur in Japan are removed. Leave it empty for no restriction.
+> **Using TrapNoteJ outside Japan**: set "Country of the study area" to your country (three-letter ISO code). With JPN, candidates that do not occur in Japan are removed. Leave it empty for no restriction.
 
 ### 4.5 Running Auto ID
 
@@ -366,7 +369,7 @@ The controls above the list narrow down which videos are shown.
 | Sorting | Station and date, date, name, status, confidence and more |
 | ★ | Show favourites only |
 
-Filters work independently of the folder selected in the tree, and they are kept the next time you start TrapNote. While a filter is active, a blue "Filters on n ✕" badge appears next to the count. **If the list is empty, click this badge first to clear the filters.**
+Filters work independently of the folder selected in the tree, and they are kept the next time you start TrapNoteJ. While a filter is active, a blue "Filters on n ✕" badge appears next to the count. **If the list is empty, click this badge first to clear the filters.**
 
 "Advanced search" opens a separate window for detailed conditions (several stations or species to include or exclude, time of day, video length, recorded fields). Frequently used conditions can be saved.
 
@@ -464,7 +467,7 @@ To review only the videos where the two disagree, choose "Disagrees with AI" in 
 You can import the species names of CSV files you made before as judgements.
 
 1. With a project open, click "Read CSV" on the toolbar.
-2. Choose the CSV file and check the species column and the other settings. Where a species name in the CSV is not matched to a TrapNote species automatically, choose the species in the table.
+2. Choose the CSV file and check the species column and the other settings. Where a species name in the CSV is not matched to a TrapNoteJ species automatically, choose the species in the table.
 3. Import the file.
 
 - Videos are matched by the Season, Station and File columns. Rows that do not belong to this project are skipped.
@@ -473,7 +476,7 @@ You can import the species names of CSV files you made before as judgements.
 
 ### 8.2 Read Timelapse
 
-You can import a Timelapse2 template (.tdb) and its results (.ddb). "Read Timelapse" opens a window with four steps (choose the files, check what was read, decide how to import, import). In the table of step 2, choose which TrapNote species each Timelapse species code stands for.
+You can import a Timelapse2 template (.tdb) and its results (.ddb). "Read Timelapse" opens a window with four steps (choose the files, check what was read, decide how to import, import). In the table of step 2, choose which TrapNoteJ species each Timelapse species code stands for.
 
 ---
 
@@ -490,7 +493,7 @@ Besides CSV, you can export in formats used by other software. "Export data" on 
 
 ### 9.1 Camtrap DP format
 
-[Camtrap DP](https://camtrap-dp.tdwg.org/) (Camera Trap Data Package) is the standard format for exchanging camera-trap data. Use it to publish and share data or to analyse them with R packages such as camtrapdp. TrapNote writes version 1.0.2 as four files in one folder.
+[Camtrap DP](https://camtrap-dp.tdwg.org/) (Camera Trap Data Package) is the standard format for exchanging camera-trap data. Use it to publish and share data or to analyse them with R packages such as camtrapdp. TrapNoteJ writes version 1.0.2 as four files in one folder.
 
 | File | Contents |
 |---|---|
@@ -528,7 +531,7 @@ Good to know:
 - For stations without setup and retrieval times, the first and last video of the station are used as start and end. This is shorter than the time the camera was actually running, so enter the setup and retrieval times before calculating capture rates and the like.
 - Each video is written as one "event". Judgements are written as follows:
 
-| Judgement in TrapNote | observationType |
+| Judgement in TrapNoteJ | observationType |
 |---|---|
 | A species | animal (scientificName comes from the species list) |
 | Empty | blank |
@@ -588,7 +591,7 @@ Good to know:
 
 ### 9.4 Reproducibility script
 
-Work done by clicking in a window leaves no record that someone else can run again. TrapNote can therefore write a Python script that repeats the automated steps with exactly the settings that were used. The script runs from one command, without opening the interface.
+Work done by clicking in a window leaves no record that someone else can run again. TrapNoteJ can therefore write a Python script that repeats the automated steps with exactly the settings that were used. The script runs from one command, without opening the interface.
 
 | Script | Where to write it | What it re-runs |
 |---|---|---|
@@ -598,7 +601,7 @@ Work done by clicking in a window leaves no record that someone else can run aga
 To run a script:
 
 1. Write the script. It is saved in `TrapNote/exports/scripts/` in the project, and the window shows the command that runs it.
-2. Quit TrapNote.
+2. Quit TrapNoteJ.
 3. Paste the command into the Command Prompt (Windows) or a terminal (macOS) and press Enter.
 
 What to know:
@@ -615,7 +618,7 @@ Options (add them after the command):
 
 | Option | Meaning |
 |---|---|
-| `--project DIR`, `--app DIR` | The project folder and the TrapNote application folder, if they have moved |
+| `--project DIR`, `--app DIR` | The project folder and the TrapNoteJ application folder, if they have moved |
 | `--device X` | `auto`, `cuda`, `mps` or `cpu` |
 | `--skip-detect` | Skip detection and use the stored results as they are |
 | `--csv FILE` | Also write the results of the project to a CSV file |
@@ -644,7 +647,7 @@ The import rule is "verified > Auto ID > unprocessed". Videos that are verified 
 
 ### 10.3 Handing over videos
 
-Select videos in the list, right-click, choose "Export videos… (selected videos)" and pick "Openable in TrapNote". This creates a folder that holds the videos together with their judgements. The recipient can open it with "Open project" ([12.1](#121-exporting-videos)).
+Select videos in the list, right-click, choose "Export videos… (selected videos)" and pick "Openable in TrapNoteJ". This creates a folder that holds the videos together with their judgements. The recipient can open it with "Open project" ([12.1](#121-exporting-videos)).
 
 ---
 
@@ -676,7 +679,7 @@ Select videos in the list, right-click and choose "Export videos… (selected vi
 | Export as | What you get |
 |---|---|
 | Video files only | The videos and a list in CSV (`video_list.csv`) |
-| Openable in TrapNote | The videos and a `TrapNote` folder (judgements, boxes, notes and so on). The exported folder can be opened with "Open project" |
+| Openable in TrapNoteJ | The videos and a `TrapNote` folder (judgements, boxes, notes and so on). The exported folder can be opened with "Open project" |
 
 AVI and similar files can be converted to MP4 while exporting. If you export to the same destination again, files that are already there are skipped and the export continues from where it stopped.
 
@@ -710,7 +713,7 @@ The results are in the `TrapNote` folder inside the video folder you opened.
 
 ### 13.2 App data
 
-The `data` folder inside the install folder (`C:\TrapNote`) holds the app-wide settings, the downloaded AI models and the log (`app.log`).
+The `data` folder inside the install folder (`C:\TrapNoteJ`) holds the app-wide settings, the downloaded AI models and the log (`app.log`).
 
 ---
 
@@ -741,17 +744,17 @@ You can also check the keys on the screen by opening "Keyboard" at the bottom of
 
 ## 15. The three editions
 
-TrapNote comes in three editions that run the same program. They share the same project format and differ only in which features appear on the screen.
+TrapNoteJ comes in three editions that run the same program. They share the same project format and differ only in which features appear on the screen.
 
 | Edition | How to start | Contents |
 |---|---|---|
-| Public | The "TrapNote" icon, or `python app.py` | Everything in this manual |
-| Lite | The "TrapNote Lite" icon, or `python app.py --edition lite` | Detection (MegaDetector) and verification by eye. No species AI, agreement or retraining |
+| Public | The "TrapNoteJ" icon, or `python app.py` | Everything in this manual |
+| Lite | The "TrapNoteJ Lite" icon, or `python app.py --edition lite` | Detection (MegaDetector) and verification by eye. No species AI, agreement or retraining |
 | Research | `python app.py --edition research` | The public edition plus random sampling from large video collections, accuracy measurement with evaluation batches and more. The procedures are in the [technical notes](technical-notes.md) (in Japanese) |
 
-The Lite icon is created when you tick "Also create an icon for TrapNote Lite (detection and manual verification only)" during installation.
-The commands are run in the install folder with TrapNote's Python environment (on Windows, usually `miniforge3\envs\trapnote\python.exe` in the install folder; on macOS and Linux, after `conda activate trapnote`). The files `起動.bat`, `起動（Lite）.bat` and `起動（研究用）.bat` in the install folder do the same on a Japanese-language Windows.
-If you start one edition while another is running, the running one is stopped and the new one starts, provided no job is running. If a job is running, it is not stopped and TrapNote tells you so.
+The Lite icon is created when you tick "Also create an icon for TrapNoteJ Lite (detection and manual verification only)" during installation.
+The commands are run in the install folder with TrapNoteJ's Python environment (on Windows, usually `miniforge3\envs\trapnote\python.exe` in the install folder; on macOS and Linux, after `conda activate trapnote`). The files `起動.bat`, `起動（Lite）.bat` and `起動（研究用）.bat` in the install folder do the same on a Japanese-language Windows.
+If you start one edition while another is running, the running one is stopped and the new one starts, provided no job is running. If a job is running, it is not stopped and TrapNoteJ tells you so.
 
 ---
 
@@ -761,13 +764,13 @@ If you start one edition while another is running, the running one is stopped an
 |---|---|
 | Running the installer shows "Windows protected your PC" | Click "More info" and then "Run anyway" (the installer is not signed) |
 | Installation fails part way | See `install.log` in the install folder. If an existing Python environment seems to be the cause, tick "Do not reuse an existing Python environment (trapnote); create it in a private Miniforge" in the installer and try again |
-| On a Mac, `conda env create` stops with "No matching distribution found for torch" | The Mac has an Intel processor. TrapNote needs an Apple silicon Mac (M1 or later), because current versions of PyTorch are not distributed for Intel Macs |
+| On a Mac, `conda env create` stops with "No matching distribution found for torch" | The Mac has an Intel processor. TrapNoteJ needs an Apple silicon Mac (M1 or later), because current versions of PyTorch are not distributed for Intel Macs |
 | The list is empty | Click "Filters on n ✕" next to the count to clear the filters. Also check that a different folder is not selected in the folder tree |
 | Added videos do not appear in the list | Click "Rescan" |
 | The "Auto ID" window says "torch / megadetector / speciesnet are not installed" | The parts that run the AI are missing. Run the installer again |
 | The models cannot be downloaded | The first Auto ID needs an internet connection (the models come from GitHub and Kaggle). Check that your organisation's network does not block them |
-| Auto ID runs on the CPU although there is a GPU | An old NVIDIA driver prevents GPU use. Update the driver to version 570 or later. If TrapNote was installed from the source code on Windows, also run the command for NVIDIA GPUs in [2.6](#26-installing-from-the-source-code-windows-macos-and-linux) |
-| On a PC without a GPU, Auto ID or Detect only takes tens of seconds per video | (1) Update TrapNote ([2.5](#25-updating-and-uninstalling)). On CPUs that have performance and efficiency cores (Intel 12th generation and later, Core Ultra), versions before 21 November 2026 let Windows run TrapNote's computation on the efficiency cores only. (2) Set "MegaDetector" in the Auto ID window to "auto". redwood and MDv5 are meant for GPUs and take more than 20 times longer on a CPU. (3) Plug in a laptop. (4) Long videos take roughly proportionally longer |
+| Auto ID runs on the CPU although there is a GPU | An old NVIDIA driver prevents GPU use. Update the driver to version 570 or later. If TrapNoteJ was installed from the source code on Windows, also run the command for NVIDIA GPUs in [2.6](#26-installing-from-the-source-code-windows-macos-and-linux) |
+| On a PC without a GPU, Auto ID or Detect only takes tens of seconds per video | (1) Update TrapNoteJ ([2.5](#25-updating-and-uninstalling)). On CPUs that have performance and efficiency cores (Intel 12th generation and later, Core Ultra), versions before 21 November 2026 let Windows run TrapNoteJ's computation on the efficiency cores only. (2) Set "MegaDetector" in the Auto ID window to "auto". redwood and MDv5 are meant for GPUs and take more than 20 times longer on a CPU. (3) Plug in a laptop. (4) Long videos take roughly proportionally longer |
 | It takes a while from opening a video until it plays | Videos in formats the browser cannot play directly are converted for playback first. The next few videos are prepared in advance, so you do not wait when watching them in a row |
 | The recording time is wrong | Videos marked `(mtime)` in the list use the file's modification time. Correct it with 🕓 ([6.4](#64-correcting-the-camera-clock)) |
 | The "Advanced search" window does not open | The browser is blocking pop-ups. Allow them |
@@ -775,9 +778,9 @@ If you start one edition while another is running, the running one is stopped an
 | The disk is full | Playback videos and other caches can be deleted under "Caches" at the bottom of "Settings" |
 | The Camtrap DP export reports "required value missing" | The latitude and longitude of the stations have not been loaded. Enter them in the station CSV and load it ([9.1](#91-camtrap-dp-format)) |
 | The YOLO export produces no images | No video with boxes is in the range. Run Auto ID (or Detect only) first. Videos without boxes are not exported ([9.2](#92-yolo-format-images-and-labels)) |
-| "Could not restart" is shown | A job is running in another edition. Start TrapNote again after the job has finished |
+| "Could not restart" is shown | A job is running in another edition. Start TrapNoteJ again after the job has finished |
 
-If the problem persists, report it on GitHub Issues or to the person who gave you TrapNote, and attach `data\app.log` from the install folder (or `install.log` for installation problems).
+If the problem persists, report it on GitHub Issues or to the person who gave you TrapNoteJ, and attach `data\app.log` from the install folder (or `install.log` for installation problems).
 
 ---
 

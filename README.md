@@ -1,67 +1,70 @@
-English | [日本語](README.ja.md)
+日本語 | [English](README.en.md)
 
-# TrapNote
+# TrapNoteJ
 
-TrapNote is an app for organising camera-trap videos and still images and identifying the species in them, entirely on your own PC.
+カメラトラップ（自動撮影カメラ）の動画と静止画を、手元の PC だけで整理し、種を判別するためのアプリです。
 
-The AI (MegaDetector and SpeciesNet) suggests a species for each video, a person checks the suggestion, and the checked results can be used to retrain the AI for your own study site. Results are exported as CSV.
+AI（MegaDetector と SpeciesNet）が付けた種の候補を人が確認し、確認した結果を使って、AI を自分の調査地に合わせて学習し直せます。結果は CSV に書き出します。
 
-![TrapNote screen layout](docs/images/screen-layout.svg)
+TrapNoteJ は、[TrapNote](https://github.com/YoshihiroNakashima/trapnote) の日本語版です。機能は TrapNote と同じで、画面、インストーラ、文書が、日本語から始まります。プロジェクトの形も同じなので、TrapNote で作ったプロジェクトを、そのまま開けます。違いは、[TrapNoteJ と TrapNote の違い](docs/trapnotej.md) にまとめてあります。
 
-## Features
+![TrapNoteJ の画面の構成](docs/images/screen-layout.ja.svg)
 
-- **Built for video**: plays the MJPEG AVI files common in camera traps without waiting for conversion. Still images work too.
-- **Runs on your own PC**: videos are never uploaded to the cloud, and the original files are left untouched.
-- **No programming**: everything is done in a browser window. The interface can be switched between English and Japanese.
-- **Adapts the AI to your study site**: retrain from your verified judgements and compare the accuracy before and after training.
-- **Reuses your existing records**: import existing CSV files and Timelapse2 records.
-- **Exports in standard formats**: besides CSV, export as Camtrap DP (the standard format for publishing and sharing camera-trap data) or in YOLO format (training data for object detection: images of video frames with their labels).
-- **Reproducible**: writes Python scripts that re-run the automated steps (detection, species classification and retraining) with the recorded settings, without the interface.
+## 特徴
 
-## Requirements
+- **動画に対応**: カメラトラップに多い MJPEG の AVI も、変換を待たずに再生します。静止画も扱えます。
+- **手元の PC で完結**: 動画をクラウドに上げません。元の動画には手を加えません。
+- **プログラミング不要**: 操作はすべてブラウザの画面で行います。画面は日本語です（英語にも切り替えられます）。
+- **AI を調査地に合わせられる**: 確認した判定から学習し、学習の前後の正答率を比べられます。
+- **これまでの記録を活かせる**: 既存の CSV や Timelapse2 の記録を取り込めます。
+- **標準の形式で書き出せる**: CSV のほかに、Camtrap DP（データの公開や共有のための標準の形式）と、YOLO 形式（物体検出の学習データ。動画のフレームの画像とラベル）で書き出せます。
+- **やり直せる**: 自動の処理（検出、種の判別、追加学習）を、記録した設定でやり直す Python のスクリプトを書き出せます。画面を開かずに動きます。
 
-| Item | Details |
+## 必要なもの
+
+| 項目 | 内容 |
 |---|---|
-| OS | Windows (installer available). macOS on Apple silicon (a package with an install script). Linux: install from the source code. Intel Macs are not supported |
-| Browser | Edge or Chrome |
-| Disk | About 10 GB (Python environment and AI models) |
-| Network | Only during installation and the first time the AI is used |
-| GPU | Not required. An NVIDIA GPU (driver 570 or later) makes Auto ID and training faster |
+| OS | Windows（インストーラあり）。macOS（Apple シリコン）は、配布ファイルの中の台本で入れます。Linux は、ソースコードから入れます。Intel の Mac では使えません |
+| ブラウザ | Edge または Chrome |
+| ディスク | 約 10 GB（Python の環境と AI のモデル） |
+| ネットワーク | インストールのときと、はじめて AI を使うときだけ |
+| GPU | なくても動きます。NVIDIA の GPU（ドライバ 570 以降）があると、自動判定と学習が速くなります |
 
-## Installation
+## インストール
 
-Most users install TrapNote with the **installer** (Windows) or the **install package** (macOS). Both are downloaded from the [Releases page](https://github.com/YoshihiroNakashima/trapnote/releases/latest) and create the Python environment by themselves, so conda does not have to be installed beforehand.
+ふつうは、Windows では**インストーラ**、macOS では**配布ファイル**（インストール用の台本が入った zip）で入れます。どちらも [Releases のページ](https://github.com/YoshihiroNakashima/TrapNoteJ/releases/latest) から取ってきます。Python の環境は、どちらも自分で作るので、conda を先に入れておく必要はありません。
 
-If you have the source code instead (a clone of this repository, or a copy downloaded as a ZIP file), follow "From the source code" below. That is also the way to install on Linux, and the only way with an anonymised copy of this repository (for example, one prepared for peer review): the Releases page cannot be opened from such a copy, so the installer and the install package are not available there. The program is the same in every case; only the way of installing it differs.
+ソースコードが手元にある場合（このリポジトリを clone したか、ZIP で取ってきた場合）は、下の「ソースコードから入れる」の手順で入れます。Linux も、この手順です。どの入れ方でも、入るプログラムは同じです。違うのは、入れ方だけです。
 
 ### Windows
 
-1. Download `TrapNote-Setup-….exe` from the [Releases page](https://github.com/YoshihiroNakashima/trapnote/releases/latest) and run it.
-   If Windows shows "Windows protected your PC", click "More info" and then "Run anyway".
-2. Check the install folder (default `C:\TrapNote`) and click "Install". Installation takes 10–30 minutes.
-3. Start TrapNote from the "TrapNote" icon on the desktop.
+1. [Releases のページ](https://github.com/YoshihiroNakashima/TrapNoteJ/releases/latest) から `TrapNoteJ-Setup-….exe` を取ってきて、実行します。
+   「Windows によって PC が保護されました」と出たら、「詳細情報」→「実行」を押します。
+2. 入れるフォルダ（既定は `C:\TrapNoteJ`）を確かめて、「インストール」を押します。10〜30 分かかります。
+   TrapNote をもう入れてある PC での入れ方は、[取扱説明書の 2.5](docs/manual.ja.md#25-新しい版にする消す) にあります。
+3. デスクトップにできた「TrapNoteJ」のアイコンから起動します。
 
-### macOS (Apple silicon)
+### macOS（Apple シリコン）
 
-1. Download `TrapNote-…-macOS-apple-silicon.zip` from the [Releases page](https://github.com/YoshihiroNakashima/trapnote/releases/latest) and unzip it.
-   Put the `TrapNote` folder somewhere whose path has no spaces (for example, directly in your home folder).
-2. Double-click `install-mac.command` in the folder. A Terminal window opens and creates the Python environment (about 10 minutes; an internet connection is needed).
-   conda does not have to be installed: the script puts its own copy (Miniforge) inside the `TrapNote` folder.
-   If macOS refuses to open the file because it cannot verify the developer, allow it under System Settings → Privacy & Security ("Open Anyway"), or open Terminal, type `sh ` (with a space after it), drag `install-mac.command` into the window and press Return.
-3. Start TrapNote by double-clicking `TrapNote.command` on the desktop.
+1. [Releases のページ](https://github.com/YoshihiroNakashima/TrapNoteJ/releases/latest) から `TrapNoteJ-…-macOS-apple-silicon.zip` を取ってきて、展開します。
+   できた `TrapNoteJ` のフォルダを、場所の名前に空白が入らない所（たとえば、ホームフォルダの直下）に置きます。
+2. フォルダの中の `install-mac.command` をダブルクリックします。ターミナルの窓が開いて、Python の環境を作ります（10 分ほど。インターネットが要ります）。
+   conda は入っていなくてかまいません（台本が、専用のもの（Miniforge）を `TrapNoteJ` のフォルダの中に入れます）。
+   「開発元を確認できない」と出て開けないときは、「システム設定」→「プライバシーとセキュリティ」の「このまま開く」で許可するか、ターミナルを開き、`sh ` と打って（後ろに空白を 1 つ）、`install-mac.command` を窓にドラッグしてから、Return を押します。
+3. デスクトップにできた `TrapNoteJ.command` をダブルクリックして起動します。
 
-### From the source code (Windows, macOS and Linux)
+### ソースコードから入れる（Windows、macOS、Linux）
 
-1. Install conda if you do not have it ([Miniforge](https://github.com/conda-forge/miniforge) is enough).
-2. Get the source code. Either clone the repository:
+1. conda が入っていなければ、先に入れます（[Miniforge](https://github.com/conda-forge/miniforge) で足ります）。
+2. ソースコードを用意します。リポジトリを clone するか、
 
    ```
-   git clone https://github.com/YoshihiroNakashima/trapnote.git
+   git clone https://github.com/YoshihiroNakashima/TrapNoteJ.git
    ```
 
-   or download it as a ZIP file and unzip it.
-3. Open a terminal in the folder that contains `app.py`. On Windows, open "Miniforge Prompt" (or "Anaconda Prompt") from the Start menu and type `cd /d ` followed by the path of that folder.
-4. Run these four commands. The first three create the Python environment (5 to 20 minutes; an internet connection is needed), and the last one starts TrapNote:
+   ZIP で取ってきて、展開します。
+3. `app.py` のあるフォルダで、ターミナルを開きます。Windows では、スタートメニューの「Miniforge Prompt」（または「Anaconda Prompt」）を開き、`cd /d ` に続けて、そのフォルダのパスを打ちます。
+4. 次の 4 つの命令を実行します。はじめの 3 つが Python の環境を作り（5〜20 分。インターネットが要ります）、最後の 1 つが TrapNoteJ を起動します。
 
    ```
    conda env create -f env/trapnote-env.yml
@@ -70,44 +73,44 @@ If you have the source code instead (a clone of this repository, or a copy downl
    python app.py
    ```
 
-TrapNote opens in a browser window. Leave the terminal open while TrapNote is running; it shows a log. From the second time on, open a terminal in the same folder and run `conda activate trapnote` and then `python app.py`.
+ブラウザの窓に、TrapNoteJ の画面が開きます。TrapNoteJ が動いている間、ターミナルは開いたままにします（記録が出ます）。2 回目からは、同じフォルダでターミナルを開き、`conda activate trapnote` のあと `python app.py` で起動します。
 
-- **Windows PC with an NVIDIA GPU**: the commands above install the CPU build of PyTorch. To use the GPU, quit TrapNote if it is running, and run the following once after `conda activate trapnote` (the installer does this by itself):
+- **NVIDIA の GPU がある Windows の PC**: 上の命令で入る PyTorch は、CPU 用です。GPU を使うには、TrapNoteJ が動いていれば終了してから、`conda activate trapnote` のあとで、次を 1 回だけ実行します（インストーラは、これを自動で行います）。
 
   ```
   pip install --upgrade --force-reinstall --no-deps --index-url https://download.pytorch.org/whl/cu128 torch torchvision
   ```
 
-- These steps do not use the `.bat` and `.command` files in the folder. The `.bat` files, which have Japanese names, are helper scripts for Japanese-language Windows. They are saved in the character encoding of Japanese Windows (Shift_JIS), so their messages can look garbled in a web browser.
+- フォルダの中の `.bat` と `.command` のファイルは、この手順では使いません。`.bat`（名前が日本語のもの）は、日本語の Windows 用の補助の台本です。日本語の Windows の文字コード（Shift_JIS）で保存してあるので、ブラウザで開くと、中の文字が化けて見えることがあります。
 
-Updating to a new version, uninstalling and fixing installation problems are covered in [chapter 2 of the user manual](docs/manual.md#2-installing-and-starting).
+新しい版への入れ替え、アンインストール、うまく入らないときの対処は、[取扱説明書の 2 章](docs/manual.ja.md#2-インストールと起動) にあります。
 
-## Getting started
+## はじめての使い方
 
-The first time, TrapNote opens in the display language of the computer: in Japanese on a Japanese-language system, and in English on any other. To change the language, click the button at the top right (it reads "EN" on the Japanese screen and "日本語" on the English screen). If a window is open on the screen, the first click only closes it, so click the button once more. The choice is kept for the next start.
+画面は、はじめは日本語で開きます。英語にするには、右上の「EN」を押します（日本語に戻すには、右上の「日本語」）。窓が開いているときは、1 回めで窓が閉じるので、もう一度押します。選んだ言語は、次の起動のときも続きます。
 
-1. Click "Open project" and choose your video folder (the parent folder that contains one folder per station).
-2. In the "Choose the station folder" window, select the folders that correspond to your camera stations.
-3. Click "Register species" and register the species that can occur at your study site (a project created with the English screen starts with an empty list; you can pick species from the list the AI knows for your country).
-4. Click "Auto ID", then "Start". The AI suggests a species for each video, choosing among the species you registered.
-5. Watch each video. If the suggestion is right, press Enter to confirm it. If it is wrong, choose the correct species first, then press Enter.
-6. Save the results as CSV with "Export data".
+1. 「プロジェクトを開く」で、動画のフォルダ（地点ごとのフォルダが入っている親フォルダ）を選びます。
+2. 「地点のフォルダを選ぶ」の画面で、カメラを置いた地点にあたるフォルダを選びます。
+3. 「種の登録」で、調査地で写りうる種を確かめます（日本語の画面で作ったプロジェクトには、日本の哺乳類の一覧がはじめから入っています）。
+4. 「自動判定」を押して「始める」。AI が動画ごとに、登録した種の中から候補を付けます。
+5. 動画を見て、合っていれば Enter で確定します。違っていれば、種を選び直してから Enter。
+6. 「データの書き出し」で結果を CSV に保存します。
 
-Once you have verified enough videos, "Retrain" adapts the AI to your study site. See the **[user manual](docs/manual.md)** for the full procedure.
+確認した動画がたまったら、「追加学習」で AI を調査地に合わせられます。くわしい手順は **[取扱説明書](docs/manual.ja.md)** を見てください。
 
-## Documentation
+## 文書
 
-| Document | Contents |
+| 文書 | 内容 |
 |---|---|
-| [User manual](docs/manual.md) ([Japanese](docs/manual.ja.md)) | How to use the app: installation, verification, retraining, export, keyboard shortcuts and troubleshooting |
-| [Technical notes](docs/technical-notes.md) (in Japanese) | Thresholds of the judgement rules, procedures of the research edition, storage format, program structure and testing |
-| [確認事項.md](確認事項.md) (in Japanese) | Change log |
-| [worked_example/](worked_example/README.md) | Material of the worked example in the paper: analysis code, lists of the evaluation videos with the output of each model, and the reproducibility scripts |
+| [取扱説明書](docs/manual.ja.md)（[英語版](docs/manual.md)） | 使い方の全体（インストール、確認の作業、追加学習、書き出し）、キー操作、困ったとき |
+| [詳細仕様と開発メモ](docs/technical-notes.md) | 判定の規則の数値、研究用の版の手順、保存の形式、プログラムの構成、試験の方法 |
+| [TrapNoteJ と TrapNote の違い](docs/trapnotej.md) | TrapNote との関係、違い、TrapNote の変更の取り込み方 |
+| [確認事項.md](確認事項.md) | 変更の記録（TrapNote の 91 回目まで） |
 
-## Citation
+## 引用
 
-A paper is in preparation. Until it is published, please cite the URL of this repository and the version you used (for example, v0.4.2).
+TrapNote の論文を準備中です。公表までは、このリポジトリの URL と、使った版（v0.4.2 など）を記してください。論文の事例の資料（解析のコードなど）は、[TrapNote のリポジトリ](https://github.com/YoshihiroNakashima/trapnote/tree/main/worked_example) にあります。
 
-## License
+## ライセンス
 
-MIT License ([LICENSE](LICENSE)). The MegaDetector (MIT) and SpeciesNet (Apache 2.0) models are downloaded from their distributors the first time they are used and are not included in this repository.
+MIT License（[LICENSE](LICENSE)）。MegaDetector（MIT）と SpeciesNet（Apache 2.0）のモデルは、初回の実行時に各配布元から取ってくるもので、このリポジトリには含みません。

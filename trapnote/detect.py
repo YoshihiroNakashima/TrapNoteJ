@@ -26,6 +26,7 @@ import urllib.request
 
 import numpy as np
 
+from . import APP_NAME
 from .db import N_BOXES_SQL_ONE, now_iso
 from .paths import cache_name
 from .project import PROJECT_DEFAULTS
@@ -1156,7 +1157,7 @@ def export_md_json(project, path: str, f: dict | None = None) -> dict:
             images.append(dict(file=r["rel_path"], frames=[dict(frame_number=int(round(t * fps)) if fps else i, time_sec=t, detections=ds)
                                                             for i, (t, ds) in enumerate(sorted(frames.items()))]))
     out = dict(images=images, detection_categories={"1": "animal", "2": "person", "3": "vehicle"},
-               info=dict(detector=model, format_version="1.4", app="TrapNote", detection_completion_time=now_iso()))
+               info=dict(detector=model, format_version="1.4", app=APP_NAME, detection_completion_time=now_iso()))
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)

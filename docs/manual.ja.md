@@ -1,13 +1,13 @@
-[English](manual.md) | 日本語
+日本語 | [English](manual.md)
 
-# TrapNote 取扱説明書
+# TrapNoteJ 取扱説明書
 
-この説明書は、TrapNote v0.4.2 の公開版（ふつうのアイコンから起動する版）の使い方をまとめたものです。
+この説明書は、TrapNoteJ v0.4.2 の公開版（ふつうのアイコンから起動する版）の使い方をまとめたものです。TrapNoteJ は、[TrapNote](https://github.com/YoshihiroNakashima/trapnote) の日本語版で、機能は同じです（違いは、[TrapNoteJ と TrapNote の違い](trapnotej.md)）。
 はじめての方は 1〜4 章を順に読めば、動画を開いて CSV に書き出すところまで進めます。5 章からあとは、必要になったときに読んでください。
 
 ## 目次
 
-1. [TrapNote でできること](#1-trapnote-でできること)
+1. [TrapNoteJ でできること](#1-trapnotej-でできること)
 2. [インストールと起動](#2-インストールと起動)
 3. [画面の見かた](#3-画面の見かた)
 4. [はじめての作業](#4-はじめての作業)
@@ -27,9 +27,9 @@
 
 ---
 
-## 1. TrapNote でできること
+## 1. TrapNoteJ でできること
 
-TrapNote は、カメラトラップの動画と静止画を読み込み、写っている動物の種を記録して、CSV に書き出すアプリです。作業は次の順に進みます。
+TrapNoteJ は、カメラトラップの動画と静止画を読み込み、写っている動物の種を記録して、CSV に書き出すアプリです。作業は次の順に進みます。
 
 1. **開く**: 動画のフォルダを選ぶと、動画が一覧に並びます。
 2. **自動判定**: AI が動物・人・車を見つけ（MegaDetector）、動物には種の候補を付けます（SpeciesNet）。
@@ -63,13 +63,13 @@ AI を使わずに、目視だけで記録することもできます。
 
 Windows では、ふつうは、ここに書くインストーラで入れます。インストーラではなく、ソースコードが手元にある場合（リポジトリを clone したか、ZIP で取ってきた場合）は、[2.6](#26-ソースコードから入れるwindowsmacoslinux) を見てください。
 
-1. `TrapNote-Setup-….exe` を実行します（[Releases のページ](https://github.com/YoshihiroNakashima/trapnote/releases/latest) か、配られたファイル）。
+1. `TrapNoteJ-Setup-….exe` を実行します（[Releases のページ](https://github.com/YoshihiroNakashima/TrapNoteJ/releases/latest) か、配られたファイル）。
    「Windows によって PC が保護されました」と出たら、「詳細情報」→「実行」を押します。
 2. 入れるフォルダを確かめて、「インストール」を押します。
-   - 既定は `C:\TrapNote` です。フォルダ名は半角の英数字だけにしてください。
+   - 既定は `C:\TrapNoteJ` です。フォルダ名は半角の英数字だけにしてください。
    - 10〜30 分かかります。その間、インターネットにつないだままにします。
    - PC に前からある Anaconda などには影響しません（専用の Python の環境を、入れるフォルダの中に作ります）。
-3. 終わると、デスクトップに「TrapNote」のアイコンができます。
+3. 終わると、デスクトップに「TrapNoteJ」のアイコンができます。
 
 はじめて「自動判定」か「検出のみ」を使うときに、AI のモデル（合わせて 0.5 GB ほど。NVIDIA の GPU がある PC では、大きい検出モデルを使うので 0.8 GB ほど）を取ってきます。このときもインターネットが要ります。
 
@@ -79,12 +79,12 @@ macOS では、Apple シリコンの Mac（M1 以降）が要ります。
 
 **macOS（配布ファイルで入れる）**
 
-1. [Releases のページ](https://github.com/YoshihiroNakashima/trapnote/releases/latest) から `TrapNote-…-macOS-apple-silicon.zip` を取ってきて、展開します。できた `TrapNote` のフォルダを、場所の名前が半角の英数字だけで、空白が入らない所（たとえば、ホームフォルダの直下）に置きます。
+1. [Releases のページ](https://github.com/YoshihiroNakashima/TrapNoteJ/releases/latest) から `TrapNoteJ-…-macOS-apple-silicon.zip` を取ってきて、展開します。できた `TrapNoteJ` のフォルダを、場所の名前が半角の英数字だけで、空白が入らない所（たとえば、ホームフォルダの直下）に置きます。
 2. フォルダの中の `install-mac.command` をダブルクリックします。ターミナルの窓が開いて、Python の環境を作ります（10 分ほど）。その間、インターネットにつないだままにします。
-   - conda は入っていなくてかまいません。`trapnote` という名前の conda 環境がまだない Mac では、台本が、専用の conda（Miniforge）を `TrapNote` のフォルダの中に入れます。シェルの設定ファイルは変えません。
+   - conda は入っていなくてかまいません。`trapnote` という名前の conda 環境がまだない Mac では、台本が、専用の conda（Miniforge）を `TrapNoteJ` のフォルダの中に入れます。シェルの設定ファイルは変えません。
    - したことは、フォルダの中の `install.log` に残ります。途中で止まったとき（ネットワークが切れた、など）は、もう一度実行します。
    - 「開発元を確認できない」と出て開けないときは、「システム設定」→「プライバシーとセキュリティ」の「このまま開く」で許可するか、ターミナル（アプリケーション → ユーティリティ）を開き、`sh ` と打って（後ろに空白を 1 つ）、`install-mac.command` を窓にドラッグしてから、Return を押します。
-3. 終わると、デスクトップに `TrapNote.command` ができます。ダブルクリックすると、TrapNote が起動します。
+3. 終わると、デスクトップに `TrapNoteJ.command` ができます。ダブルクリックすると、TrapNoteJ が起動します。
 
 **Linux と、コマンドで入れる macOS**
 
@@ -92,32 +92,35 @@ macOS では、Apple シリコンの Mac（M1 以降）が要ります。
 
 ### 2.4 起動と終了
 
-- **起動**: Windows では、デスクトップの「TrapNote」のアイコンをダブルクリックします。専用の窓に画面が開きます。macOS では、デスクトップの `TrapNote.command`（か、`TrapNote` のフォルダの中の `start-mac.command`）をダブルクリックします。TrapNote が動いている間、ターミナルの窓は開いたままになります。ソースコードから入れた場合は、ターミナルから起動します（[2.6](#26-ソースコードから入れるwindowsmacoslinux)）。
+- **起動**: Windows では、デスクトップの「TrapNoteJ」のアイコンをダブルクリックします。専用の窓に画面が開きます。macOS では、デスクトップの `TrapNoteJ.command`（か、`TrapNoteJ` のフォルダの中の `start-mac.command`）をダブルクリックします。TrapNoteJ が動いている間、ターミナルの窓は開いたままになります。ソースコードから入れた場合は、ターミナルから起動します（[2.6](#26-ソースコードから入れるwindowsmacoslinux)）。
 - **終了**: 画面の右上の「終了」を押します。窓を閉じるだけでは、プログラムは裏で動いたままです（もう一度アイコンを押せば、画面がまた開きます）。
-- **言語**: 画面は、はじめは、パソコンの表示の言語で開きます（日本語のパソコンでは日本語、それ以外では英語）。言語を変えるには、右上のボタン（日本語の画面では「EN」、英語の画面では「日本語」）を押すか、「設定」の「言語」で切り替えます。窓が開いているときは、1 回めで窓が閉じるので、もう一度押します。選んだ言語は、次の起動のときも続きます。
+- **言語**: 画面は、はじめは日本語で開きます。英語にするには、右上の「EN」を押すか、「設定」の「言語」で切り替えます（日本語に戻すには、右上の「日本語」）。窓が開いているときは、1 回めで窓が閉じるので、もう一度押します。選んだ言語は、次の起動のときも続きます。
 
 ### 2.5 新しい版にする、消す
 
-- **新しい版にする**: 新しい `TrapNote-Setup-….exe` を実行して、同じフォルダを指定します。プログラムだけが入れ替わり、設定、モデル、これまでの判定はそのまま残ります。
-- **消す**: デスクトップのアイコンと、入れたフォルダ（`C:\TrapNote`）を消します。動画のフォルダの中の `TrapNote` フォルダ（判定の結果）は、自分で消さない限り残ります。
-- **macOS（配布ファイルで入れた場合）**: 新しい版にするには、新しい配布ファイルを展開して、その `TrapNote` のフォルダの**中身**を、いまの `TrapNote` のフォルダの中に写します（同じ名前のものは置き換えます）。**`TrapNote` のフォルダそのものを置き換えないでください。**設定とモデル（`data`）と、Python の環境（`miniforge3`）が消えます。消すには、`TrapNote` のフォルダと、デスクトップの `TrapNote.command` を消します。
+- **新しい版にする**: 新しい `TrapNoteJ-Setup-….exe` を実行して、同じフォルダを指定します。プログラムだけが入れ替わり、設定、モデル、これまでの判定はそのまま残ります。
+- **TrapNote から替える**: TrapNote をもう入れてある PC には、2 つの入れ方があります。どちらでも、これまでのプロジェクトは、そのまま開けます。
+  - **TrapNote を入れたフォルダ（`C:\TrapNote` など）を指定する**: 先に、TrapNote を終了しておきます。プログラムが TrapNoteJ に入れ替わります。設定、モデル、Python の環境は、そのまま使われます。デスクトップには「TrapNoteJ」のアイコンができます。前の「TrapNote」のアイコンは残るので、要らなければ消します（どちらを押しても、TrapNoteJ が起動します）。
+  - **別のフォルダ（既定の `C:\TrapNoteJ`）に入れる**: TrapNote と TrapNoteJ の両方を使えます（同時に起動できます）。Python の環境と AI のモデルは、TrapNoteJ のフォルダに、もう一度入れます（約 10 GB）。設定は、はじめからになります。
+- **消す**: デスクトップのアイコンと、入れたフォルダ（`C:\TrapNoteJ`）を消します。動画のフォルダの中の `TrapNote` フォルダ（判定の結果）は、自分で消さない限り残ります。
+- **macOS（配布ファイルで入れた場合）**: 新しい版にするには、新しい配布ファイルを展開して、その `TrapNoteJ` のフォルダの**中身**を、いまの `TrapNoteJ` のフォルダの中に写します（同じ名前のものは置き換えます）。**`TrapNoteJ` のフォルダそのものを置き換えないでください。**設定とモデル（`data`）と、Python の環境（`miniforge3`）が消えます。消すには、`TrapNoteJ` のフォルダと、デスクトップの `TrapNoteJ.command` を消します。
 - **ソースコードから入れた場合**: 新しい版にするには、入れたフォルダで `git pull` を実行します。ZIP で取ってきた場合は、新しい ZIP を取ってきて、その中身を、いまのファイルの上に写します（設定とモデルの入った `data` のフォルダは、そのまま残ります）。消すには、フォルダを消し、`conda env remove -n trapnote` で Python の環境を消します。
 - **うまく入らないとき**: [16 章](#16-困ったとき) を見てください。
 
 ### 2.6 ソースコードから入れる（Windows、macOS、Linux）
 
-インストーラや macOS の配布ファイルではなく、ソースコードが手元にある場合（リポジトリを clone したか、ZIP で取ってきた場合）の手順です。Linux には、この手順で入れます。Windows と macOS でも、この手順で入れられます。名前を伏せたリポジトリの写し（査読用の匿名の写しなど）では、この手順しか使えません（写しからは Releases のページを開けないためです）。入るプログラムは、インストーラや配布ファイルで入れたものと同じです。
+インストーラや macOS の配布ファイルではなく、ソースコードが手元にある場合（リポジトリを clone したか、ZIP で取ってきた場合）の手順です。Linux には、この手順で入れます。Windows と macOS でも、この手順で入れられます。入るプログラムは、インストーラや配布ファイルで入れたものと同じです。
 
 1. conda が入っていなければ、先に入れます（[Miniforge](https://github.com/conda-forge/miniforge) で足ります）。
 2. ソースコードを用意します。リポジトリを clone するか、
 
    ```
-   git clone https://github.com/YoshihiroNakashima/trapnote.git
+   git clone https://github.com/YoshihiroNakashima/TrapNoteJ.git
    ```
 
    ZIP で取ってきて、展開します。
 3. `app.py` のあるフォルダで、ターミナルを開きます。Windows では、スタートメニューの「Miniforge Prompt」（または「Anaconda Prompt」）を開き、`cd /d ` に続けて、そのフォルダのパスを打ちます。
-4. 次の 4 つの命令を実行します。はじめの 3 つが、`trapnote` という名前の Python の環境を作り（5〜20 分。その間、インターネットにつないだままにします）、最後の 1 つが TrapNote を起動します。
+4. 次の 4 つの命令を実行します。はじめの 3 つが、`trapnote` という名前の Python の環境を作り（5〜20 分。その間、インターネットにつないだままにします）、最後の 1 つが TrapNoteJ を起動します。
 
    ```
    conda env create -f env/trapnote-env.yml
@@ -126,9 +129,9 @@ macOS では、Apple シリコンの Mac（M1 以降）が要ります。
    python app.py
    ```
 
-2 回目からは、同じフォルダでターミナルを開き、`conda activate trapnote` のあと `python app.py` で起動します。TrapNote が動いている間、ターミナルは開いたままにします（記録が出ます）。
+2 回目からは、同じフォルダでターミナルを開き、`conda activate trapnote` のあと `python app.py` で起動します。TrapNoteJ が動いている間、ターミナルは開いたままにします（記録が出ます）。
 
-- **NVIDIA の GPU がある Windows の PC**: 上の命令で入る PyTorch は、CPU 用です。GPU を使うには、TrapNote が動いていれば終了してから、`conda activate trapnote` のあとで、次を 1 回だけ実行します（インストーラは、これを自動で行います）。
+- **NVIDIA の GPU がある Windows の PC**: 上の命令で入る PyTorch は、CPU 用です。GPU を使うには、TrapNoteJ が動いていれば終了してから、`conda activate trapnote` のあとで、次を 1 回だけ実行します（インストーラは、これを自動で行います）。
 
   ```
   pip install --upgrade --force-reinstall --no-deps --index-url https://download.pytorch.org/whl/cu128 torch torchvision
@@ -144,7 +147,7 @@ macOS では、Apple シリコンの Mac（M1 以降）が要ります。
 
 ## 3. 画面の見かた
 
-![TrapNote の画面の構成](images/screen-layout.ja.svg)
+![TrapNoteJ の画面の構成](images/screen-layout.ja.svg)
 
 | 番号 | 名前 | 役割 |
 |---|---|---|
@@ -464,7 +467,7 @@ Camtrap DP や YOLO の形式で書き出すときは、[9 章](#9-ほかの形�
 これまでに作った CSV の種名を、判定として取り込めます。
 
 1. プロジェクトを開いた状態で、ツールバーの「CSV を読む」を押します。
-2. CSV を選び、種の列などを確かめます。CSV の種の表記と TrapNote の種の対応が自動で付かないものは、表で選びます。
+2. CSV を選び、種の列などを確かめます。CSV の種の表記と TrapNoteJ の種の対応が自動で付かないものは、表で選びます。
 3. 取り込みます。
 
 - 動画との照合は、Season、Station、File の列で行います。このプロジェクトにない行は飛ばされます。
@@ -473,7 +476,7 @@ Camtrap DP や YOLO の形式で書き出すときは、[9 章](#9-ほかの形�
 
 ### 8.2 Timelapse を読む
 
-Timelapse2 のテンプレート（.tdb）と結果（.ddb）を取り込めます。「Timelapse を読む」を押すと、4 つの手順（ファイルを選ぶ、読み取った内容を確かめる、取り込み方を決める、取り込む）の窓が開きます。手順 2 の表で、Timelapse の種の記号が TrapNote のどの種にあたるかを選びます。
+Timelapse2 のテンプレート（.tdb）と結果（.ddb）を取り込めます。「Timelapse を読む」を押すと、4 つの手順（ファイルを選ぶ、読み取った内容を確かめる、取り込み方を決める、取り込む）の窓が開きます。手順 2 の表で、Timelapse の種の記号が TrapNoteJ のどの種にあたるかを選びます。
 
 ---
 
@@ -490,7 +493,7 @@ CSV のほかに、ほかのソフトで使うための形式でも書き出せ�
 
 ### 9.1 Camtrap DP 形式
 
-[Camtrap DP](https://camtrap-dp.tdwg.org/)（Camera Trap Data Package）は、カメラトラップのデータをやり取りするための標準の形式です。データの公開や共有、R のパッケージ（camtrapdp など）での解析に使えます。TrapNote は、1.0.2 版の形で、1 つのフォルダに 4 つのファイルを書きます。
+[Camtrap DP](https://camtrap-dp.tdwg.org/)（Camera Trap Data Package）は、カメラトラップのデータをやり取りするための標準の形式です。データの公開や共有、R のパッケージ（camtrapdp など）での解析に使えます。TrapNoteJ は、1.0.2 版の形で、1 つのフォルダに 4 つのファイルを書きます。
 
 | ファイル | 内容 |
 |---|---|
@@ -528,7 +531,7 @@ x <- read_camtrapdp("D:/Site_2026/TrapNote/exports/camtrap-dp/datapackage.json")
 - 設置と回収の日時を書き込んでいない地点は、その地点の最初と最後の動画の日時が、開始と終了になります。カメラが動いていた期間より短くなるので、撮影頻度などを計算するときは、設置と回収の日時を書き込んでください。
 - 動画 1 本を、1 つの「event」として書きます。判定は次のように入ります。
 
-| TrapNote の判定 | observationType |
+| TrapNoteJ の判定 | observationType |
 |---|---|
 | 種 | animal（scientificName は、種リストの学名） |
 | 動物なし | blank |
@@ -598,7 +601,7 @@ yolo/
 実行のしかた:
 
 1. スクリプトを書き出します。プロジェクトの `TrapNote/exports/scripts/` に保存され、窓に、実行の命令が出ます。
-2. TrapNote を終了します。
+2. TrapNoteJ を終了します。
 3. 命令を、コマンドプロンプト（Windows）かターミナル（macOS）に貼り付けて、Enter を押します。
 
 知っておくこと:
@@ -615,7 +618,7 @@ yolo/
 
 | オプション | 意味 |
 |---|---|
-| `--project DIR`、`--app DIR` | プロジェクトのフォルダと、TrapNote を入れたフォルダ（移したとき） |
+| `--project DIR`、`--app DIR` | プロジェクトのフォルダと、TrapNoteJ を入れたフォルダ（移したとき） |
 | `--device X` | `auto`、`cuda`、`mps`、`cpu` |
 | `--skip-detect` | 検出をせず、保存してある結果をそのまま使う |
 | `--csv FILE` | プロジェクトの結果を、CSV にも書く |
@@ -644,7 +647,7 @@ yolo/
 
 ### 10.3 動画ごと渡す
 
-一覧で動画を選んで右クリックし、「動画を書き出す…」で「TrapNote で開ける形」を選ぶと、動画と判定をひとまとめにしたフォルダができます。渡した先で「プロジェクトを開く」から開けます（[12.1](#121-動画を書き出す)）。
+一覧で動画を選んで右クリックし、「動画を書き出す…」で「TrapNoteJ で開ける形」を選ぶと、動画と判定をひとまとめにしたフォルダができます。渡した先で「プロジェクトを開く」から開けます（[12.1](#121-動画を書き出す)）。
 
 ---
 
@@ -676,7 +679,7 @@ yolo/
 | 書き出す形 | できるもの |
 |---|---|
 | 動画のファイルだけ | 動画と、一覧の CSV（`video_list.csv`） |
-| TrapNote で開ける形 | 動画と `TrapNote` フォルダ（判定、枠、メモなど）。書き出した先を「プロジェクトを開く」で開けます |
+| TrapNoteJ で開ける形 | 動画と `TrapNote` フォルダ（判定、枠、メモなど）。書き出した先を「プロジェクトを開く」で開けます |
 
 AVI などを MP4 に変換しながら書き出すこともできます。同じ書き出し先にもう一度書き出すと、すでにあるものは飛ばして続きから進みます。
 
@@ -710,7 +713,7 @@ AVI などを MP4 に変換しながら書き出すこともできます。同�
 
 ### 13.2 アプリのデータ
 
-アプリを入れたフォルダ（`C:\TrapNote`）の中の `data` フォルダに、アプリ全体の設定、取ってきた AI のモデル、ログ（`app.log`）があります。
+アプリを入れたフォルダ（`C:\TrapNoteJ`）の中の `data` フォルダに、アプリ全体の設定、取ってきた AI のモデル、ログ（`app.log`）があります。
 
 ---
 
@@ -741,16 +744,16 @@ AVI などを MP4 に変換しながら書き出すこともできます。同�
 
 ## 15. 3 つの版
 
-TrapNote には、同じプログラムを使う 3 つの版があります。プロジェクトの形は共通で、画面に出る機能だけが違います。
+TrapNoteJ には、同じプログラムを使う 3 つの版があります。プロジェクトの形は共通で、画面に出る機能だけが違います。
 
 | 版 | 起動のしかた | 内容 |
 |---|---|---|
-| 公開版 | 「TrapNote」のアイコン（`起動.bat`）、または `python app.py` | この説明書の内容 |
-| Lite | 「TrapNote Lite」のアイコン（`起動（Lite）.bat`）、または `python app.py --edition lite` | 検出（MegaDetector）と目視の確認まで。種の AI、一致率、追加学習はありません |
+| 公開版 | 「TrapNoteJ」のアイコン（`起動.bat`）、または `python app.py` | この説明書の内容 |
+| Lite | 「TrapNoteJ Lite」のアイコン（`起動（Lite）.bat`）、または `python app.py --edition lite` | 検出（MegaDetector）と目視の確認まで。種の AI、一致率、追加学習はありません |
 | 研究用 | `起動（研究用）.bat`、または `python app.py --edition research` | 公開版に加えて、大量の動画からの無作為の取り出し、評価用の組を使った正答率の測定など。手順は [詳細仕様と開発メモ](technical-notes.md) にあります |
 
-Lite のアイコンは、インストールのときに「TrapNote Lite のアイコンも作る」にチェックを付けるとできます。
-`python app.py` で始まる命令は、入れたフォルダで、TrapNote の Python の環境を使って実行します（Windows では、ふつうは、入れたフォルダの `miniforge3\envs\trapnote\python.exe`。macOS と Linux では、`conda activate trapnote` のあと）。`.bat` のファイルは、日本語の Windows 用です。
+Lite のアイコンは、インストールのときに「TrapNoteJ Lite のアイコンも作る」にチェックを付けるとできます。
+`python app.py` で始まる命令は、入れたフォルダで、TrapNoteJ の Python の環境を使って実行します（Windows では、ふつうは、入れたフォルダの `miniforge3\envs\trapnote\python.exe`。macOS と Linux では、`conda activate trapnote` のあと）。`.bat` のファイルは、日本語の Windows 用です。
 別の版が動いているときに起動すると、処理が走っていなければ、止めてから起動し直します。処理が走っているときは止めずに、その旨を知らせます。
 
 ---
@@ -761,13 +764,13 @@ Lite のアイコンは、インストールのときに「TrapNote Lite のア�
 |---|---|
 | インストーラを実行すると「Windows によって PC が保護されました」と出る | 「詳細情報」→「実行」を押します（インストーラに署名を付けていないためです） |
 | インストールが途中で失敗する | 入れたフォルダの `install.log` に記録があります。前に作った Python の環境が原因と思われるときは、インストーラの「前に作った Python の環境（trapnote）があっても使わず、専用の Miniforge に作る」にチェックを付けて、やり直します |
-| Mac で、`conda env create` が「No matching distribution found for torch」と出て止まる | Intel の Mac です。TrapNote には、Apple シリコンの Mac（M1 以降）が要ります（いまの PyTorch が、Intel の Mac 用に配られていないため） |
+| Mac で、`conda env create` が「No matching distribution found for torch」と出て止まる | Intel の Mac です。TrapNoteJ には、Apple シリコンの Mac（M1 以降）が要ります（いまの PyTorch が、Intel の Mac 用に配られていないため） |
 | 一覧に何も出ない | 件数の横の「絞り込み中 n ✕」を押して、絞り込みを外します。フォルダの木で別のフォルダを選んでいないかも確かめます |
 | 動画を足したのに一覧に出ない | 「更新」を押します |
 | 「自動判定」の窓に「torch / megadetector / speciesnet が入っていません」と出る | AI を動かす部品が入っていません。インストーラをもう一度実行してください |
 | モデルを取ってこられない | はじめての自動判定には、インターネットが要ります（GitHub と Kaggle から取ってきます）。職場のネットワークで止められていないかを確かめてください |
 | GPU があるのに、自動判定が CPU で動く | NVIDIA のドライバが古いと GPU を使えません。ドライバを 570 以降に更新してください。Windows にソースコードから入れた場合は、[2.6](#26-ソースコードから入れるwindowsmacoslinux) の、NVIDIA の GPU 用の命令も実行してください |
-| GPU のない PC で、自動判定や検出のみが 1 本に何十秒もかかる | (1) 新しい版にします（[2.5](#25-新しい版にする消す)）。2026 年 11 月 21 日より前の版では、P コアと E コアのある CPU（Intel の第 12 世代以降、Core Ultra）で、Windows が TrapNote の計算を E コアだけに回していました。(2) 「自動判定」の窓の「MegaDetector」を「自動」にします。redwood や MDv5 は GPU 向けで、CPU では 20 倍以上かかります。(3) ノート PC は、電源につなぎます。(4) 長い動画は、長さにほぼ比例して時間がかかります |
+| GPU のない PC で、自動判定や検出のみが 1 本に何十秒もかかる | (1) 新しい版にします（[2.5](#25-新しい版にする消す)）。2026 年 11 月 21 日より前の版では、P コアと E コアのある CPU（Intel の第 12 世代以降、Core Ultra）で、Windows が TrapNoteJ の計算を E コアだけに回していました。(2) 「自動判定」の窓の「MegaDetector」を「自動」にします。redwood や MDv5 は GPU 向けで、CPU では 20 倍以上かかります。(3) ノート PC は、電源につなぎます。(4) 長い動画は、長さにほぼ比例して時間がかかります |
 | 動画を開いてから再生までに時間がかかる | ブラウザがそのまま再生できない形式の動画は、再生用の動画を作ってから再生します。次の数本は先に作っておくので、続けて見るときは待ちません |
 | 撮影日時が実際と違う | 一覧に `(mtime)` と出ている動画は、ファイルの更新時刻を使っています。🕓 で直せます（[6.4](#64-カメラの時計のずれを直す)） |
 | 「高度な検索」の窓が開かない | ブラウザがポップアップを止めています。許可してください |

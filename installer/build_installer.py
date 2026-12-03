@@ -1,12 +1,12 @@
-"""TrapNote のインストーラ（dist/TrapNote-Setup-<版>-<日付>.exe）を作る。
+"""TrapNoteJ のインストーラ（dist/TrapNoteJ-Setup-<版>-<日付>.exe）を作る。
 
-使い方（TrapNote のフォルダで。conda 環境 trapnote の Python で）:
+使い方（TrapNoteJ のフォルダで。conda 環境 trapnote の Python で）:
     python installer/build_installer.py                 プログラムのフォルダ（この台本の 1 つ上）から作る
     python installer/build_installer.py --src <フォルダ> --out <出す先のフォルダ>
 
 すること:
   1. 配るファイルを zip にまとめる（build/payload.zip）。入れるのは、動かすのに要るものだけ:
-     app.py、trapnote/*.py、static/*、resources/*、env/*、docs/*（取扱説明書。英語版と日本語版）、*.bat、README.md、README.ja.md、LICENSE。
+     app.py、trapnote/*.py、static/*、resources/*、env/*、docs/*（取扱説明書。日本語版と英語版）、*.bat、README.md、README.en.md、LICENSE。
      入れないもの: data（設定・ログ・モデル）、tests、bench、installer、確認事項.md、reports、research_notes、dist、build、__pycache__
   2. exe のアイコンは resources/trapnote.ico（installer/make_icon.py が、もとの絵から作ったもの。デスクトップのショートカットと同じ）。
      なければ、青い四角に T のアイコンを installer/trapnote.ico に作って使う（Pillow）
@@ -26,7 +26,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CSC = r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-TOP_FILES = ("app.py", "README.md", "README.ja.md", "LICENSE")
+TOP_FILES = ("app.py", "README.md", "README.en.md", "LICENSE")       # TrapNoteJ: README.md が日本語、README.en.md が英語
 DIRS = {"trapnote": (".py",), "static": None, "resources": None, "env": None, "docs": None}       # フォルダ → 入れる拡張子（None = 全部）
 SKIP_NAMES = {"__pycache__", ".pytest_cache"}
 
@@ -98,7 +98,7 @@ def main() -> int:
         ico = os.path.join(HERE, "trapnote.ico")
         if not os.path.isfile(ico):
             make_icon(ico)
-    exe = os.path.join(out_dir, f"TrapNote-Setup-{ver}-{stamp[:10].replace('-', '')}.exe")
+    exe = os.path.join(out_dir, f"TrapNoteJ-Setup-{ver}-{stamp[:10].replace('-', '')}.exe")
     cmd = [CSC, "/nologo", "/target:winexe", "/optimize+", "/codepage:65001", "/platform:anycpu", f"/out:{exe}",
            f"/win32icon:{ico}", f"/win32manifest:{os.path.join(HERE, 'app.manifest')}", f"/resource:{zpath},payload.zip",
            "/r:System.dll", "/r:System.Core.dll", "/r:System.Drawing.dll", "/r:System.Windows.Forms.dll",

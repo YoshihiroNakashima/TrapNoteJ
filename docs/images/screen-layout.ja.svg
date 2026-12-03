@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" role="img" aria-labelledby="t d" font-family="'Hiragino Sans','Yu Gothic UI','Meiryo','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-size="12">
-  <title id="t">TrapNote の画面の構成</title>
+  <title id="t">TrapNoteJ の画面の構成</title>
   <desc id="d">上にツールバー、左にフォルダの木・絞り込み・動画の一覧、中央に再生画面、右に判定の欄がある。</desc>
   <defs>
     <style>

@@ -1,7 +1,7 @@
-// TrapNote のインストーラ（TrapNote-Setup-<版>.exe）。Windows に入っている .NET Framework 4 の C# コンパイラ（csc.exe、C# 5）で作る。作り方は build_installer.py。
+// TrapNoteJ のインストーラ（TrapNoteJ-Setup-<版>.exe）。Windows に入っている .NET Framework 4 の C# コンパイラ（csc.exe、C# 5）で作る。作り方は build_installer.py。
 //
 // すること（インストール.bat と同じ。bat を使わないのは、日本語の bat が、日本語でない Windows では文字化けして動かないことがあるため）:
-//   1. この exe の中に入っている TrapNote のプログラム（payload.zip）を、選んだフォルダに置く（data フォルダ = 設定・ログ・モデル には触らない）
+//   1. この exe の中に入っている TrapNoteJ のプログラム（payload.zip）を、選んだフォルダに置く（data フォルダ = 設定・ログ・モデル には触らない）
 //   2. conda を探す。使うのは、前にこのインストーラが入れた <フォルダ>\miniforge3 か、環境 trapnote がもうある conda（インストール.bat で入れた PC）だけ。
 //      どちらもなければ、Miniforge（conda-forge が配っている conda）を取ってきて、<フォルダ>\miniforge3 に入れる（PATH やレジストリには書かない）。
 //      環境のない Anaconda などに新しく作らないのは、PC ごとに conda の版や設定（配布元 defaults の利用規約の確認など）が違って、失敗のしかたが変わるため
@@ -10,7 +10,7 @@
 //      conda env create / update -f を使わないのは、(a) pip の部分の出力が終わるまで出ないので、PyTorch を取ってくる十数分の間、止まって見える、
 //      (b) pip の部分を pip install -U で流すので、もうある環境の torch などが新しい版に変わってしまう、(c) 利用者の .condarc の配布元が混ざる、ため
 //   4. MegaDetector を依存なしで入れる。NVIDIA の GPU があるのに torch が CPU 版なら、CUDA 版に入れ直す
-//   5. デスクトップにアイコンを作る（TrapNote。選べば TrapNote Lite も）
+//   5. デスクトップにアイコンを作る（TrapNoteJ。選べば TrapNoteJ Lite も）
 // 記録は <フォルダ>\install.log に残る。
 //
 // 引数（試験と、画面なしで入れるとき用）: /silent（画面を出さない。終了コード 0 = できた）  /dir=<フォルダ>  /ownconda（もとからある環境 trapnote を使わず、専用の Miniforge に作る）
@@ -31,10 +31,10 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("TrapNote Setup")]
-[assembly: AssemblyProduct("TrapNote")]
-[assembly: AssemblyDescription("TrapNote installer")]
-[assembly: AssemblyCompany("TrapNote")]
+[assembly: AssemblyTitle("TrapNoteJ Setup")]
+[assembly: AssemblyProduct("TrapNoteJ")]
+[assembly: AssemblyDescription("TrapNoteJ installer")]
+[assembly: AssemblyCompany("TrapNoteJ")]
 [assembly: AssemblyVersion("0.4.2.0")]
 [assembly: AssemblyFileVersion("0.4.2.0")]
 
@@ -42,13 +42,13 @@ namespace TrapNoteSetup
 {
     class Options
     {
-        public string Dir = @"C:\TrapNote";
+        public string Dir = @"C:\TrapNoteJ";
         public bool Silent, OwnConda, Lite, NoShortcut, DryRun, Probe;
     }
 
     static class Program
     {
-        public static bool Ja = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja";
+        public static bool Ja = true;       // TrapNoteJ: 日本語を先に出す（Windows の表示の言語は見ない）。英語にするには /lang=en
         public const string EnvName = "trapnote";
         public const string MiniforgeUrl = "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Windows-x86_64.exe";
 
@@ -119,8 +119,8 @@ namespace TrapNoteSetup
         {
             if (string.IsNullOrEmpty(dir)) return Program.T("フォルダを指定してください。", "Choose a folder.");
             if (!Regex.IsMatch(dir, @"^[A-Za-z]:\\[A-Za-z0-9_.\-\\]+$") || dir.EndsWith("\\") || dir.Contains("\\\\"))
-                return Program.T("フォルダの名前は、半角の英数字と _ - . だけにしてください（空白や日本語が入ると、conda が動かないことがあります）。例: C:\\TrapNote",
-                                 "Use only ASCII letters, digits and _ - . in the folder path (spaces and non-ASCII characters can break conda). Example: C:\\TrapNote");
+                return Program.T("フォルダの名前は、半角の英数字と _ - . だけにしてください（空白や日本語が入ると、conda が動かないことがあります）。例: C:\\TrapNoteJ",
+                                 "Use only ASCII letters, digits and _ - . in the folder path (spaces and non-ASCII characters can break conda). Example: C:\\TrapNoteJ");
             if (dir.Length > 80) return Program.T("フォルダの名前が長すぎます（80 文字まで）。", "The folder path is too long (80 characters at most).");
             string low = dir.ToLowerInvariant();
             if (low.StartsWith(@"c:\windows") || low.StartsWith(@"c:\program")) return Program.T("Windows や Program Files の中には入れられません。", "Do not install inside Windows or Program Files.");
@@ -142,7 +142,7 @@ namespace TrapNoteSetup
                 Directory.CreateDirectory(o.Dir);
                 logFile = new StreamWriter(Path.Combine(o.Dir, "install.log"), true, new UTF8Encoding(true));
                 Log("");
-                Log("######## TrapNote Setup " + Program.Version() + "  " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " ########");
+                Log("######## TrapNoteJ Setup " + Program.Version() + "  " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " ########");
                 Log("folder: " + o.Dir + (o.DryRun ? "  [dryrun]" : "") + (o.OwnConda ? "  [ownconda]" : "") + (o.Lite ? "  [lite]" : "") + (o.NoShortcut ? "  [noshortcut]" : ""));
 
                 if (o.Probe) return Probe();
@@ -230,7 +230,7 @@ namespace TrapNoteSetup
                     if (o.Lite) Must(env + " && python " + app + " --make-shortcut --edition lite", Program.T("Lite のアイコンを作れませんでした。", "Could not create the Lite icon."));
                 }
                 Log("");
-                Log(o.NoShortcut ? Program.T("できました。", "Done.") : Program.T("できました。デスクトップの「TrapNote」から起動できます。", "Done. Start TrapNote from the desktop icon."));
+                Log(o.NoShortcut ? Program.T("できました。", "Done.") : Program.T("できました。デスクトップの「TrapNoteJ」から起動できます。", "Done. Start TrapNoteJ from the desktop icon."));
                 return true;
             }
             catch (Exception e)
@@ -331,8 +331,9 @@ namespace TrapNoteSetup
                 if (la != "") c.Add(Path.Combine(la, name));
                 c.Add(Path.Combine(@"C:\ProgramData", name));
             }
-            c.Add(@"C:\trapnote\miniconda3");
-            c.Add(@"C:\trapnote\miniforge3");
+            // TrapNoteJ: TrapNote のフォルダ（C:\trapnote）の中の conda は、探さない。TrapNote の Python の環境を借りると、あとで TrapNote のフォルダを消したときに、
+            // TrapNoteJ が起動しなくなるため。入れる先のフォルダの中の conda は使う（TrapNote を入れたフォルダを、入れる先に選んだとき）
+            c.Add(Path.Combine(o.Dir, "miniconda3"));
             c.Add(@"C:\areacheck\miniconda3");
             // 環境が conda の外（%USERPROFILE%\.conda\envs）にあることもある（conda のフォルダに書けない PC）。そのときは、conda に一覧を聞く
             bool outside = up != "" && File.Exists(Path.Combine(up, ".conda", "envs", Program.EnvName, "python.exe"));
@@ -452,7 +453,7 @@ namespace TrapNoteSetup
             ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;     // TLS 1.2（古い .NET の既定では GitHub につながらない）
             using (WebClient wc = new WebClient())
             {
-                wc.Headers.Add("User-Agent", "TrapNote-Setup");
+                wc.Headers.Add("User-Agent", "TrapNoteJ-Setup");
                 wc.DownloadFile(Program.MiniforgeUrl, tmp);
             }
             long size = new FileInfo(tmp).Length;
@@ -533,7 +534,7 @@ namespace TrapNoteSetup
         {
             this.o = o;
             string ver = Program.Version();
-            Text = "TrapNote " + Program.T("セットアップ", "Setup") + (ver != "" ? "  (" + ver + ")" : "");
+            Text = "TrapNoteJ " + Program.T("セットアップ", "Setup") + (ver != "" ? "  (" + ver + ")" : "");
             Font = new Font(Program.Ja ? "Meiryo UI" : "Segoe UI", 9F);
             ClientSize = new Size(680, 560);
             MinimumSize = new Size(560, 460);
@@ -544,14 +545,14 @@ namespace TrapNoteSetup
             intro.SetBounds(16, 12, 648, 96);
             intro.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             intro.Text = Program.T(
-                "TrapNote（カメラトラップの動画を管理するアプリ）を、この PC に入れます。\r\n" +
+                "TrapNoteJ（カメラトラップの動画を管理するアプリ）を、この PC に入れます。\r\n" +
                 "・インターネットにつながっている必要があります。Python の環境を作るので、10〜30 分かかり、ディスクを 10 GB ほど使います。\r\n" +
                 "・前に入れたフォルダを指定すると、プログラムだけを新しくします（設定・モデル・ログは残ります）。\r\n" +
-                "・TrapNote を起動しているときは、先に終了してください。",
-                "This installs TrapNote (an app for managing camera-trap videos) on this PC.\r\n" +
+                "・TrapNoteJ（または TrapNote）を起動しているときは、先に終了してください。",
+                "This installs TrapNoteJ (an app for managing camera-trap videos) on this PC.\r\n" +
                 "- An internet connection is needed. Creating the Python environment takes 10-30 minutes and about 10 GB of disk.\r\n" +
                 "- If you choose the folder of an earlier installation, only the program is replaced (settings, models and logs are kept).\r\n" +
-                "- Quit TrapNote first if it is running.");
+                "- Quit TrapNoteJ (or TrapNote) first if it is running.");
             Controls.Add(intro);
 
             Label l1 = new Label();
@@ -571,11 +572,13 @@ namespace TrapNoteSetup
             {
                 using (FolderBrowserDialog d = new FolderBrowserDialog())
                 {
-                    d.Description = Program.T("TrapNote を入れるフォルダ（半角の英数字だけの名前にしてください）", "Folder for TrapNote (ASCII letters and digits only)");
+                    d.Description = Program.T("TrapNoteJ を入れるフォルダ（半角の英数字だけの名前にしてください）", "Folder for TrapNoteJ (ASCII letters and digits only)");
                     if (d.ShowDialog(this) == DialogResult.OK)
                     {
                         string p = d.SelectedPath;
-                        if (!p.ToLowerInvariant().TrimEnd('\\').EndsWith("trapnote")) p = Path.Combine(p, "TrapNote");
+                        // 選んだフォルダが TrapNoteJ か TrapNote（もう入っているものを、その場で新しくする）なら、そのまま。ほかは、その中に TrapNoteJ を作る
+                        string low = p.ToLowerInvariant().TrimEnd('\\');
+                        if (!low.EndsWith("trapnotej") && !low.EndsWith("trapnote") && !File.Exists(Path.Combine(p, "app.py"))) p = Path.Combine(p, "TrapNoteJ");
                         txtDir.Text = p;
                     }
                 }
@@ -584,7 +587,7 @@ namespace TrapNoteSetup
 
             chkLite = new CheckBox();
             chkLite.SetBounds(140, 144, 520, 22);
-            chkLite.Text = Program.T("TrapNote Lite（検出と目視の確認まで）のアイコンも作る", "Also create an icon for TrapNote Lite (detection and manual verification only)");
+            chkLite.Text = Program.T("TrapNoteJ Lite（検出と目視の確認まで）のアイコンも作る", "Also create an icon for TrapNoteJ Lite (detection and manual verification only)");
             chkLite.Checked = o.Lite;
             Controls.Add(chkLite);
             chkOwn = new CheckBox();
@@ -660,8 +663,8 @@ namespace TrapNoteSetup
             o.Lite = chkLite.Checked;
             o.OwnConda = chkOwn.Checked;
             bool update = File.Exists(Path.Combine(dir, "app.py"));
-            if (update && MessageBox.Show(this, Program.T("このフォルダには、もう TrapNote が入っています。プログラムを新しくします（設定・モデル・ログは残ります）。続けますか？",
-                                                        "TrapNote is already in this folder. The program will be replaced (settings, models and logs are kept). Continue?"),
+            if (update && MessageBox.Show(this, Program.T("このフォルダには、もう TrapNoteJ（または TrapNote）が入っています。プログラムを TrapNoteJ の新しいものにします（設定・モデル・ログは残ります）。続けますか？",
+                                                        "TrapNoteJ (or TrapNote) is already in this folder. The program will be replaced with this TrapNoteJ (settings, models and logs are kept). Continue?"),
                                           Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
             running = true;
             btnInstall.Enabled = btnBrowse.Enabled = txtDir.Enabled = chkLite.Enabled = chkOwn.Enabled = false;
@@ -682,7 +685,7 @@ namespace TrapNoteSetup
                 if (ok)
                 {
                     lblState.Text = Program.T("できました", "Done");
-                    MessageBox.Show(this, Program.T("インストールが終わりました。デスクトップの「TrapNote」から起動できます。", "The installation is complete. Start TrapNote from the desktop icon."),
+                    MessageBox.Show(this, Program.T("インストールが終わりました。デスクトップの「TrapNoteJ」から起動できます。", "The installation is complete. Start TrapNoteJ from the desktop icon."),
                                     Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else

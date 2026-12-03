@@ -1,5 +1,5 @@
 #!/bin/sh
-# TrapNote を Mac（Apple シリコン）に入れる。Finder でこのファイルをダブルクリックするか、ターミナルで sh install-mac.command。
+# TrapNoteJ を Mac（Apple シリコン）に入れる。Finder でこのファイルをダブルクリックするか、ターミナルで sh install-mac.command。
 #
 # すること（Windows のインストーラ installer/TrapNoteSetup.cs と同じ手順）:
 #   1. conda を探す。使うのは、前にこの台本が入れた <このフォルダ>/miniforge3 か、環境 trapnote がもうある conda だけ。
@@ -9,12 +9,12 @@
 #      もうあるときは、足りないモジュールだけを pip で足す（入っていて条件に合うものの版は変えない）。
 #      conda env create -f を使わないのは、pip の部分の出力が終わるまで出ないので止まって見えること、利用者の .condarc の配布元が混ざることのため
 #   3. MegaDetector を依存なしで入れる
-#   4. デスクトップに、起動用の TrapNote.command を作る
+#   4. デスクトップに、起動用の TrapNoteJ.command を作る
 # 記録は <このフォルダ>/install.log に残る。途中で止まったら、もう一度実行すれば、入ったところの続きから始まる。
 #
 # 引数（試験と、ターミナルから入れるとき用）:
 #   --own-conda    もとからある環境 trapnote を使わず、<このフォルダ>/miniforge3 に作る
-#   --no-shortcut  デスクトップに TrapNote.command を作らない
+#   --no-shortcut  デスクトップに TrapNoteJ.command を作らない
 #   --dry-run      何も入れない。流すはずの命令を出すだけ
 # 書き方: macOS の /bin/sh（古い bash）でも動くように、POSIX の sh の範囲で書く。改行は LF（.gitattributes で決めてある）。
 
@@ -36,12 +36,9 @@ for a in "$@"; do
   esac
 done
 
-# 文の言語（日本語の Mac では日本語、ほかは英語）
-JA=0
-case "${LC_ALL:-}${LANG:-}" in ja*) JA=1 ;; esac
-if [ "$JA" = 0 ] && command -v defaults >/dev/null 2>&1; then
-  case "$(defaults read -g AppleLanguages 2>/dev/null | sed -n '2p')" in *ja*) JA=1 ;; esac
-fi
+# 文の言語: TrapNoteJ は、日本語を先に出す（Mac の表示の言語は見ない）。英語にするには、TRAPNOTE_LANG=en を付けて実行する
+JA=1
+case "${TRAPNOTE_LANG:-}" in en*|EN*) JA=0 ;; esac
 t() { if [ "$JA" = 1 ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
 step() { printf '\n=== %s ===\n' "$(t "$1" "$2")"; }
 fail() {
@@ -58,7 +55,7 @@ run() {
 has_env() { "$1" env list 2>/dev/null | awk '{print $1}' | grep -qx "$ENV_NAME"; }
 
 main() {
-  printf '\n######## TrapNote install-mac %s ########\n' "$(date '+%Y-%m-%d %H:%M:%S')"
+  printf '\n######## TrapNoteJ install-mac %s ########\n' "$(date '+%Y-%m-%d %H:%M:%S')"
   if [ -f "$DIR/VERSION.txt" ]; then printf 'version: %s\n' "$(cat "$DIR/VERSION.txt")"; fi
   FLAGS=""
   if [ "$DRY" = 1 ]; then FLAGS="$FLAGS  [dryrun]"; fi
@@ -76,11 +73,11 @@ main() {
     fi
   fi
   if [ ! -f "$DIR/app.py" ] || [ ! -f "$YML" ]; then
-    fail "$(t 'このファイルは、TrapNote のフォルダ（app.py のある所）の中に置いたまま実行してください。' 'Run this file from inside the TrapNote folder (the one that holds app.py).')"; return 1
+    fail "$(t 'このファイルは、TrapNoteJ のフォルダ（app.py のある所）の中に置いたまま実行してください。' 'Run this file from inside the TrapNoteJ folder (the one that holds app.py).')"; return 1
   fi
   case "$DIR" in
     *[!A-Za-z0-9_./-]*)
-      fail "$(t "フォルダの場所に、空白や日本語などが入っています（$DIR）。conda が動かないことがあるので、TrapNote のフォルダを、半角の英数字だけの場所（例: ホームフォルダの直下）に移してから、もう一度実行してください。" "The path of this folder contains spaces or non-ASCII characters ($DIR). conda can fail there. Move the TrapNote folder to a place whose path has only ASCII letters and digits (for example, directly in your home folder) and run this file again.")"; return 1 ;;
+      fail "$(t "フォルダの場所に、空白や日本語などが入っています（$DIR）。conda が動かないことがあるので、TrapNoteJ のフォルダを、半角の英数字だけの場所（例: ホームフォルダの直下）に移してから、もう一度実行してください。" "The path of this folder contains spaces or non-ASCII characters ($DIR). conda can fail there. Move the TrapNote folder to a place whose path has only ASCII letters and digits (for example, directly in your home folder) and run this file again.")"; return 1 ;;
   esac
   # env/trapnote-env.yml から、conda で入れるもの（python=3.11、pip）と、pip で入れるもの（install-requirements.txt に書く）を読む。
   # この yml の形（dependencies の並びと、その中の「- pip:」の並び）だけを相手にする、簡単な読み方
@@ -180,14 +177,14 @@ main() {
   fi
 
   step '4/4 デスクトップに起動用のファイルを作る' '4/4 Creating the launcher on the desktop'
-  LAUNCH="$HOME/Desktop/TrapNote.command"
+  LAUNCH="$HOME/Desktop/TrapNoteJ.command"
   if [ "$SHORTCUT" = 0 ]; then
     t '（作りません）' '(no launcher)'
   elif [ "$DRY" = 1 ]; then
     printf '[dryrun] write %s\n' "$LAUNCH"
   elif [ -d "$HOME/Desktop" ]; then
     { printf '#!/bin/sh\n'
-      printf '# TrapNote を起動する（install-mac.command が作ったもの。消してもかまわない）\n'
+      printf '# TrapNoteJ を起動する（install-mac.command が作ったもの。消してもかまわない）\n'
       printf 'exec "%s/start-mac.command" "$@"\n' "$DIR"; } > "$LAUNCH" && chmod +x "$LAUNCH" && printf '%s\n' "$LAUNCH"
   else
     t '（デスクトップのフォルダがないので、作りません）' '(there is no Desktop folder; no launcher)'
@@ -195,9 +192,9 @@ main() {
 
   printf '\n'
   if [ "$SHORTCUT" = 1 ] && [ "$DRY" = 0 ] && [ -x "$LAUNCH" ]; then
-    t 'できました。デスクトップの「TrapNote.command」をダブルクリックすると起動します。' 'Done. Double-click "TrapNote.command" on the desktop to start TrapNote.'
+    t 'できました。デスクトップの「TrapNoteJ.command」をダブルクリックすると起動します。' 'Done. Double-click "TrapNoteJ.command" on the desktop to start TrapNoteJ.'
   else
-    t 'できました。このフォルダの「start-mac.command」で起動します。' 'Done. Start TrapNote with "start-mac.command" in this folder.'
+    t 'できました。このフォルダの「start-mac.command」で起動します。' 'Done. Start TrapNoteJ with "start-mac.command" in this folder.'
   fi
   return 0
 }

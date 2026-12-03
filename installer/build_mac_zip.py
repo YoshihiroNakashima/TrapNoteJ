@@ -1,13 +1,13 @@
-"""TrapNote の Mac 用の配布ファイル（dist/TrapNote-<版>-macOS-apple-silicon.zip）を作る。
+"""TrapNoteJ の Mac 用の配布ファイル（dist/TrapNoteJ-<版>-macOS-apple-silicon.zip）を作る。
 
-使い方（TrapNote のフォルダで。どの OS でも動く。Python だけで足りる）:
+使い方（TrapNoteJ のフォルダで。どの OS でも動く。Python だけで足りる）:
     python installer/build_mac_zip.py                 プログラムのフォルダ（この台本の 1 つ上）から作る
     python installer/build_mac_zip.py --src <フォルダ> --out <出す先のフォルダ>
 
-zip の中身は、フォルダ TrapNote ひとつ。入れるのは、Windows のインストーラと同じプログラム（app.py、trapnote/*.py、static/*、resources/*、
-env/*、docs/*、README.md、README.ja.md、LICENSE）と、Mac 用の 2 つのファイル:
+zip の中身は、フォルダ TrapNoteJ ひとつ。入れるのは、Windows のインストーラと同じプログラム（app.py、trapnote/*.py、static/*、resources/*、
+env/*、docs/*、README.md、README.en.md、LICENSE）と、Mac 用の 2 つのファイル:
     install-mac.command   ダブルクリックで、Python の環境を作る（Miniforge を取ってきて、conda 環境 trapnote を作る）
-    start-mac.command     ダブルクリックで、TrapNote を起動する
+    start-mac.command     ダブルクリックで、TrapNoteJ を起動する
 Windows 用の *.bat は入れない。Python も torch も含まない小さなファイル（1 MB ほど）で、入れる先の Mac で環境を作る（インターネットが要る）。
 
 zip に書くこと（Windows で作っても、Mac で展開したときに正しくなるように）:
@@ -31,7 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from build_installer import DIRS, SKIP_NAMES, TOP_FILES, version_of       # noqa: E402  配るプログラムの範囲と、版の決め方は、Windows のインストーラと同じ
 
-TOP_FOLDER = "TrapNote"
+TOP_FOLDER = "TrapNoteJ"
 MAC_FILES = ("install-mac.command", "start-mac.command")
 
 
@@ -76,7 +76,7 @@ def build(src: str, out_dir: str) -> str:
     ver, stamp = version_of(src)
     files = payload_files(src)
     os.makedirs(out_dir, exist_ok=True)
-    zpath = os.path.join(out_dir, f"TrapNote-{ver}-macOS-apple-silicon.zip")
+    zpath = os.path.join(out_dir, f"TrapNoteJ-{ver}-macOS-apple-silicon.zip")
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for rel in files:
             p = os.path.join(src, rel)

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity version="0.3.0.0" processorArchitecture="*" name="TrapNote.Setup" type="win32"/>
-  <description>TrapNote Setup</description>
-  <!-- 管理者の権限は求めない（入れる先は C:\TrapNote など、利用者が書けるフォルダ） -->
+  <assemblyIdentity version="0.3.0.0" processorArchitecture="*" name="TrapNoteJ.Setup" type="win32"/>
+  <description>TrapNoteJ Setup</description>
+  <!-- 管理者の権限は求めない（入れる先は C:\TrapNoteJ など、利用者が書けるフォルダ） -->
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
     <security>
       <requestedPrivileges>
