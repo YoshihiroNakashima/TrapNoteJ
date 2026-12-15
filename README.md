@@ -107,6 +107,11 @@ TrapNoteJ は、[TrapNote](https://github.com/YoshihiroNakashima/trapnote) の�
 | [TrapNoteJ と TrapNote の違い](docs/trapnotej.md) | TrapNote との関係、違い、TrapNote の変更の取り込み方 |
 | [確認事項.md](確認事項.md) | 変更の記録（TrapNote の 91 回目まで） |
 
+## 質問と不具合の報告
+
+うまく動かないときは、まず [取扱説明書の「16. 困ったとき」](docs/manual.ja.md#16-困ったとき) を見てください。解決しないときや、要望があるときは、[Issues](https://github.com/YoshihiroNakashima/TrapNoteJ/issues) に書いてください（日本語でかまいません）。
+不具合のときは、アプリを入れたフォルダの `data\app.log`（インストールの問題なら `install.log`）を添えてもらえると、原因を調べやすくなります。ログには、動画やフォルダの場所が入ります。知られたくないときは、その部分を消してから添えてください。
+
 ## 引用
 
 TrapNote の論文を準備中です。公表までは、このリポジトリの URL と、使った版（v0.4.2 など）を記してください。論文の事例の資料（解析のコードなど）は、[TrapNote のリポジトリ](https://github.com/YoshihiroNakashima/trapnote/tree/main/worked_example) にあります。

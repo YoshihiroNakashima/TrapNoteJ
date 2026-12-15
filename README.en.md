@@ -106,6 +106,11 @@ Once you have verified enough videos, "Retrain" adapts the AI to your study site
 | [docs/trapnotej.md](docs/trapnotej.md) (in Japanese) | How TrapNoteJ relates to TrapNote, what differs, and how changes are carried over |
 | [確認事項.md](確認事項.md) (in Japanese) | Change log (of TrapNote, up to entry 91) |
 
+## Questions and bug reports
+
+If something does not work, see [chapter 16 of the manual](docs/manual.md#16-troubleshooting) first. If that does not help, or if you have a request, please open an [issue](https://github.com/YoshihiroNakashima/TrapNoteJ/issues) (in Japanese or English).
+For a bug, attaching `data\app.log` from the folder where the app is installed (`install.log` for installation problems) makes the cause easier to find. The log contains the paths of videos and folders; remove them first if you do not want them to be seen.
+
 ## Citation
 
 A paper on TrapNote is in preparation. Until it is published, please cite the URL of this repository and the version you used (for example, v0.4.2). The material of the worked example in the paper (analysis code and so on) is in the [TrapNote repository](https://github.com/YoshihiroNakashima/trapnote/tree/main/worked_example).
