@@ -10,7 +10,7 @@ _os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 
 APP_NAME = "TrapNoteJ"      # TrapNoteJ: 画面・アイコン・インストーラに出す名前。プロジェクトの形（TrapNote フォルダ）と APP_ID は、TrapNote と同じ（docs/trapnotej.md）
 APP_ID = "trapnote"
-VERSION = "0.4.2"
+VERSION = "0.5.0"
 SCHEMA_VERSION = 15         # data.sqlite の版。上げたときは db.migrate() に移行を書く
 
 

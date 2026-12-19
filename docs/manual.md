@@ -2,7 +2,7 @@
 
 # TrapNoteJ User Manual
 
-This manual describes how to use the public edition of TrapNoteJ v0.4.2 (the edition started from the normal desktop icon). TrapNoteJ is the Japanese edition of [TrapNote](https://github.com/YoshihiroNakashima/trapnote) and has the same functions (the differences are listed in [trapnotej.md](trapnotej.md), in Japanese).
+This manual describes how to use the public edition of TrapNoteJ v0.5.0 (the edition started from the normal desktop icon). TrapNoteJ is the Japanese edition of [TrapNote](https://github.com/YoshihiroNakashima/trapnote) and has the same functions (the differences are listed in [trapnotej.md](trapnotej.md), in Japanese).
 If you are new to TrapNoteJ, read chapters 1–4 in order; they take you from opening your videos to exporting a CSV. Read chapter 5 onward when you need it.
 
 ## Contents

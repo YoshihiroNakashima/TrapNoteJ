@@ -18,6 +18,7 @@ TrapNoteJ は、[TrapNote](https://github.com/YoshihiroNakashima/trapnote) の�
 - **AI を調査地に合わせられる**: 確認した判定から学習し、学習の前後の正答率を比べられます。
 - **これまでの記録を活かせる**: 既存の CSV や Timelapse2 の記録を取り込めます。
 - **標準の形式で書き出せる**: CSV のほかに、Camtrap DP（データの公開や共有のための標準の形式）と、YOLO 形式（物体検出の学習データ。動画のフレームの画像とラベル）で書き出せます。
+- **密度推定のための計測**: 地点ごとに有効範囲を描き、動物がその中にいた時間（滞在時間）を Enter キーで計れます（REST モデル用）。時刻と侵入回数は、CSV に書き出されます。
 - **やり直せる**: 自動の処理（検出、種の判別、追加学習）を、記録した設定でやり直す Python のスクリプトを書き出せます。画面を開かずに動きます。
 
 ## 必要なもの
@@ -114,7 +115,7 @@ TrapNoteJ は、[TrapNote](https://github.com/YoshihiroNakashima/trapnote) の�
 
 ## 引用
 
-TrapNote の論文を準備中です。公表までは、このリポジトリの URL と、使った版（v0.4.2 など）を記してください。論文の事例の資料（解析のコードなど）は、[TrapNote のリポジトリ](https://github.com/YoshihiroNakashima/trapnote/tree/main/worked_example) にあります。
+TrapNote の論文を準備中です。公表までは、このリポジトリの URL と、使った版（v0.5.0 など）を記してください。論文の事例の資料（解析のコードなど）は、[TrapNote のリポジトリ](https://github.com/YoshihiroNakashima/trapnote/tree/main/worked_example) にあります。
 
 ## ライセンス
 

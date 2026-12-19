@@ -18,6 +18,7 @@ TrapNoteJ is the Japanese edition of [TrapNote](https://github.com/YoshihiroNaka
 - **Adapts the AI to your study site**: retrain from your verified judgements and compare the accuracy before and after training.
 - **Reuses your existing records**: import existing CSV files and Timelapse2 records.
 - **Exports in standard formats**: besides CSV, export as Camtrap DP (the standard format for publishing and sharing camera-trap data) or in YOLO format (training data for object detection: images of video frames with their labels).
+- **Measurements for density estimation**: draw the effective area in front of each camera and time how long animals stay inside it with the Enter key, as needed for the REST model. The times and the number of entries are written to the CSV.
 - **Reproducible**: writes Python scripts that re-run the automated steps (detection, species classification and retraining) with the recorded settings, without the interface.
 
 ## Requirements
@@ -113,7 +114,7 @@ For a bug, attaching `data\app.log` from the folder where the app is installed (
 
 ## Citation
 
-A paper on TrapNote is in preparation. Until it is published, please cite the URL of this repository and the version you used (for example, v0.4.2). The material of the worked example in the paper (analysis code and so on) is in the [TrapNote repository](https://github.com/YoshihiroNakashima/trapnote/tree/main/worked_example).
+A paper on TrapNote is in preparation. Until it is published, please cite the URL of this repository and the version you used (for example, v0.5.0). The material of the worked example in the paper (analysis code and so on) is in the [TrapNote repository](https://github.com/YoshihiroNakashima/trapnote/tree/main/worked_example).
 
 ## License
 
