@@ -114,7 +114,7 @@ For a bug, attaching `data\app.log` from the folder where the app is installed (
 
 ## Citation
 
-A paper on TrapNote is in preparation. Until it is published, please cite the URL of this repository and the version you used (for example, v0.5.0). The material of the worked example in the paper (analysis code and so on) is in the [TrapNote repository](https://github.com/YoshihiroNakashima/trapnote/tree/main/worked_example).
+A paper on TrapNote is in preparation. Until it is published, please cite the URL of this repository and the version you used (for example, v0.5.1). The material of the worked example in the paper (analysis code and so on) is in the [TrapNote repository](https://github.com/YoshihiroNakashima/trapnote/tree/main/worked_example).
 
 ## License
 

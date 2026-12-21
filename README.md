@@ -115,7 +115,7 @@ TrapNoteJ は、[TrapNote](https://github.com/YoshihiroNakashima/trapnote) の�
 
 ## 引用
 
-TrapNote の論文を準備中です。公表までは、このリポジトリの URL と、使った版（v0.5.0 など）を記してください。論文の事例の資料（解析のコードなど）は、[TrapNote のリポジトリ](https://github.com/YoshihiroNakashima/trapnote/tree/main/worked_example) にあります。
+TrapNote の論文を準備中です。公表までは、このリポジトリの URL と、使った版（v0.5.1 など）を記してください。論文の事例の資料（解析のコードなど）は、[TrapNote のリポジトリ](https://github.com/YoshihiroNakashima/trapnote/tree/main/worked_example) にあります。
 
 ## ライセンス
 
