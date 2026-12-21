@@ -67,7 +67,7 @@ TrapNote の変更を取り込みやすいように、TrapNoteJ だけの部分�
 | `trapnote/camtrapdp.py`、`trapnote/detect.py` | 書き出すファイルに記録するアプリの名前に、`APP_NAME` を使います |
 | `app.py` | `--port` の説明の番号 |
 | `installer/`、`install-mac.command`、`start-mac.command`、`インストール.bat` | 名前、既定のフォルダ、言語（日本語が先。英語にするには、インストーラは `/lang=en`、台本は `TRAPNOTE_LANG=en`）、配布ファイルの名前（`TrapNoteJ-Setup-….exe`、`TrapNoteJ-…-macOS-apple-silicon.zip`）、インストーラが探す conda の場所 |
-| `.github/workflows/` | 配布ファイルとフォルダの名前。`release.yml`（配布ファイルを作って、リリースの下書きに添える）は、TrapNoteJ だけにあります |
+| `.github/workflows/` | 配布ファイルとフォルダの名前。`release.yml`（配布ファイルを作って、リリースの下書きに添える）は、説明の作り方が違います（TrapNoteJ は、この文書の「版の一覧」の行から作ります） |
 | `tests/test_trapnotej.py`、`tests/test_language.py`、`tests/test_mac_package.py`、`tests/e2e/run_e2e.py` | TrapNoteJ の決まりの試験 |
 | `README.md`、`README.en.md`、`docs/manual.ja.md`、`docs/manual.md`、`docs/trapnotej.md`、`docs/images/` の図の題 | 文書 |
 
@@ -93,8 +93,12 @@ TrapNote から新しい文を取り込んで、その文に「TrapNote」が入
   文書の中のアプリの名前は、TrapNoteJ に直します。取り込んだあと、`python -m pytest tests` を流します。
 - **TrapNoteJ だけの変更**: TrapNoteJ にだけ入れます。できるだけ、新しいファイルに置きます（TrapNote と同じファイルを変える所を、少なくするためです）。この文書の「違うもの」の表に書きます。
 - **新しい版を出すとき**: 版の番号を変えたら、この文書の「版の一覧」に 1 行足します（いまの版の行がないと、`tests/test_trapnotej.py` が落ちます）。
-  タグ（`v0.4.3` など）を push すると、GitHub Actions の「install and run」と「macOS package」が、説明書きのとおりに入れて、本物のモデルで最後まで動かします。
-  どちらも通ったら、Actions のページで「release (draft)」を選び、「Run workflow」にタグを入れて流します（`.github/workflows/release.yml`）。
-  Windows 用のインストーラと macOS 用の配布ファイルを、そのタグのソースコードから作り、リリースの下書きに添えます（インストーラは、その場で 1 回入れて確かめます）。
-  下書きは、利用者には見えません。[Releases のページ](https://github.com/YoshihiroNakashima/TrapNoteJ/releases) で、説明（「この版」と「確かめたこと」）を直してから、「Publish release」で公開します。
+  版は、GitHub の画面だけで出せます（git でタグを push しなくてよい）。
+  Actions のページで「release (draft)」を選び、「Run workflow」にタグ（`v0.5.0` など）を入れて流します（`.github/workflows/release.yml`）。
+  Windows 用のインストーラと macOS 用の配布ファイルを作り、リリースの下書きに添えます（インストーラは、その場で 1 回入れて確かめます）。
+  もとにするソースコードは、そのタグがもうあればタグ、まだなければ `main` の先頭です（プログラムの版の番号がタグと合わないと、止まります）。
+  下書きは、利用者には見えません。[Releases のページ](https://github.com/YoshihiroNakashima/TrapNoteJ/releases) で、説明（「この版」と「確かめたこと」）を確かめてから、「Publish release」で公開します。
+  タグがまだなかったときは、公開したときに、もとにしたコミットにタグができます。
+  タグができると（公開しても、push しても）、GitHub Actions の「install and run」と「macOS package」が、そのタグで、説明書きのとおりに入れて、本物のモデルで最後まで動かします。
+  公開の前に確かめたいときは、Actions のページで、この 2 つを `main` で流します（「Run workflow」）。
   README の入れ方の説明は、公開した最新のリリース（`releases/latest`）を指しています。

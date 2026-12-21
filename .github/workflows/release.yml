@@ -2,19 +2,28 @@
 #   Windows 用のインストーラ: installer/build_installer.py で作り、作ったインストーラを、その場で画面なしで入れて確かめる
 #   Mac 用の zip: installer/build_mac_zip.py で作る（中身の照合用の値 contents-sha256 を、説明と注記に出す。
 #                 同じタグの「macOS package」の注記の値と同じなら、そこで入れて動かしたものと、中身は同じ）
-# 入力のタグ（v0.4.2 など）のソースコードから作る。本物のモデルでの通しの確認は、タグを push したときに、install.yml と mac-package.yml が行う。
-# できるのは下書きで、利用者には見えない。説明と中身を確かめてから、Releases のページで公開（Publish release）する。
+# もとにするソースコード:
+#   入力のタグ（v0.5.0 など）がもうあれば、そのタグ。
+#   まだなければ、流すときに選んだブランチ（ふつうは main）の先頭。タグは、下書きを公開（Publish release）したときに、そのコミットにできる。
+#   git を使わずに、GitHub の画面だけで版を出せる。どちらの場合も、trapnote/__init__.py の VERSION がタグと合わないと、止まる。
+# できるのは下書きで、利用者には見えない。説明と中身を確かめてから、Releases のページで公開する。
 # 同じタグの下書きがもうあるときは、ファイルだけを入れ替える（説明は変えない）。公開済みのリリースには、手を付けない（止まる）。
-# TrapNoteJ だけにある設定（TrapNote にはない）。docs/trapnotej.md の「新しい版を出すとき」に、使い方がある。
+# タグができると（push しても、公開しても）、install.yml と mac-package.yml が、そのタグで、本物のモデルでの通しの確認を行う。
+# TrapNote にも、同じ名前の設定がある（説明の作り方が違う: TrapNoteJ は、docs/trapnotej.md の「版の一覧」の行から作る）。
+# docs/trapnotej.md の「新しい版を出すとき」に、使い方がある。
 name: release (draft)
 
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "版のタグ（例: v0.4.2）。このタグのソースコードから作る"
+        description: "版のタグ（例: v0.5.0）。まだないタグなら、選んだブランチの先頭から作り、公開したときにタグができる"
         required: true
         type: string
+      draft:
+        description: "リリースの下書きを作る（外すと、配布ファイルを作って試すだけ）"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -24,14 +33,57 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  source:
+    name: Source code
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.pick.outputs.sha }}
+      tagged: ${{ steps.pick.outputs.tagged }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick the commit to build from
+        id: pick
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::タグは v0.5.0 のような形にしてください（入力: $TAG）"
+            exit 1
+          fi
+          # 注釈つきのタグは「^{}」の行が、そのタグが指すコミット
+          sha=$(git ls-remote origin "refs/tags/$TAG^{}" | cut -f1)
+          if [ -z "$sha" ]; then sha=$(git ls-remote origin "refs/tags/$TAG" | cut -f1); fi
+          if [ -n "$sha" ]; then
+            tagged=true
+            git fetch --no-tags --depth 1 origin "$sha"
+            echo "タグ $TAG があります。そのコミット $sha から作ります"
+          else
+            tagged=false
+            sha="$GITHUB_SHA"
+            echo "タグ $TAG は、まだありません。$GITHUB_REF_NAME の先頭 $sha から作ります（タグは、公開したときにできます）"
+          fi
+          ver=$(git show "$sha:trapnote/__init__.py" | sed -n 's/^VERSION = "\([^"]*\)".*/\1/p')
+          if [ "v$ver" != "$TAG" ]; then
+            echo "::error::このソースコードの版（trapnote/__init__.py の VERSION）は $ver で、タグ $TAG と合いません"
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "tagged=$tagged" >> "$GITHUB_OUTPUT"
+          echo "::notice title=source ($TAG)::commit $sha | tag exists: $tagged | version $ver"
+
   windows:
     name: Windows installer
+    needs: source
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag }}
+          ref: ${{ needs.source.outputs.sha }}
 
       - name: Build the installer
         shell: pwsh
@@ -84,12 +136,13 @@ jobs:
 
   mac:
     name: macOS package
+    needs: source
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag }}
+          ref: ${{ needs.source.outputs.sha }}
 
       - name: Build the macOS package
         shell: bash
@@ -112,7 +165,8 @@ jobs:
 
   draft:
     name: Draft release
-    needs: [windows, mac]
+    needs: [source, windows, mac]
+    if: ${{ inputs.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -120,7 +174,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag }}
+          ref: ${{ needs.source.outputs.sha }}
 
       - uses: actions/download-artifact@v4
         with:
@@ -132,6 +186,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
+          SHA: ${{ needs.source.outputs.sha }}
+          TAGGED: ${{ needs.source.outputs.tagged }}
         run: |
           set -euo pipefail
           repo="$GITHUB_REPOSITORY"
@@ -178,7 +234,7 @@ jobs:
             echo
             echo "- このインストーラは、作ったあとに、GitHub Actions の Windows で、画面なしで 1 回入れて、Python の環境とデスクトップのアイコンができることを確かめました。"
             echo "- macOS 用の配布ファイルの中身の照合用の値（contents-sha256）: \`$contents\`"
-            echo "- 説明書きのとおりに入れて、本物の MegaDetector と SpeciesNet で、はじめから終わりまで動かす確認の結果は、[Actions のページ]($url/actions?query=branch%3A$TAG) の「install and run」と「macOS package」にあります。"
+            echo "- 説明書きのとおりに入れて、本物の MegaDetector と SpeciesNet で、はじめから終わりまで動かす確認の結果は、[Actions のページ]($url/actions?query=branch%3A$TAG) の「install and run」と「macOS package」にあります（タグができたときに流れます）。"
             echo
             echo "---"
             echo
@@ -198,8 +254,14 @@ jobs:
             exit 1
           fi
           if [ "$state" = "none" ]; then
-            gh release create "$TAG" -R "$repo" --draft --verify-tag --title "TrapNoteJ ${TAG#v}" --notes-file notes.md "dist/$exe" "dist/$zip"
-            did="下書きを作りました"
+            if [ "$TAGGED" = "true" ]; then
+              gh release create "$TAG" -R "$repo" --draft --verify-tag --title "TrapNoteJ ${TAG#v}" --notes-file notes.md "dist/$exe" "dist/$zip"
+              did="下書きを作りました（タグ $TAG のソースコードから）"
+            else
+              # タグは、まだない。公開したときに、このコミットにタグができる
+              gh release create "$TAG" -R "$repo" --draft --target "$SHA" --title "TrapNoteJ ${TAG#v}" --notes-file notes.md "dist/$exe" "dist/$zip"
+              did="下書きを作りました（コミット ${SHA:0:7} から。タグ $TAG は、公開したときにできます）"
+            fi
           else
             for old in $(gh release view "$TAG" -R "$repo" --json assets --jq '.assets[].name'); do
               case "$old" in
@@ -220,6 +282,6 @@ jobs:
             echo
             echo "macOS 用の配布ファイルの contents-sha256: \`$contents\`"
             echo
-            echo "下書きは、[Releases のページ]($url/releases) で、説明と中身を確かめてから公開します。"
+            echo "下書きは、[Releases のページ]($url/releases) で、説明と中身を確かめてから、「Publish release」で公開します。"
           } >> "$GITHUB_STEP_SUMMARY"
           echo "::notice title=draft release ($TAG)::$did | $exe $sha_exe | $zip $sha_zip | contents-sha256 $contents"
